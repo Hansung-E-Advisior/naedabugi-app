@@ -100,10 +100,18 @@
     if (was !== -2) $("screenTitle").focus({ preventScroll: true });
   }
   function sync() {
-    const accepted = creditReview(plan.rows).accepted.length;
+    const review = creditReview(plan.rows),
+      accepted = review.accepted.length;
     $("gradLabel").textContent = accepted
       ? "인정 내역 " + accepted + "건을 반영했어요."
       : "성적표가 아직 없다면 아래 숫자는 졸업 목표로만 보세요.";
+    if (review.pending.length)
+      $("gradLabel").textContent =
+        "인정 반영 " +
+        accepted +
+        "건 · 확인 대기 " +
+        review.pending.length +
+        "건 (합계 제외)";
     $("workspace").classList.toggle("writing", !$("edit").hidden);
   }
   function guideMatches() {
@@ -215,6 +223,32 @@
           prof().second,
         ]),
       ].filter((n) => n && findTrack(n) && !keep.includes(n));
+    }
+    // A successful recheck resolves the old preparation warning for this pair.
+    if (next.profile && next.trackContext && next.profile !== plan.profile) {
+      next.rows = next.rows.map((r) => {
+        const prep = r.preparation;
+        if (
+          !prep ||
+          prep.first !== next.profile.first ||
+          prep.second !== next.profile.second ||
+          TR.inspect(next.profile, next.trackContext).errors.length ||
+          (typeof prep.reason === "string" &&
+            prep.reason.includes("B0") &&
+            !Object.keys(TR.P.foundation).some(
+              (code) =>
+                prep.reason.includes(code) &&
+                next.trackContext[code] === "B0 이상",
+            ))
+        )
+          return r;
+        const clean = {
+          ...r,
+          memo: r.memo.replace(/^준비용 · 트랙 조건 미충족 · /, ""),
+        };
+        delete clean.preparation;
+        return clean;
+      });
     }
     loadPlan(next);
     const merged = save();

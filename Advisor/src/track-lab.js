@@ -36,8 +36,16 @@ function createTrackLab(R) {
   for (const k of ["Year", "Admit", "Route"])
     for (const o of $(k.toLowerCase()).options)
       $("lab" + k).add(o.cloneNode(true));
+  const failedGrades = new Set();
   const ctx = () => ({
-    ...Object.fromEntries(keys.map((k) => [k, $(k).value])),
+    ...Object.fromEntries(
+      keys.map((k) => [
+        k,
+        failedGrades.has(k) && $(k).value !== "B0 이상"
+          ? "B0 미만"
+          : $(k).value,
+      ]),
+    ),
     globalEligible: $("globalEligible").checked,
   });
   function canConfirm(v, c) {
@@ -246,6 +254,10 @@ function createTrackLab(R) {
     offerPage = 0;
     browse = false;
     last = plan;
+    failedGrades.clear();
+    for (const code of Object.keys(P.foundation)) {
+      if (plan.trackContext?.[code] === "B0 미만") failedGrades.add(code);
+    }
     requested = "";
     $("globalEligible").checked = plan.trackContext?.globalEligible === true;
     candidate = null;
@@ -755,6 +767,11 @@ function createTrackLab(R) {
   ]))
     $(k).onchange = () => {
       candidate = null;
+      if (failedGrades.has(k) && $(k).value !== "B0 이상") {
+        $(k).value = "B0 미만";
+        $("trackStatus").textContent =
+          "기록한 미달 조건이 남아 있어요. 성적을 확인한 뒤 B0 이상으로 변경하세요.";
+      }
       if (!["first", "second"].includes(k)) offerPage = 0;
       if (k === "entryUnit" && $("trackMode").value === "choose") {
         if (!requested) a.value = b.value = "";
@@ -844,8 +861,30 @@ function createTrackLab(R) {
       c = use ? candidate.c : current();
     return { v, c, check: inspect(v, c), restricted: !canConfirm(v, c) };
   }
-  function review(x, y, fromSearch = false) {
+  function review(x, y, fromSearch = false, preparation = null) {
     go(2);
+    candidate = null;
+    if (preparation) {
+      const saved = preparation.snapshot || {};
+      for (const k of [...keys, "labYear", "labAdmit", "labRoute"]) {
+        if (P.foundation[k] && plan.trackContext?.[k] === "B0 미만") {
+          $(k).value = "B0 미만";
+          continue;
+        }
+        const value =
+          saved[k] ??
+          (P.foundation[k] &&
+          typeof preparation.reason === "string" &&
+          preparation.reason.includes(k) &&
+          preparation.reason.includes("B0")
+            ? "B0 미만"
+            : null);
+        if (P.foundation[k] && value === "B0 미만") failedGrades.add(k);
+        if ([...$(k).options].some((opt) => opt.value === value))
+          $(k).value = value;
+      }
+      $("trackExtra").open = true;
+    }
     requested = fromSearch ? x : "";
     a.value = x;
     b.value = y;

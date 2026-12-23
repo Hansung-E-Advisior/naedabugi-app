@@ -85,6 +85,13 @@ function keywords() {
     groups[label].split(" ").forEach((s) => add(s)),
   );
   const raw = canon(job.value);
+  const related = new Map([
+    ["코딩", ["프로그래밍", "소프트웨어", "웹개발"]],
+    ["컴공", ["컴퓨터", "소프트웨어", "프로그래밍"]],
+    ["그림", ["일러스트", "시각디자인", "회화", "드로잉"]],
+    ["그리기", ["드로잉", "회화", "일러스트"]],
+  ]);
+  for (const k of related.get(raw) || []) add(k, 2);
   job.value
     .split(/[^가-힣a-zA-Z0-9]+/)
     .filter(Boolean)
@@ -312,7 +319,39 @@ $("rankNow").onclick = () => {
       });
     btn(note, "아직 모르겠어요", () => $("toStart").click());
   }
-  for (const t of results.slice(0, 3)) {
+  const broad = ["코딩", "컴공", "그림", "그리기", "개발자"].includes(
+    canon(job.value),
+  );
+  if (broad) {
+    const art = /그림|그리기/.test(job.value);
+    el(
+      note,
+      "p",
+      art
+        ? "그림으로 이야기를 전하거나 화면을 디자인하는 분야부터 살펴보세요."
+        : "웹사이트를 만들거나 프로그램을 작성하는 분야부터 살펴보세요.",
+    );
+    if (canon(job.value) !== "개발자") {
+      for (const word of art
+        ? ["일러스트", "시각디자인"]
+        : ["웹 개발자", "소프트웨어"])
+        btn(note, word, () => {
+          job.value = word;
+          $("rankNow").click();
+        });
+      const word = art
+        ? "디자인"
+        : canon(job.value) === "코딩"
+          ? "코딩"
+          : "컴퓨터프로그래밍";
+      btn(note, word + " 수업 보기", () => {
+        $("clearQuery").click();
+        $("cq").value = word;
+        go(1);
+      });
+    }
+  }
+  function drawCard(t) {
     const card = el(cards, "div", "");
     el(card, "strong", "일치 점수 " + t.score + "점");
     el(card, "b", t.n);
@@ -346,13 +385,40 @@ $("rankNow").onclick = () => {
       $("planMaker").scrollIntoView({ block: "start" });
     });
   }
-  const tied =
-    results[1]?.score === results[0].score || canon(job.value) === "개발자";
+  results.slice(0, 3).forEach(drawCard);
+  if (results.length > 3) {
+    const more = btn(
+      note,
+      "일치한 전공 " + results.length + "개 모두 보기",
+      () => {
+        if (cards.children.length === 3) {
+          results.slice(3).forEach(drawCard);
+          more.textContent = "처음 3개만 보기";
+          more.setAttribute("aria-expanded", "true");
+          note.firstChild.textContent =
+            "일치한 " +
+            results.length +
+            "개 전공 전체 · 관심사와 이수 기록 기준";
+        } else {
+          while (cards.children.length > 3) cards.lastElementChild.remove();
+          more.textContent = "일치한 전공 " + results.length + "개 모두 보기";
+          more.setAttribute("aria-expanded", "false");
+          note.firstChild.textContent =
+            "일치한 " +
+            results.length +
+            "개 전공 중 3개 · 관심사와 이수 기록 기준";
+        }
+      },
+    );
+    more.setAttribute("aria-expanded", "false");
+    more.setAttribute("aria-controls", "ranks");
+  }
+  const tied = results[1]?.score === results[0].score || broad;
   if (tied)
     el(
       note,
       "p",
-      "동점이거나 여러 뜻이 있는 검색이에요. 제1전공 후보를 직접 골라 주세요.",
+      "동점이거나 여러 뜻이 있는 검색이에요. 같은 점수의 순서는 적합도 차이를 뜻하지 않아요. 제1전공 후보를 직접 골라 주세요.",
     );
   if (A.value)
     el(
@@ -780,6 +846,12 @@ $("generate").onclick = () => {
       if (scenario.check.errors.length || scenario.restricted) {
         row.memo = ("준비용 · 트랙 조건 미충족 · " + row.memo).slice(0, 600);
         row.preparation = {
+          snapshot: {
+            ...scenario.c,
+            labYear: scenario.v.year,
+            labAdmit: scenario.v.admit,
+            labRoute: scenario.v.route,
+          },
           first: A.value,
           second: B.value,
           reason:
@@ -790,6 +862,11 @@ $("generate").onclick = () => {
       }
     }
 
+    if (added.length && scenario.check.errors.length) {
+      for (const code of Object.keys(TR.P.foundation))
+        if (scenario.c[code] === "B0 미만")
+          next.trackContext = { ...next.trackContext, [code]: "B0 미만" };
+    }
     if (!makeCurrent?.checked && next.trackContext !== plan.trackContext)
       next.trackContext = {
         ...next.trackContext,

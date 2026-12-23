@@ -305,13 +305,25 @@ function outreach(months, scenes) {
       const open = (r) => !["완료", "인정"].includes(r.state);
       const now = (r) => r.term === currentTerm() && open(r);
       const row =
-        batch.find(now) || plan.rows.find(now) || batch.find(open) || latest;
+        batch.find(now) ||
+        plan.rows.find(now) ||
+        plan.rows
+          .filter((r) => open(r) && r.term > currentTerm())
+          .sort((a, b) => a.term - b.term)[0] ||
+        plan.rows.filter(open).sort((a, b) => b.term - a.term)[0] ||
+        latest;
       const body = el(resume, "div", "");
       el(
         body,
         "b",
         (batch.length > 1 ? batch.length + "건 저장 · " : "") +
-          (open(row) ? (now(row) ? "이번 학기 할 일" : "다음 계획") : "완료") +
+          (open(row)
+            ? now(row)
+              ? "이번 학기 할 일"
+              : row.term < currentTerm()
+                ? "지난 학기 미완료"
+                : "다음 계획"
+            : "완료") +
           " · " +
           terms[row.term] +
           " · " +
@@ -328,11 +340,18 @@ function outreach(months, scenes) {
         el(body, "p", "준비용 · " + reason);
         btn(body, "트랙 조건 다시 확인", () => {
           window.exitGuide();
-          lab.review(first, second, true);
+          lab.review(first, second, true, row.preparation);
         });
         btn(body, "상담 방법", () => readDoc(252, 24));
       }
       btn(resume, "계획에서 확인 →", () => window.seeActivity(row));
+      if (open(row) && row.term < currentTerm()) {
+        el(
+          body,
+          "small",
+          "계획에서 ‘수정 · 이동’으로 학기를 옮기거나 완료로 표시하세요.",
+        );
+      }
       if (batch.length > 1) {
         const list = el(resume, "details", "");
         el(list, "summary", "함께 담은 활동 " + batch.length + "건");

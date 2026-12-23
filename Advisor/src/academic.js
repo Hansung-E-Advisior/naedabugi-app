@@ -295,6 +295,12 @@ function rawSemesters(c) {
 }
 let showAllCourses = false,
   courseGroups = new Map();
+function otherCohort(c) {
+  if (fromRow(c) !== 5) return false;
+  const range = c[8].match(/(\d{2})(?:~(\d{2}))?학번/);
+  const year = +prof().year.slice(-2);
+  return !!range && (year < +range[1] || year > +(range[2] || range[1]));
+}
 function search() {
   $("ctlNotice").hidden = true;
   let q = canon($("cq").value),
@@ -337,6 +343,7 @@ function search() {
     preferred.includes(c[1]) ? 0 : interested.includes(c[1]) ? 1 : 2;
   function rank(c) {
     const a = book.info(c);
+    if (otherCohort(c)) return 10;
     if (fromRow(c) === 2) return 9;
     if (a.slots.includes(term))
       return a.times.includes(book.exact(term)) ? 0 : 1;
@@ -377,6 +384,26 @@ function search() {
   }
   const shortcuts = $("courseIdeas");
   shortcuts.replaceChildren();
+  const related = {
+    글쓰기: "사고와 표현",
+    컴프: "컴퓨터프로그래밍",
+    교필: "교양필수",
+  }[q];
+  if (typeof related === "string") {
+    btn(shortcuts, "관련 과목 찾기 · " + related, () => {
+      $("cq").value = related === "교양필수" ? "" : related;
+      if (related === "교양필수") $("cmajor").value = "교양";
+      search();
+    });
+  }
+  if (results.length && results.every(otherCohort))
+    el(
+      shortcuts,
+      "strong",
+      prof().year +
+        "학번에 맞는 자료를 찾지 못했어요. 아래는 다른 학번의 참고 자료예요.",
+    );
+
   if (unknownCount) {
     el(
       shortcuts,
@@ -498,7 +525,14 @@ function appendResults() {
       info = el(item, "div", "");
     const a = book.info(c);
     if (fromRow(c) === 5)
-      el(info, "strong", c[8] + " 자료 · 내 학번 적용 여부 확인");
+      el(
+        info,
+        "strong",
+        c[8] +
+          (otherCohort(c)
+            ? " 자료 · 다른 학번 참고용"
+            : " 자료 · 내 학번 적용 여부 확인"),
+      );
     el(
       info,
       "strong",
@@ -573,7 +607,13 @@ function appendResults() {
       } else {
         el(feedback, "b", terms[added.term] + " 계획에 담았어요");
         el(feedback, "small", "학교 수강신청은 따로 해야 해요.");
-        btn(feedback, "계획에서 보기", () => window.seeActivity(added));
+        if (dirtyEntry || editing >= 0) {
+          el(feedback, "small", "작성 중인 활동은 그대로 남아 있어요.");
+          btn(feedback, "작성 이어가기", () => {
+            go(0);
+            $("task").focus();
+          });
+        } else btn(feedback, "계획에서 보기", () => window.seeActivity(added));
         btn(feedback, "방금 담기 취소", () => {
           const index = plan.rows.indexOf(added);
           if (
@@ -615,7 +655,10 @@ function updateAdded() {
     const c = b._course,
       code = c[7].split(" ")[0];
     const row = rows.find(
-      (r) => canon(r.task) === canon(c[0]) || (code && code === r.code),
+      (r) =>
+        r.sourceKey === JSON.stringify(c.slice(0, 5)) ||
+        canon(r.task) === canon(c[0]) ||
+        (code && code === r.code),
     );
     const exact =
       row &&
@@ -639,7 +682,9 @@ function updateAdded() {
       ? "✓ 이 자료로 담음"
       : row
         ? "동일 과목 확인 필요"
-        : "계획에 추가";
+        : otherCohort(c)
+          ? "참고용으로 담기"
+          : "계획에 추가";
     b.disabled = !!row;
     b.setAttribute(
       "aria-label",
@@ -668,6 +713,7 @@ $("clearQuery").onclick = () => {
 function enroll(c) {
   let term = $("cterm").selectedIndex;
   const sourceKey = JSON.stringify(c.slice(0, 5));
+  const referenceOnly = otherCohort(c);
   const local = book.info(c).local;
   if (local)
     c = [
@@ -704,16 +750,24 @@ function enroll(c) {
     )
       return null;
   }
+  const keepDraft = dirtyEntry || editing >= 0;
   if (
-    (dirtyEntry || editing >= 0) &&
-    !confirm("활동 수정을 취소하고 이 과목을 추가할까요?")
+    referenceOnly &&
+    !confirm(
+      c[8] +
+        " 자료예요. " +
+        prof().year +
+        "학번의 이수 기준과 다를 수 있어요. 참고용으로 담을까요?",
+    )
   )
     return null;
   if (
     plan.rows.some(
       (r) =>
         r.term === term &&
-        (canon(r.task) === canon(c[0]) || (code && r.code === code)),
+        (r.sourceKey === sourceKey ||
+          canon(r.task) === canon(c[0]) ||
+          (code && r.code === code)),
     )
   ) {
     $("found").textContent = terms[term] + "에 이미 등록된 과목입니다.";
@@ -751,15 +805,18 @@ function enroll(c) {
             : "미지정",
     code,
     sourceKey,
+    referenceOnly,
     sourceTime: book.exact(term),
     ref: c[3],
     page: c[4] || 1,
   };
   r.memo = (book.label(c, term) + "\n" + r.memo).slice(0, 600);
   plan.rows.push(r);
-  plan.term = term;
-  $("filter").selectedIndex = 0;
-  clearEdit();
+  if (!keepDraft) {
+    plan.term = term;
+    $("filter").selectedIndex = 0;
+    clearEdit();
+  }
   save();
   render();
   $("found").textContent = terms[term] + "에 " + c[0] + " 추가 완료";
@@ -776,11 +833,91 @@ function queryReference(q) {
 for (const q of ["트랙 신청", "수강신청", "장학금", "졸업"])
   btn($("refTopics"), q, () => queryReference(q));
 btn($("refTopics"), "검색 초기화", () => queryReference(""));
+function schoolLink(parent, label, url = "https://www.hansung.ac.kr/") {
+  const link = el(parent, "a", label + " ↗", "label");
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+}
+function refHome(box) {
+  const quick = el(box, "div", "", "refQuestions");
+  for (const [title, q] of [
+    ["트랙이 뭔가요?", "트랙"],
+    ["수강신청은 어떻게 하나요?", "수강신청 방법"],
+    ["전공을 바꾸려면?", "트랙 변경"],
+    ["졸업하려면 몇 학점이 필요한가요?", "졸업요건"],
+  ])
+    btn(quick, title, () => queryReference(q));
+  el(box, "h3", "전체 자료 · 주제별로 보기");
+  const groups = new Map();
+  for (const [key, [title]] of Object.entries(refs)) {
+    const topic = /트랙|전공|전부|소속|학과/.test(title)
+      ? "전공과 트랙"
+      : /수강|교과|강의|교양|학기/.test(title)
+        ? "수업과 수강신청"
+        : /졸업|성적|학점|이수|학위/.test(title)
+          ? "성적과 졸업"
+          : /학적|복학|휴학|제적|입학|등록/.test(title)
+            ? "학적과 등록"
+            : "학교생활과 기타 안내";
+    if (!groups.has(topic)) groups.set(topic, []);
+    groups.get(topic).push([key, title]);
+  }
+  for (const [title, entries] of groups) {
+    const group = el(box, "details", "");
+    el(group, "summary", title + " (" + entries.length + ")");
+    const list = el(group, "div", "", "refLinks");
+    for (const [key, name] of entries)
+      btn(list, name, () => {
+        $("refChoice").value = key;
+        searchRefs();
+        $("refChoice").focus();
+      });
+  }
+}
 function searchRefs() {
   const q = canon($("rq").value),
     id = $("refChoice").value;
   let box = $("refsList");
   box.replaceChildren();
+  if (!id && !q) return refHome(box);
+  if (!id && q === "트랙") {
+    const intro = el(box, "div", "", "strip");
+    el(intro, "b", "트랙은 전공으로 공부할 분야예요.");
+    el(
+      intro,
+      "p",
+      "보통 입학한 학부에서 하나, 학교 안에서 하나 더 골라요. 소속과 입학 유형에 따라 조건이 달라요.",
+    );
+    for (const label of ["트랙 선택", "트랙 변경"])
+      btn(intro, label, () => queryReference(label));
+    refBtn(intro, 253, 1, "트랙별 연락처");
+    btn(intro, "내 학부 조건 확인", () => go(2));
+  }
+  if (!id && /^(전과|전부|전과방법|전과신청)$/.test(q)) {
+    const intro = el(box, "div", "", "strip");
+    el(intro, "b", "전과 · 소속 학부나 학과 변경");
+    el(
+      intro,
+      "p",
+      "소속을 옮기는 전부(과)와 이수 중인 트랙 변경은 절차가 달라요.",
+    );
+    refBtn(intro, 176, 1, "일반전부(과) · 주야간 유지");
+    refBtn(intro, 146, 1, "교차전부(과) · 주야간 변경");
+    btn(intro, "트랙 변경 알아보기", () => queryReference("트랙 변경"));
+    return;
+  }
+  if (!id && /^(장학금|장학)$/.test(q)) {
+    const intro = el(box, "div", "", "strip");
+    el(intro, "b", "장학금 · 내게 맞는 공지 찾기");
+    el(
+      intro,
+      "p",
+      "학교 공지사항에서 ‘장학’을 선택하고 신입생 신청 가능 여부, 신청 기간과 제출 서류를 확인하세요.",
+    );
+    schoolLink(intro, "학교 공지사항 열기", refs[142][1]);
+    el(box, "h3", "특정 대상과 제도에 관한 자료");
+  }
   const track = /트랙(신청|선택|변경)/.test(q);
   if (track && !id && q.includes("변경")) {
     el(box, "b", "트랙 변경 · 현재 이수 중인 트랙을 바꾸려는 학생");
@@ -816,6 +953,7 @@ function searchRefs() {
     refBtn(box, 252, 138, "2026 자기설계전공 절차");
   }
   const weight = ([i, [title]]) =>
+    (/^수강신청(방법|일정|기간)?$/.test(q) && +i === 161 ? 100 : 0) +
     Number(canon(title).includes(q)) * 10 -
     Number(/FAQ|자주 묻/.test(title)) * 5;
   for (let [i, [title, u, ss]] of Object.entries(refs).sort((a, b) =>
@@ -826,7 +964,11 @@ function searchRefs() {
       .map(([n, t], k) => [n, t, k])
       .filter(
         ([n, t]) =>
-          canon(title + n + t).includes(q) &&
+          (q === "학식"
+            ? /(^|[^가-힣])학식(은|을|이|도|의)?([^가-힣]|$)|학생식당/.test(
+                title + " " + n + " " + t,
+              )
+            : canon(title + n + t).includes(q)) &&
           (!q ||
             !(
               /FAQ|자주 묻/.test(title) &&
@@ -842,9 +984,29 @@ function searchRefs() {
     if (!found.length) continue;
     let d = el(box, "details", "");
     el(d, "summary", title + " (" + found.length + ")");
-    d.open = !!id || (!!q && found.length < 5);
+    d.open = !!id || (!!q && found.length < 5 && q !== "트랙");
+    if (i === "142" && /^(장학|장학금)$/.test(q)) {
+      const raw = found[0][1];
+      const snippet = raw.slice(
+        Math.max(0, raw.indexOf("장학금") - 20),
+        raw.indexOf("장학금") + 100,
+      );
+      const date = snippet.match(/20\d{2}\.\d{2}\.\d{2}/)?.[0];
+      if (snippet.includes("국가전문자격시험 합격생"))
+        el(
+          d,
+          "b",
+          "대상 · 국가전문자격시험 합격생" + (date ? " · 게시일 " + date : ""),
+        );
+    }
     for (let [n, t, k] of found) {
       let pos = q ? t.indexOf($("rq").value) : -1;
+      if (
+        i === "142" &&
+        /^(장학|장학금)$/.test(q) &&
+        t.includes("국가고시합격자장학금")
+      )
+        pos = t.indexOf("국가고시합격자장학금") + 20;
       refBtn(
         d,
         i,
@@ -890,6 +1052,15 @@ function searchRefs() {
       "p",
       "일치하는 자료가 없어요. 짧은 단어로 바꾸거나 자료 선택을 해제하세요.",
     );
+    el(
+      box,
+      "small",
+      "내다부기에 수록되지 않은 자료일 수 있어요. ‘" +
+        $("rq").value +
+        "’ 검색어는 이 화면에 남아 있어요.",
+    );
+    schoolLink(box, "한성대학교 홈페이지에서 확인");
+    schoolLink(box, "학교 공지사항", refs[142][1]);
     if (id) btn(box, "자료 선택만 해제", () => queryReference($("rq").value));
     btn(box, "검색 초기화", () => queryReference(""));
     return;
@@ -918,7 +1089,7 @@ function graduate() {
     k = $("route").selectedIndex,
     box = $("progressList");
   box.replaceChildren();
-  const { accepted, pending } = creditReview(plan.rows),
+  const { accepted, pending, issues } = creditReview(plan.rows),
     sub = accepted.filter((r) => ["전공", "교양", "자유선택"].includes(r.kind)),
     sum = (arr) => arr.reduce((s, r) => s + r.amount, 0);
   function text(t) {
@@ -1022,20 +1193,86 @@ function graduate() {
     text(
       "교양필수 13학점 · 선택필수교양 15학점(4개 이상 영역) · 자율선택 3학점 이상을 별도로 대조하세요.",
     );
-  if (a === 0 && yr >= 2016 && yr <= 2026) {
-    let high = terms.filter(
-      (t, i) =>
-        sum(accepted.filter((r) => r.kind === "비교과" && r.term === i)) > 200,
+  const pointsWaiting = pending.filter((r) => r.kind === "비교과");
+  if (pointsWaiting.length)
+    text(
+      "비교과 입력 합계 " +
+        sum(
+          plan.rows.filter((r) => r.state === "인정" && r.kind === "비교과"),
+        ) +
+        "점 중 " +
+        sum(pointsWaiting) +
+        "점 확인 대기 · 확인한 점수만 아래에 반영해요.",
     );
-    if (high.length)
-      text(
-        high.join(", ") +
-          "의 인정 입력값이 학기 한도 200점을 넘습니다. 이월·예외를 확인하세요. 합계는 입력값 그대로입니다.",
-      );
+  function decision(r, key, label, prompt) {
+    btn(box, label, () => {
+      if (prompt && !confirm(prompt)) return;
+      if (r[key]) delete r[key];
+      else r[key] = true;
+      save();
+      render();
+    });
   }
-  if (sub.some((x) => !x.amount))
-    text("학점이 0인 인정 과목이 있습니다. 성적표와 대조하세요.");
+  for (const r of accepted) {
+    const key =
+      r.kind === "비교과"
+        ? "pointChecked"
+        : r.zeroChecked
+          ? "zeroChecked"
+          : "independent";
+    if (!r[key]) continue;
+    text(
+      terms[r.term] +
+        " · " +
+        r.task +
+        " · " +
+        (key === "pointChecked"
+          ? "비교과 확인 완료"
+          : key === "zeroChecked"
+            ? "0학점 확인 완료"
+            : "별개 과목으로 인정함"),
+    );
+    decision(
+      r,
+      key,
+      key === "independent" ? "중복 검토로 되돌리기" : "확인 취소",
+    );
+  }
   for (const r of pending) {
+    if (r.kind === "비교과") {
+      text(
+        terms[r.term] +
+          " · " +
+          r.task +
+          " " +
+          r.amount +
+          "점 · " +
+          issues.get(r) +
+          " · 확인 대기",
+      );
+      btn(box, "활동 확인", () => window.seeActivity(r));
+      if (r.amount)
+        decision(
+          r,
+          "pointChecked",
+          "학교 인정 점수 확인",
+          "중복 입력이 아니며 이월·예외를 포함해 학교에서 이 활동 " +
+            r.amount +
+            "점을 인정한 것이 맞나요?",
+        );
+      continue;
+    }
+    if (!r.amount && !r.zeroChecked) {
+      text(terms[r.term] + " · " + r.task + " · 학점 미입력 또는 0학점");
+      btn(box, "학점 입력", () => window.seeActivity(r));
+      decision(
+        r,
+        "zeroChecked",
+        "실제 0학점 과목으로 확인",
+        "성적표에 0학점으로 표시된 과목인가요?",
+      );
+      continue;
+    }
     if (largeCredit(r)) {
       text(
         r.task +

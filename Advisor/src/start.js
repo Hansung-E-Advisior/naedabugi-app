@@ -427,7 +427,21 @@ function startGuide(scenes) {
           24,
         );
         action(option, "상담 방법 보기", () => readDoc(252, 24));
-        stage.insertBefore(option, cover);
+        if (state.skipped.length >= count) {
+          stage.replaceChildren();
+          el(stage, "h2", "다섯 가지 상황을 모두 살펴봤어요");
+          el(
+            stage,
+            "p",
+            "지금은 고르지 않아도 괜찮아요. 관찰하거나 상담부터 시작해 보세요.",
+          );
+          stage.append(option);
+          action(stage, "체험 다시 시작", () => {
+            state.skipped = [];
+            jump(0);
+          });
+          stage.setAttribute("aria-label", "체험 마무리");
+        } else stage.insertBefore(option, cover);
       }
       return;
     }

@@ -72,7 +72,35 @@ function largeCredit(r) {
     units(r.kind) === "학점" && r.amount > reviewThreshold && r.bulk !== true
   );
 }
-function creditReview(rows) {
+function pointIssues(rows, profile) {
+  const totals = new Map(),
+    counts = new Map(),
+    issues = new Map();
+  const points = rows.filter((r) => r.kind === "비교과" && r.state === "인정");
+  const key = (r) => r.term + "-" + r.task.normalize("NFC").replace(/\s/g, "");
+  const year = +(profile?.year ?? 2026);
+  const checkLimit =
+    (profile?.admit ?? "신입학") === "신입학" && year >= 2016 && year <= 2026;
+  for (const row of points) {
+    totals.set(row.term, (totals.get(row.term) || 0) + row.amount);
+    counts.set(key(row), (counts.get(key(row)) || 0) + 1);
+  }
+  for (const row of points) {
+    const over = checkLimit && totals.get(row.term) > 200,
+      duplicate = counts.get(key(row)) > 1;
+    const issue = [
+      over ? "학기 한도 200점 초과" : "",
+      duplicate ? "같은 활동명 중복" : "",
+      !row.amount ? "점수 미입력" : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    if (issue) issues.set(row, issue);
+  }
+  return issues;
+}
+function creditReview(rows, profile = plan.profile) {
+  const issues = pointIssues(rows, profile);
   const pending = [],
     accepted = [],
     codes = new Set(),
@@ -80,7 +108,11 @@ function creditReview(rows) {
     manual = new Set();
   for (const row of rows) {
     if (row.state !== "인정") continue;
-    if (largeCredit(row)) {
+    if (
+      (issues.has(row) && row.pointChecked !== true) ||
+      (units(row.kind) === "학점" && !row.amount && row.zeroChecked !== true) ||
+      largeCredit(row)
+    ) {
       pending.push(row);
       continue;
     }
@@ -100,7 +132,7 @@ function creditReview(rows) {
     }
     accepted.push(row);
   }
-  return { accepted, pending };
+  return { accepted, pending, issues };
 }
 function notice(t) {
   $("status").textContent = t;
@@ -184,8 +216,38 @@ function reconcile(remote) {
   }
   plan.rows = [...here.values()];
   if (indexRow) editing = plan.rows.findIndex((r) => r.id === indexRow.id);
+  // Treat the track pair as a unit, but merge independent student fields separately.
+  if (remote.profile && !eq(remote.profile, base.profile)) {
+    const prior = base.profile || blank,
+      mine = plan.profile || blank,
+      other = remote.profile;
+    const merged = { ...mine };
+    for (const [label, fields] of [
+      ["학번", ["year"]],
+      ["입학 유형", ["admit"]],
+      ["평점", ["gpa"]],
+      ["트랙과 이수 과정", ["first", "second", "route"]],
+    ]) {
+      const value = (obj) => fields.map((k) => obj[k]).join(" / ");
+      if (value(other) === value(prior) || value(mine) === value(other))
+        continue;
+      if (
+        value(mine) !== value(prior) &&
+        confirm(
+          label +
+            "을 다른 탭에서도 수정했어요.\n확인 · 이 탭 " +
+            value(mine) +
+            "\n취소 · 다른 탭 " +
+            value(other),
+        )
+      )
+        continue;
+      for (const k of fields) merged[k] = other[k];
+    }
+    plan.profile = merged;
+    window.trackResetAfterUpdate?.();
+  }
   for (const k of [
-    "profile",
     "advisor",
     "trackContext",
     "vision",
@@ -196,6 +258,12 @@ function reconcile(remote) {
   ]) {
     if (eq(plan[k], base[k]) && !eq(remote[k], base[k])) plan[k] = remote[k];
   }
+  if (
+    plan.advisor &&
+    plan.profile &&
+    remote.profile?.year !== base.profile?.year
+  )
+    plan.advisor.base = +plan.profile.year;
   $("vision").value = plan.vision;
   return true;
 }
@@ -340,6 +408,7 @@ function clearEdit() {
 }
 function summary(r) {
   return (
+    (r.referenceOnly ? "학번 확인 필요 · 참고용 · " : "") +
     (r.major ? r.major + " · " : "") +
     r.kind +
     " · " +
@@ -347,7 +416,9 @@ function summary(r) {
     (units(r.kind)
       ? r.amount
         ? " · " + r.amount + units(r.kind)
-        : " · " + (r.kind === "비교과" ? "포인트" : "학점") + " 확인 필요"
+        : r.zeroChecked
+          ? " · 0학점 확인"
+          : " · " + (r.kind === "비교과" ? "포인트" : "학점") + " 확인 필요"
       : "")
   );
 }
@@ -376,11 +447,21 @@ function render() {
     amt("점") +
     "점" +
     (pending.length
-      ? (pending.some(largeCredit)
-          ? " · 학점 확인 대기 "
-          : " · 중복 확인 대기 ") +
-        pending.reduce((n, r) => n + r.amount, 0) +
-        "학점 (졸업 점검에서 확인)"
+      ? " · 확인 대기 " +
+        ["학점", "점"]
+          .map((u) => {
+            const list = pending.filter((r) => units(r.kind) === u);
+            return list.length
+              ? list.reduce((sum, r) => sum + r.amount, 0) +
+                  u +
+                  " (" +
+                  list.length +
+                  "건)"
+              : "";
+          })
+          .filter(Boolean)
+          .join(" · ") +
+        " (졸업 점검에서 확인)"
       : "");
   $("bar").value = rows.filter(done).length / (rows.length || 1);
   $("terms").replaceChildren();
@@ -491,7 +572,11 @@ function render() {
         "small",
         largeCredit(r)
           ? "학점 재확인 필요 · 합계 제외"
-          : "중복 확인 중 · 합계 제외",
+          : r.kind === "비교과"
+            ? "비교과 확인 대기 · 합계 제외"
+            : !r.amount
+              ? "0학점 확인 대기 · 합계 제외"
+              : "중복 확인 중 · 합계 제외",
       );
     btn(actions, "삭제", () => {
       const index = plan.rows.indexOf(r);
@@ -557,8 +642,24 @@ $("entry").onsubmit = (e) => {
     r.id = prev.id;
     if (r.state === prev.state && prev.previousState)
       r.previousState = prev.previousState;
-    if (prev.task === r.task) {
-      if (prev.independent && prev.term === r.term && prev.amount === r.amount)
+    if (
+      prev.task === r.task &&
+      prev.kind === r.kind &&
+      prev.state === r.state &&
+      prev.term === r.term &&
+      prev.amount === r.amount
+    ) {
+      if (prev.pointChecked) r.pointChecked = true;
+      if (prev.zeroChecked) r.zeroChecked = true;
+    }
+    if (prev.task === r.task || (prev.sourceKey && prev.kind === r.kind)) {
+      if (
+        prev.independent &&
+        prev.task === r.task &&
+        prev.kind === r.kind &&
+        prev.term === r.term &&
+        prev.amount === r.amount
+      )
         r.independent = true;
       for (const k of [
         "code",
@@ -566,6 +667,7 @@ $("entry").onsubmit = (e) => {
         "page",
         "suggestedOn",
         "planBase",
+        "referenceOnly",
         "sourceKey",
         "sourceTime",
         "batch",
@@ -699,7 +801,7 @@ $("file").onchange = async (e) => {
         " · 활동 ",
         p.rows.length,
         "건 · 인정 ",
-        creditReview(p.rows).accepted.length,
+        creditReview(p.rows, p.profile).accepted.length,
         "건 · 체험 ",
         Object.keys(p.explore?.done || {}).length,
         "개 · 5년 계획 ",
