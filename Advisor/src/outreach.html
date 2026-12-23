@@ -1,0 +1,38 @@
+<style>
+#reach{max-width:990px;margin:18px auto 0;overflow-wrap:anywhere}
+#reach .lead{background:#113950;color:white;border-radius:16px;padding:19px 23px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:15px;align-items:center}
+#reach h2{font-size:21px;line-height:1.35;margin:5px 0}
+#reach .lead small{color:#94e6cf;font-weight:700}
+#reach .lead p{font-size:15px;color:#dceaf1;margin:0;max-width:70ch}
+#reach .lead button{background:#aaefdb;border:0;color:#103d44;padding:11px 16px}
+#reach .lead button:hover{background:#d0fff2}
+#reach .tools{display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px;margin-top:5px}
+#reach .tools button,#reach summary{font-size:14px;color:#34576c;font-weight:600;border:0;background:none;padding:6px 0;cursor:pointer}
+#reach .tools button:hover,#reach summary:hover{text-decoration:underline}
+#reach details{background:white;border-radius:10px;padding:9px 14px;margin-top:5px}
+#reach input{width:auto;max-width:100%}
+#reach .pref{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:10px 0}
+#reach .queue{margin-top:9px;padding:9px 0;border-top:1px solid #d0dee6;font-size:15px}
+#reach .queue button{font-size:14px}
+#reachToast{display:block;color:#076855}
+#reachToast:empty{display:none}
+#reach ~ #startHome{padding-top:15px}
+@media(max-width:650px){#reach .lead{grid-template-columns:1fr;padding:15px;gap:12px}#reach h2{font-size:19px}#reach .lead button{justify-self:start;font-size:15px}#reach .tools{gap:0 12px}#reach{margin-top:10px}}
+</style>
+<aside id=reach aria-label="개인 맞춤 안내">
+<div id=reachMain></div>
+<small role=status id=reachToast></small>
+<details id=reachOptions><summary id=reachSummary>내 알림과 설정</summary>
+<div id=reachMore></div>
+<div class=pref><label><input id=followPlan type=checkbox>수강 계획 점검</label><label><input id=followExplore type=checkbox>진로 탐색 제안</label><label><input id=followSchool type=checkbox>학사 일정 안내</label></div>
+<small>이 기기에 저장한 기록으로 안내해요. 앱을 열거나 기록이 바뀌면 갱신돼요. 앱 밖에서 알림을 받으려면 캘린더에 일정을 추가하세요.</small>
+<div class=pref><button id=restoreReach>미룬 안내와 확인한 안내 다시 보기</button></div>
+</details>
+<dialog id=reachCalendar aria-labelledby=remTitle>
+<h2 id=remTitle>캘린더 알림 만들기</h2>
+<p id=remText></p>
+<label>다시 볼 날짜와 시간<input id=remDate type=datetime-local required></label>
+<div class=pref><label><input type=checkbox id=remRepeat>매주 한 번씩 총 4회</label></div>
+<small>선택한 시간에 알림을 요청하는 일정 파일을 만들어요. 파일을 캘린더에 추가하고 기기 알림을 켜 주세요. 이후 앱의 변경 사항은 반영되지 않아요. 메모와 학번은 포함하지 않아요.</small>
+<div class=pref><button id=remDownload class=primary>일정 파일 받기</button><button id=remCancel>닫기</button></div></dialog>
+</aside>

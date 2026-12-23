@@ -1,0 +1,30 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>내다부기 | 트랙 비교 시연</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f7;color:#122e45;font:16px/1.55 "Apple SD Gothic Neo",system-ui;word-break:keep-all}main,header>div{width:min(94%,1090px);margin:auto}header{background:#112f48;color:white}header>div,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header>div{padding:14px 0}header b{font-size:22px}header span{color:#a5e6d9}h1{font-size:30px;margin:22px 0 0;letter-spacing:-1px}h2{margin:4px 0 10px;font-size:21px}p{margin:4px 0 12px}small{font-size:14px;color:#48637b}section,article{border:1px solid #d0dee6;background:white;border-radius:15px;padding:18px;margin:12px 0}article{margin:0}button,select,input{font:inherit;color:inherit;border:1px solid #bacdd8;background:white;border-radius:9px;padding:8px 13px}input{width:86px}button{cursor:pointer;font-weight:600}button:hover{border-color:#138474;background:#e3f5f0}button:focus-visible{outline:3px solid #f4a12a}button[aria-pressed=true],.primary{background:#0a675e;color:white;border-color:#0a675e}button.primary:hover{background:#124e4b}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.chosen{border:2px solid #148074;padding:17px}.common{background:#dff2ee;border:none;color:#0a514e}.warning{background:#fff0d9;border-color:#edc385;color:#7c4305}.pill{font-size:14px;padding:4px 10px;border-radius:8px;background:#e9eff5}.course{font-size:18px;font-weight:600;margin:12px 0 3px}.msg{font-weight:bold;margin-bottom:6px}a{color:#075487}footer{font-size:14px;color:#53697e;margin:18px 0}label{display:flex;align-items:center;gap:8px}#report{display:none} @media(max-width:700px){.grid{grid-template-columns:1fr}h1{font-size:24px}.row{gap:8px}}@media print{header,main{display:none}#report{display:block;padding:1cm;white-space:pre-wrap}}
+</style>
+<header><div><b>내다부기　<span>e-Advisor</span></b><span>가상 학생 · 2학년 1학기　 /　 시연 모드</span></div></header>
+<main><div class=row><h1>웹공학과 함께 어떤 트랙을 선택할까요?</h1><button id=reset>처음부터</button></div>
+<p>두 계획의 공통 과목은 유지하고, 달라지는 활동만 비교해 보세요.</p>
+<section class=row><label>관심 분야<select id=goal><option>서비스 데이터 분석</option><option>모바일 앱 개발</option></select></label><label>이번 학기 취득 점수<input type=number id=points min=0 max=200 step=1 value=180></label><button id=change aria-pressed=false>수업시간 변경 재현</button></section>
+<section class=common><div class=row><b>두 계획 공통　 ·　 웹 프로그래밍　화 10:00–12:00</b><span>웹공학트랙　 /　 대표 계획에 유지</span></div></section>
+<div id=cards class=grid></div>
+<div aria-live=polite id=feedback></div>
+<section><div class=row><h2 id=rep></h2><button id=print class=primary>상담표 인쇄 · PDF 저장</button></div><div id=summary></div></section>
+<footer>시간·분반·포인트·학생 이력은 시연용 가정입니다. 과목명은 2026 트랙가이드북 PDF 106·108·112쪽을 참고했습니다. 실제 개설 및 졸업 인정 여부는 별도 확인이 필요합니다. 데이터는 전송되거나 저장되지 않습니다.<br><a href="https://www.hansung.ac.kr/hansung/6213/subview.do">전공트랙제도</a>　<a href="https://www.hansung.ac.kr/hansung/6220/subview.do">비교과 포인트 기준</a>　<a href="https://www.hansung.ac.kr/bbs/hansung/2165/223155/artclView.do">트랙가이드</a></footer></main><div id=report></div>
+<script>
+const $=s=>document.getElementById(s),names=['빅데이터','모바일소프트웨어'],courses=['빅데이터기초','안드로이드프로그래밍'],reasons=['데이터로 서비스 이용 패턴을 분석하는 연습','휴대폰에서 직접 작동하는 앱을 만드는 연습'];
+let pick=0,changed=false,fixed=false;
+function draw(){
+let pref=$('goal').selectedIndex,points=$('points').valueAsNumber,valid=Number.isInteger(points)&&points>=0&&points<=200;
+let time=changed?(fixed?'목 13:00–15:00':'수 15:00–17:00'):'목 10:00–12:00',clash=changed&&!fixed;
+$('change').setAttribute('aria-pressed',changed);$('change').textContent=changed?'변경 전으로 복원':'수업시간 변경 재현';
+$('cards').innerHTML=names.map((name,i)=>'<article class="'+(pick===i?'chosen':'')+'"><div class=row><h2>'+('AB'[i])+'　웹공학 + '+name+'</h2><span class=pill>'+(i===pref?'관심 분야 일치':'비교 후보')+'</span></div>'+reasons[i]+'<div class=course>'+courses[i]+'　'+(i?'금 10:00–12:00':time)+'</div><p>'+(i?'앱 화면 시제품 만들기':'이용 기록 분석 보고서 쓰기')+'</p><div class=row><button aria-pressed="'+(pick===i)+'" onclick="pick='+i+';draw()">'+(pick===i?'대표 계획 ✓':'대표로 선택')+'</button><b style="color:'+(clash&&!i?'#994209':'#08665b')+'">'+(clash&&!i?'비교과와 60분 겹침':'시간 겹침 없음')+'</b></div></article>').join('');
+let cap=valid?'취득 '+points+'점 + 예정 40점　·　'+(points>160?'학기 한도보다 '+(points-160)+'점 많음. 이월·인정 여부 확인':'학기 한도 이내. 승인 전 점수는 미반영'):'0~200 사이의 정수를 입력하세요.';
+$('feedback').innerHTML='<section class="'+(clash?'warning':'')+'"><div class=row><div><div class=msg>공통 비교과　·　진로 멘토링　수 16:00–18:00</div>'+cap+'</div>'+(clash?'<button onclick="fixed=true;draw()">A안 목요일 분반으로 변경</button>':fixed?'<button onclick="fixed=false;draw()">분반 변경 취소</button>':'')+'</div></section>';
+$('rep').textContent='상담 전 확인할 내용　 /　'+('AB'[pick])+'안';
+let question=pick===0&&clash?'멘토링과 겹칩니다. 목요일 분반으로 바꿀 수 있나요?':'선택한 과목이 내 학번의 전공 이수 요건에 어떻게 반영되나요?';
+$('summary').textContent=question+'　·　멘토링 참여 후 어떤 증빙을 제출해야 하나요?';
+$('report').innerText='내다부기　 /　상담용 계획표 (가상 예시)\n\n희망 분야　'+$('goal').value+'\n대표 조합　웹공학 + '+names[pick]+'\n공통　웹 프로그래밍 화 10:00–12:00\n선택　'+courses[pick]+' '+(pick?'금 10:00–12:00':time)+'\n비교과　진로 멘토링 수 16:00–18:00\n'+cap+'\n\n상담 질문\n'+$('summary').textContent+'\n\n상담 기록\n\n\n\n과목명은 2026 트랙가이드북 참고. 일정·점수는 가상이며 졸업 판정에 사용할 수 없습니다.';
+}
+$('change').onclick=()=>{changed=!changed;fixed=false;draw()};$('goal').onchange=$('points').oninput=draw;$('reset').onclick=()=>{pick=0;changed=fixed=false;$('goal').selectedIndex=0;$('points').value=180;draw()};$('print').onclick=()=>{if($('points').reportValidity()&&$('points').value!=='')window.print()};$('points').required=true;draw()
+</script></html>

@@ -1,0 +1,939 @@
+:root {
+  --nav: 224px;
+  --ink: #18334a;
+  --line: #d9e3e6;
+  --green: #086858;
+  --ice: #e9f6f1;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  background: #f5f7f8;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+body,
+button,
+input,
+select,
+textarea {
+  font-family: "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+}
+button {
+  transition:
+    background-color 0.12s,
+    border-color 0.12s;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #df9328;
+  outline-offset: 2px;
+}
+#sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--nav);
+  background: #102f45;
+  color: #e5f1f0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  padding: 0 16px;
+  z-index: 3;
+}
+#sidebar > div {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+#sidebar .brand {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 11px;
+  padding: 34px 6px 38px;
+}
+.brand b {
+  color: white;
+  letter-spacing: -0.04em;
+  line-height: 1.16;
+}
+.brand small {
+  font-size: 13px;
+  color: #95dbcd;
+  display: block;
+  margin-top: 5px;
+  letter-spacing: 0.04em;
+}
+#siteNav,
+#sidebar #barNav {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  padding: 0;
+  background: transparent;
+  flex-wrap: nowrap;
+}
+#sidebar #siteNav button {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  text-align: left;
+  font-weight: 500;
+  font-size: 16px;
+  padding: 12px 15px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: #d0e2eb;
+  flex: none;
+}
+#sidebar #siteNav button:hover {
+  background: #214255;
+  color: white;
+}
+#sidebar #siteNav [aria-current="page"] {
+  background: #c2f2df;
+  color: #103f3a;
+  font-weight: 750;
+}
+#sidebar #siteNav button {
+  transition: none;
+}
+#sidebar #fileTools {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 28px 2px 23px;
+}
+#fileTools small,
+#planPrint {
+  grid-column: 1/-1;
+}
+#fileTools small {
+  color: #c5d9df;
+  font-size: 13px;
+  padding: 6px 0;
+}
+#fileTools button {
+  border: 1px solid #476072;
+  background: none;
+  color: #ecf5f8;
+  padding: 7px 4px;
+  font-size: 14px;
+  font-weight: 500;
+}
+#fileTools button:hover {
+  background: #25495f;
+}
+main {
+  width: auto;
+  max-width: 1340px;
+  margin: 0 0 0 var(--nav);
+  padding: 34px clamp(22px, 4vw, 68px) 80px;
+}
+#pageTitle {
+  margin: 0 0 22px;
+}
+#screenTitle {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.35;
+  letter-spacing: -1.3px;
+  outline: 0;
+}
+#pageActions small {
+  font-weight: 600;
+  font-size: 15px;
+}
+#pageActions button {
+  color: #086858;
+  background: transparent;
+  border: 0;
+  font-size: 15px;
+}
+#reachTop {
+  display: none;
+}
+main #startHome {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+#homeGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(306px, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+#homeGrid .layout {
+  margin: 0;
+}
+#homeGrid #experience {
+  padding: clamp(21px, 2.35vw, 36px);
+}
+#homeGrid .sceneCover {
+  position: relative;
+  isolation: isolate;
+  margin: 15px 0 0;
+  padding: 22px 23px 74px;
+  overflow: hidden;
+  background: #e7f5ef;
+  border-radius: 14px 14px 0 0;
+}
+#homeGrid .sceneCover h2 {
+  max-width: 82%;
+  font-size: clamp(22px, 2.1vw, 30px);
+  letter-spacing: -0.045em;
+  line-height: 1.3;
+  margin: 0;
+}
+#campusArt {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  width: 56%;
+  max-height: 107px;
+  z-index: -1;
+}
+#homeGrid .sceneCover + .sample {
+  background: #e7f5ef;
+  margin: 0 0 22px;
+  border-top: 1px solid #c9e8df;
+  border-radius: 0 0 14px 14px;
+  font-size: 16px;
+  padding: 13px 23px;
+}
+#homeGrid #experience .answer {
+  margin: 10px 0;
+  padding: 14px;
+  font-size: 16px;
+}
+#experience .row:last-child {
+  margin-top: 17px;
+}
+#homeGrid #homeRight {
+  display: grid;
+  gap: 14px;
+}
+#homeRight > .row {
+  padding: 0 3px;
+}
+#homeRight #reach .lead {
+  display: block;
+  background: #163e51;
+  padding: 22px;
+}
+#homeRight #reach .lead h2 {
+  font-size: 21px;
+  margin: 9px 0;
+}
+#homeRight #reach .lead button {
+  margin-top: 14px;
+}
+#homeRight #reach .tools {
+  gap: 3px 9px;
+  justify-content: space-between;
+}
+#homeRight #reach .tools button {
+  font-size: 13px;
+}
+#homeRight #reachOptions,
+#homeRight #weekMore {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  padding: 9px 16px;
+}
+#homeRight #schoolSteps {
+  border: none;
+  padding: 6px 0;
+}
+#homeRight #weekMore summary {
+  font-size: 15px;
+}
+#homeLinks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+#homeLinks button {
+  padding: 11px 5px;
+  font-size: 14px;
+}
+#homeLeft #nextWeek {
+  margin: 16px 0;
+}
+#road #campus {
+  margin: 0;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  overflow: clip;
+}
+#campus [data-view] {
+  padding: clamp(19px, 2.3vw, 32px);
+}
+#campus [data-view] > h2,
+#campus [data-view] > .row h2 {
+  font-size: 23px;
+  letter-spacing: -0.04em;
+}
+#campus [data-view] > p {
+  color: #486175;
+  margin-bottom: 20px;
+}
+#campus .fields {
+  gap: 13px;
+  margin: 18px 0;
+}
+#campus select,
+#campus input:not([type="checkbox"]),
+#entry select,
+#entry input {
+  min-height: 43px;
+  padding: 9px 10px;
+  border-color: #b9ccd4;
+}
+#campus .fields label,
+#campus .advgrid label {
+  color: #3f586a;
+}
+#campus .result {
+  padding: 15px 0;
+}
+#campus .result small {
+  display: block;
+  margin-top: 3px;
+}
+#matches .result > button:last-child {
+  color: #006450;
+  background: #f0faf6;
+  border-color: #a9d4c7;
+}
+#matches .result > button:last-child:hover {
+  background: #c2f2df;
+}
+#campus #gradNext,
+#fromGuide:not(:empty) {
+  background: #eff6f5;
+  padding: 13px 16px;
+  border-radius: 10px;
+  margin: 14px 0;
+}
+#fromGuide button {
+  margin: 4px 8px 4px 0;
+}
+#campus .meter {
+  grid-template-columns: 1fr 1fr minmax(80px, 1fr) 110px;
+  gap: 12px;
+}
+#campus .meter small {
+  color: var(--green);
+}
+#campus #planMaker {
+  border-top: 1px solid var(--line);
+  margin-top: 22px;
+  padding-top: 14px;
+}
+#campus #bookPanel {
+  margin: 13px 0;
+}
+#campus #overview {
+  padding: 19px 23px;
+}
+#overview #counts {
+  margin-top: 4px;
+}
+#campus #overview #pairTitle {
+  font-size: 18px;
+}
+#plannerBody > .common {
+  padding: 15px 21px;
+  margin: 15px 0;
+  color: #16493f;
+  background: #e2f2ed;
+}
+#plannerBody #terms button {
+  padding: 11px 2px;
+  font-size: 14px;
+}
+#plannerBody #terms button span {
+  margin-top: 4px;
+}
+#workspace:not(.writing) {
+  grid-template-columns: minmax(0, 1fr);
+}
+#workspace > section {
+  padding: 22px;
+}
+#workspace #addButtons {
+  margin: 13px 0 19px;
+}
+#workspace #activities > p {
+  background: #f1f6f8;
+  border-radius: 10px;
+  padding: 22px;
+  color: #435d71;
+}
+#workspace .activity .row {
+  justify-content: flex-start;
+}
+#workspace .activity .row button:last-child {
+  margin-left: auto;
+  color: #944332;
+  border: 0;
+}
+#workspace .activity b {
+  margin: 5px 0;
+}
+#workspace .activity p {
+  font-size: 15px;
+  color: #446075;
+}
+#workspace #edit {
+  border-top: 3px solid var(--green);
+}
+#future {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#future label {
+  display: none;
+}
+#visionMore,
+#demoMore {
+  padding: 16px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: white;
+  margin-top: 16px;
+}
+#visionMore summary,
+#demoMore summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+#planMaker,
+#preview,
+#rankNote {
+  scroll-margin: 20px;
+}
+#reader {
+  max-width: min(850px, 94vw);
+}
+@media (min-width: 1600px) {
+  main {
+    margin-inline: auto;
+    padding-left: calc(var(--nav) + 20px);
+    max-width: 1530px;
+  }
+}
+@media (max-width: 1150px) {
+  :root {
+    --nav: 186px;
+  }
+  #sidebar {
+    padding-inline: 10px;
+  }
+  #sidebar .brand b {
+    font-size: 19px;
+  }
+  main {
+    padding: 24px;
+  }
+  #homeGrid {
+    gap: 15px;
+    grid-template-columns: minmax(0, 1.5fr) minmax(282px, 1fr);
+  }
+  #plannerBody #terms {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (max-width: 940px) {
+  #homeGrid {
+    grid-template-columns: 1fr;
+  }
+  #workspace.writing {
+    grid-template-columns: 1fr;
+  }
+  #campus .meter {
+    grid-template-columns: 1fr 1fr;
+  }
+  #homeGrid .sceneCover {
+    padding-bottom: 100px;
+  }
+}
+@media (max-width: 740px) {
+  #sidebar {
+    position: static;
+    width: 100%;
+    padding: 12px;
+    display: block;
+  }
+  #sidebar .brand {
+    padding: 0 0 12px;
+  }
+  #sidebar #siteNav {
+    display: flex;
+    flex-flow: row wrap;
+  }
+  #sidebar #barNav {
+    display: contents;
+  }
+  #sidebar #siteNav button {
+    font-size: 14px;
+    padding: 6px;
+    order: 0;
+    gap: 5px;
+  }
+  #sidebar #siteNav svg {
+    width: 16px;
+  }
+  #sidebar #fileTools {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 10px 0 0;
+  }
+  #fileTools small:first-child {
+    display: none;
+  }
+  #fileTools button {
+    padding: 4px 7px;
+    font-size: 12px;
+  }
+  main {
+    margin: 0;
+    padding: 14px;
+  }
+  #screenTitle {
+    font-size: 23px;
+  }
+  #pageTitle {
+    margin-bottom: 12px;
+  }
+  #homeGrid .sceneCover h2 {
+    max-width: 100%;
+  }
+  #homeGrid #experience {
+    padding: 14px;
+  }
+  #plannerBody #terms {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #homeRight #reach .lead {
+    padding: 15px;
+  }
+}
+@media print {
+  #sidebar,
+  main {
+    display: none;
+  }
+}
+
+#campus #courseShelf {
+  background: #eff6f5;
+  padding: 10px 14px;
+  margin-block: 16px;
+  gap: 12px;
+  border-radius: 10px;
+  justify-content: flex-start;
+}
+#campus #courseShelf label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  white-space: nowrap;
+}
+#campus #courseShelf #found {
+  flex: 1 1 190px;
+  font-size: 14px;
+  color: #285463;
+}
+#campus #courseShelf #ctlNotice {
+  background: var(--green);
+  color: white;
+}
+#campus .result > .label {
+  margin-inline-end: 5px;
+}
+#campus #ruleAlert:empty {
+  display: none;
+}
+#campus #overview .row > div:first-child {
+  flex: 1 1 290px;
+}
+#campus #planMaker > h3,
+#campus #planMaker > .row h3 {
+  font-size: 21px;
+  margin-top: 8px;
+}
+#campus #preview .stage {
+  padding: 18px 0;
+}
+#campus #preview .stage:nth-child(even) {
+  background: #f8fbfa;
+}
+#campus #preview .stage {
+  padding-inline: 14px;
+}
+#campus #preview .actions {
+  margin-top: 14px;
+}
+#campus #preview input[type="checkbox"] {
+  margin-inline-start: 0;
+}
+#campus #preview label.opt:has(input:not(:checked)) {
+  color: #607180;
+}
+#campus #preview .opt:has(input:not(:checked)) span {
+  text-decoration: line-through;
+}
+#campus #fromGuide button:not(.label) {
+  margin: 8px 8px 0 0;
+}
+#campus #fromGuide:has(.label) {
+  background: transparent;
+  padding: 0;
+}
+#campus #fromGuide:has(.label) button {
+  margin: 0;
+}
+#homeGrid .sceneCover h2 {
+  max-width: 100%;
+}
+#homeGrid .sceneCover {
+  padding-bottom: 96px;
+}
+#homeGrid #experience > .row > .eyebrow {
+  font-size: 15px;
+}
+#startHome .whyAsk {
+  font-size: 15px;
+  margin: 14px 0 8px;
+}
+#homeGrid #experience .sceneCover + .sample {
+  margin-bottom: 10px;
+}
+#experience .nextActions,
+.receipt,
+#courseIdeas,
+.brief {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#experience .nextActions {
+  margin: 12px 0 18px;
+}
+#experience .nextActions .outline {
+  color: #075f52;
+  border-color: #97cbbb;
+}
+#experience .nextActions .link {
+  margin: 0 6px;
+}
+#experience .talkHelp {
+  margin: 14px 0 3px;
+}
+#experience .sample + button + button {
+  margin-left: 12px;
+}
+#experience .finishTip {
+  padding: 12px;
+  background: #f2f6f8;
+}
+#experience .finishTip b {
+  display: block;
+}
+#courseIdeas:not(:empty) {
+  margin: 12px 0;
+}
+#courseIdeas button {
+  padding: 6px 11px;
+  color: var(--green);
+  font-size: 14px;
+  border-radius: 16px;
+}
+#matches .result > button:disabled {
+  color: #365469;
+  background: #f1f4f6;
+  border-color: #e1e7eb;
+  opacity: 1;
+}
+#campus #preview .draftIntro,
+.receipt {
+  background: #e5f6ef;
+  padding: 15px 18px;
+  border-radius: 12px;
+  color: #16493f;
+  margin: 10px 0;
+}
+#campus #preview .draftIntro p {
+  margin: 3px 0;
+}
+#campus .receipt {
+  justify-content: space-between;
+  margin: 14px 0 0;
+}
+#campus #preview .draftTitle h3 {
+  font-size: 22px;
+  margin: 0;
+}
+#preview .brief {
+  padding-top: 10px;
+}
+#preview .stage {
+  scroll-margin-top: 22px;
+}
+#preview .stage .opt:has(input:checked) {
+  border-left: 3px solid #c2eadf;
+  padding-left: 10px;
+}
+#campus #preview .opt {
+  padding-left: 13px;
+}
+#preview .opt span {
+  line-height: 1.7;
+}
+#workspace .activity {
+  position: relative;
+}
+#workspace .activity > small {
+  padding-right: 112px;
+}
+#workspace .activity .markDone {
+  position: absolute;
+  top: 12px;
+  right: 0;
+  color: var(--green);
+}
+#gradNext.newbie ~ #progressList progress {
+  opacity: 0.5;
+}
+#gradNext.newbie ~ #progressList .meter small {
+  color: #456276;
+}
+#journeyTracks {
+  background: #fff;
+  padding: 19px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+#journeyTracks p {
+  font-size: 15px;
+  margin: 7px 0;
+}
+#journeyTracks small {
+  display: block;
+  margin-bottom: 12px;
+}
+#journeyTracks button,
+#trackSuggestions button {
+  color: var(--green);
+}
+#trackSettings {
+  background: #f1f6f6;
+  padding: 12px 18px;
+  border-radius: 14px;
+}
+#campus #trackSettings .fields,
+#gradeFields {
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  margin: 10px 0;
+}
+#campus #trackSettings h3 {
+  margin: 0;
+}
+#trackSettings p {
+  margin: 6px 0;
+  color: #466478;
+}
+#trackPick {
+  padding-top: 12px;
+}
+#trackPick h3 {
+  font-size: 20px;
+}
+#pairSuggestions button,
+#trackSources a,
+#trackSources button {
+  font-size: 14px;
+  padding: 7px 10px;
+  margin: 4px 8px 4px 0;
+}
+#pairSuggestions small {
+  display: block;
+  margin: 10px 0 3px;
+}
+#trackCareer .columns p {
+  margin: 6px 0;
+}
+#trackCareer small {
+  display: block;
+}
+.ruleBad,
+.ruleInfo {
+  background: #eaf6f1;
+  padding: 14px 18px;
+  color: #145c51;
+  font-size: 15px;
+  line-height: 1.65;
+  border-radius: 10px;
+  margin: 14px 0;
+}
+.ruleBad {
+  background: #fff0dc;
+  color: #82410c;
+}
+.ruleBad button,
+.ruleInfo button {
+  margin-top: 8px;
+  font-size: 14px;
+}
+.creditLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  align-items: center;
+}
+#trackImpact {
+  margin: 16px 0;
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
+}
+#trackPins .pinGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 14px;
+}
+.pinGrid > div {
+  background: #eff6f5;
+  padding: 16px;
+  border-radius: 12px;
+}
+.pinGrid small {
+  display: block;
+  margin: 8px 0;
+}
+.pinGrid button {
+  margin: 6px 6px 0 0;
+  font-size: 14px;
+}
+#trackCheck:empty,
+#trackImpact:empty {
+  display: none;
+}
+.pinGrid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  margin: 10px 0;
+}
+#trackOffers:not(:empty),
+#matchingPairs:not(:empty) {
+  margin: 22px 0;
+}
+#trackOffers > small,
+#matchingPairs > small {
+  display: block;
+}
+#trackCareer > b {
+  margin-right: 12px;
+}
+#gradeFields:not(:has(label:not([hidden]))) {
+  display: none;
+}
+#trackCommit:disabled {
+  opacity: 0.55;
+}
+#campus [hidden] {
+  display: none !important;
+}
+#trackExtra {
+  margin: 6px 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+#campus #extraTitle {
+  font-size: 14px;
+  color: #086357;
+}
+#trackOffers,
+#trackCareer,
+#conditionTitle,
+#pickTitle,
+#shift {
+  scroll-margin-top: 24px;
+}
+#trackOffers .primary {
+  margin-right: 10px;
+}
+#trackOffers .pinGrid > div {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 8px;
+}
+#trackOffers .pinGrid p {
+  font-size: 14px;
+  margin: 0 0 8px;
+}
+#trackOffers .pinGrid button {
+  margin-top: auto;
+}
+#trackSteps {
+  margin: 10px 0 18px;
+}
+#campus #gradeHelp,
+#campus #saveHint,
+#campus #unitHint {
+  font-size: 14px;
+  line-height: 1.6;
+}
+#campus #trackCheck button {
+  margin: 8px 0 0;
+}
+#campus #trackPick #conditionTitle {
+  margin: 20px 0 6px;
+}
+#campus #trackPick #morePairs {
+  padding: 0;
+  border: 0;
+}
+#campus #pairMsg {
+  font-size: 14px;
+  color: #456174;
+}
+#campus #preview .stage .opt small {
+  line-height: 1.6;
+}
+
+#campus #preview:not(:empty) {
+  padding-top: 18px;
+  scroll-margin-top: 0;
+}
+#campus .offerPages {
+  justify-content: center;
+  margin: 10px 0;
+  align-items: center;
+}
+#campus .offerPages span {
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}

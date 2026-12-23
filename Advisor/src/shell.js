@@ -1,0 +1,267 @@
+// One visible workspace at a time. Old panel indices remain stable for saved actions.
+(() => {
+  const pages = [
+    "학기 계획",
+    "수업 찾기",
+    "트랙 설계",
+    "졸업 점검",
+    "학교 자료",
+    "전공 탐색",
+  ];
+  const icons = [
+    "M3 5h18v16H3zM7 3v5m10-5v5M3 11h18M8 15h3m2 0h3",
+    "M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6",
+    "M2 8l10-5 10 5-10 5L2 8Zm4 3v6q6 5 12 0v-6m4-3v8",
+    "M5 3h14v18H5zM8 8h8m-8 6 3 3 5-6",
+    "M4 3h6l2 3h9v14H3V3zM3 9h18",
+    "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM16 8l-3 6-5 2 2-6z",
+    "M3 10l9-7 9 7v11h-6v-7H9v7H3z",
+  ];
+  const controls = [...$("barNav").children, $("toStart")];
+  controls.forEach((b, i) => {
+    b.textContent = pages[i] || "오늘";
+    b.insertAdjacentHTML(
+      "afterbegin",
+      '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
+        icons[i] +
+        '"/></svg>',
+    );
+    if (i < 6) b.onclick = () => navigate(i);
+  });
+  // Match DOM and keyboard navigation to the visual order.
+  [2, 5, 1, 0, 3, 4].forEach((i) => {
+    $("barNav").append(controls[i]);
+    controls[i].dataset.screenIndex = i;
+  });
+  const routes = [
+    "plan",
+    "courses",
+    "majors",
+    "graduation",
+    "library",
+    "explore",
+    "today",
+  ];
+  let visible = -2,
+    historyMove = false;
+  function navigate(i) {
+    if (i === -1) {
+      $("toStart").click();
+      return;
+    }
+    if (!$("startHome").hidden) window.exitGuide();
+    go(i);
+  }
+  function show(i) {
+    const was = visible;
+    visible = i;
+    const home = i === -1;
+    $("plannerBody").hidden = i !== 0;
+    $("demoMore").hidden = i !== 2;
+    $("screenTitle").textContent = home ? "오늘의 한 걸음" : pages[i];
+    document.title = $("screenTitle").textContent + " | 내다부기";
+    $("pageActions").replaceChildren();
+    if (home) {
+      const stamp = new Intl.DateTimeFormat("ko-KR", {
+        timeZone: "Asia/Seoul",
+        month: "long",
+        day: "numeric",
+        weekday: "long",
+      }).format(new Date());
+      el($("pageActions"), "small", stamp);
+    } else {
+      btn($("pageActions"), "오늘의 안내 보기", () => navigate(-1));
+    }
+    controls.forEach((b, n) => {
+      const active = n === (home ? 6 : i);
+      b.setAttribute("aria-pressed", active);
+      if (active) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
+    document.body.dataset.screen = routes[home ? 6 : i];
+    if (home) lab.overview();
+    if (i === 2) lab.reset();
+    if (i === 5) guideMatches();
+    $("planIntro").hidden = !!plan.rows.length || !!prof().first;
+    if (i === 0 && editing >= 0) $("edit").hidden = false;
+    sync();
+    if (!historyMove && was !== i) {
+      const url = "#" + routes[home ? 6 : i];
+      try {
+        history[was === -2 ? "replaceState" : "pushState"](
+          { screen: i },
+          "",
+          url,
+        );
+      } catch {}
+    }
+    window.scrollTo(0, 0);
+    if (was !== -2) $("screenTitle").focus({ preventScroll: true });
+  }
+  function sync() {
+    const accepted = plan.rows.filter((r) => r.state === "인정").length;
+    $("gradLabel").textContent = accepted
+      ? "인정 내역 " + accepted + "건을 반영했어요."
+      : "성적표가 아직 없다면 아래 숫자는 졸업 목표로만 보세요.";
+    $("workspace").classList.toggle("writing", !$("edit").hidden);
+  }
+  function guideMatches() {
+    const box = $("fromGuide");
+    box.replaceChildren();
+    const matches = Object.entries(plan.explore?.done || {}).filter(
+      ([i, v]) => v?.like === 0 && experienceData[i]?.choices?.[v.pick],
+    );
+    if (!matches.length) {
+      btn(box, "아직 모르겠어요 · 1분 체험부터 하기 →", () =>
+        navigate(-1),
+      ).className = "label";
+      return;
+    }
+    el(box, "small", "다시 해보고 싶은 활동에서 이어지는 전공");
+    for (const [i, v] of matches) {
+      const [, major, topic] = experienceData[i].choices[v.pick];
+      btn(box, topic + "  →  " + major, () => window.tryMajor(major));
+    }
+  }
+  window.seeTerm = (i) => {
+    if (!$("edit").hidden) {
+      navigate(0);
+      $("task").focus();
+      return;
+    }
+    plan.term = i;
+    $("filter").selectedIndex = 0;
+    clearEdit();
+    save();
+    render();
+    navigate(0);
+  };
+  window.seeCourse = (major, name, term) => {
+    navigate(1);
+    $("clearQuery").click();
+    $("cmajor").value = major;
+    $("cq").value = name;
+    $("cterm").selectedIndex = term;
+    search();
+  };
+  window.tryMajor = (name, fromScene = false) => {
+    lab.clear();
+    if (visible !== 5) navigate(5);
+    $("majorA").value = name;
+    if (fromScene) {
+      $("majorB").value = "";
+      $("begin").selectedIndex = plan.explore?.term === 1 ? 1 : 0;
+    }
+    $("majorA").onchange();
+    if (fromScene) {
+      $("generate").click();
+      return;
+    }
+    $("planMaker").scrollIntoView({ block: "start" });
+    $("majorA").focus({ preventScroll: true });
+  };
+  // Restore only the immediately preceding draft. Never discard later edits.
+  const receipt = el($("plannerBody"), "div", "", "receipt");
+  receipt.hidden = true;
+  $("overview").append(receipt);
+  let undo = null;
+  window.saveSuggestion = (next, description) => {
+    const prev = structuredClone(plan);
+    if (next.profile) {
+      const keep = [next.profile.first, next.profile.second].filter(Boolean);
+      next.formerTracks = [
+        ...new Set([
+          ...(Array.isArray(plan.formerTracks) ? plan.formerTracks : []),
+          prof().first,
+          prof().second,
+        ]),
+      ].filter((n) => n && findTrack(n) && !keep.includes(n));
+    }
+    loadPlan(next);
+    save();
+    go(0);
+    undo = { prev, after: JSON.stringify(plan) };
+    receipt.replaceChildren();
+    receipt.hidden = false;
+    el(receipt, "b", description);
+    btn(receipt, "방금 저장 되돌리기", () => {
+      if (!undo || undo.after !== JSON.stringify(plan)) {
+        receipt.textContent = "그 뒤 변경된 기록이 있어 되돌릴 수 없어요.";
+        return;
+      }
+      const prior = undo.prev;
+      undo = null;
+      loadPlan(prior);
+      save();
+      go(0);
+      receipt.hidden = false;
+      receipt.textContent = "저장 전 계획으로 돌아왔어요.";
+    });
+  };
+  window.checkReceipt = () => {
+    if (!undo || JSON.stringify(plan) !== undo.after) {
+      undo = null;
+      receipt.hidden = true;
+    }
+  };
+  window.showScreen = show;
+  window.refreshShell = sync;
+  window.addEventListener("popstate", (e) => {
+    const i = e.state?.screen;
+    if (!Number.isInteger(i) || i < -1 || i > 5) return;
+    historyMove = true;
+    try {
+      navigate(i);
+    } finally {
+      historyMove = false;
+    }
+  });
+  document
+    .querySelectorAll("[data-go]")
+    .forEach((b) => (b.onclick = () => navigate(Number(b.dataset.go))));
+  $("addCourse").onclick = () => {
+    navigate(1);
+    $("clearQuery").click();
+    $("cq").focus({ preventScroll: true });
+  };
+
+  function add(credit) {
+    if (editing < 0) {
+      $("edit").hidden = false;
+      $("cancel").hidden = false;
+      if (credit) {
+        $("state").value = "인정";
+        $("kind").value = "전공";
+        unitUI();
+      }
+    }
+    sync();
+    $("task").focus();
+  }
+  $("planIntro").onclick = () => navigate(-1);
+  $("addItem").onclick = () => add(false);
+  $("addCredit").onclick = () => {
+    navigate(0);
+    add(true);
+  };
+  $("cancel").addEventListener("click", sync);
+  $("activities").addEventListener("click", sync);
+  $("demoMore").append($("useDemo"), $("hint"));
+  $("bookPanel").before(
+    $("planMaker").querySelector(":scope > .row"),
+    $("planMaker").querySelector(":scope > small"),
+    $("planMaker").querySelector(".advgrid"),
+    $("pairHint"),
+  );
+  const destination = $("cterm").parentElement;
+  const resultRow = $("found").parentElement;
+  resultRow.id = "courseShelf";
+  resultRow.prepend(destination);
+  $("ctlNotice").onclick = () => navigate(0);
+  $("rankNow").addEventListener("click", () => {
+    $("rankNote").scrollIntoView({ block: "start" });
+  });
+  const initial = routes.indexOf(location.hash.slice(1));
+  if (initial >= 0) navigate(initial === 6 ? -1 : initial);
+  else show($("startHome").hidden ? 0 : -1);
+})();

@@ -1,0 +1,72 @@
+<style>
+#startHome{max-width:990px;margin:auto;padding:30px 0 55px;--teal:#086357;overflow-wrap:anywhere}
+#startHome [hidden],#advanced[hidden],#startHome[hidden]{display:none}
+#startHome h1{margin:6px 0;font-size:clamp(25px,4vw,36px);letter-spacing:-1.2px;line-height:1.25}
+#startHome h2{font-size:23px;letter-spacing:-.7px;line-height:1.35;margin:8px 0 12px}
+#startHome p{color:#425d71;line-height:1.7}
+#startHome .eyebrow{font-size:14px;color:var(--teal);font-weight:750}
+#startHome .sw{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+#startHome #season{background:#e2ebef;padding:4px;border-radius:12px}
+#season button{font-size:14px;border:0;background:none;color:#3b5469}
+#season button[aria-pressed=true]{background:white;color:#0a675e;box-shadow:0 1px 4px #102d4514}
+#startHome .layout{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(0,1fr);gap:18px;align-items:start;margin:20px 0}
+#startHome section{margin:0;padding:24px;border-color:#d6e2e8}
+#startHome .sample{background:#edf6f4;color:#114d47;padding:19px;border-radius:12px;white-space:pre-line;margin:15px 0;line-height:1.8;font-weight:600}
+#startHome .answer{display:flex;align-items:center;text-align:left;width:100%;gap:13px;padding:14px;margin:9px 0}
+#startHome .answer span{border-radius:7px;background:#eaf0f4;color:#365069;padding:3px 9px;font-size:14px}
+#startHome .link,#toStart{color:#0a675e;border:none;background:transparent;text-decoration:underline;text-underline-offset:4px;font-size:14px;padding:7px 0}
+#toStart{margin:10px 0 0}
+#startHome .fine{display:block;margin:10px 0;font-size:14px}
+#startHome .guideItem{border-top:1px solid #d6e2e8;padding:15px 0 8px}
+#startHome .guideItem p{font-size:15px;margin:6px 0}
+#startHome .guideItem button{font-size:14px}
+#startHome .rail{display:flex;gap:6px;margin:0 0 22px}
+#startHome .rail i{height:5px;border-radius:5px;background:#e4edf1;flex:1}
+#startHome .rail .on{background:#128777}
+#startHome details{border-top:1px solid #d6e2e8;padding:13px 0}
+#startHome summary{font-weight:650;cursor:pointer}
+#startHome .sw button{min-height:42px}
+#startHome .choiceTitle{display:block;margin:18px 0 8px}
+#startHome #nextWeek{padding:20px 23px}
+#startHome .memoText{white-space:pre-line}
+#startHome #miniStatus{color:#0a675e;display:block;margin:8px 0}
+#startHome #experience:focus{outline:none}
+@media(max-width:760px){#startHome .layout{grid-template-columns:minmax(0,1fr);gap:14px;margin:13px 0}#startHome{padding:18px 0 32px}#startHome section{padding:17px}#startHome h2{font-size:21px}#startHome .sample{padding:14px}#season button{padding:6px 13px}header>div>span{display:none}}
+#startHome{max-width:750px}
+#startHome .layout{display:block;margin:15px 0 20px}
+#startHome .layout section{padding:clamp(17px,4vw,36px)}
+#experience h1{font-size:clamp(23px,4vw,30px);margin:12px 0 16px}
+#experience .answer{font-size:17px;font-weight:600;border:1px solid #b6ccd6;padding:16px}
+#experience .answer:hover{border-color:#10745d}
+#startHome #experience .rail{margin:0 0 16px}
+#startHome #experience .sample{font-weight:500;background:#e8f6f1;padding:16px 20px}
+#startHome #experience .choiceTitle{font-size:18px}
+#startHome #nextWeek{margin:10px 0}
+#startHome .layout #experience{box-shadow:0 5px 20px #19344a08}
+#startHome #weekMore{border-top:0}
+#startHome #weekMore>summary{color:#0a675e}
+#startHome #weekMore section{margin:8px 0}
+#startHome #reachBottom details{border:0;padding:6px 12px}
+#startHome #reachBottom .lead p{color:#dceaf1}
+#startHome #reachBottom .lead h2{font-size:19px}
+#startHome #reachBottom .lead small{color:#94e6cf}
+#startHome #reachBottom #reach{margin:0}
+#startHome #reachBottom summary{font-size:14px}
+#reachTop:not(:empty){max-width:990px;margin:auto}
+#reachTop.guideTop{max-width:750px}
+@media(max-width:550px){#startHome #experience .answer{font-size:16px;padding:12px}#startHome #experience .choiceTitle{font-size:16px}#startHome #experience .sample{margin:12px 0}#startHome #season button{padding:6px 8px;font-size:13px}#startHome>.row:first-child{gap:5px}}
+</style>
+<div id=startHome>
+<div id=homeGrid><div id=homeLeft>
+<div class=layout><section id=experience tabindex=-1 aria-label="오늘의 체험"></section></div>
+<section id=nextWeek><b>내가 해본 일</b><div id=journey></div></section>
+</div><div id=homeRight>
+<div class=row><b>내 학기</b><div id=season aria-label="지금 다니는 학기"><button>1학년 1학기</button><button>1학년 2학기</button></div></div>
+
+<div id=journeyTracks></div><div id=reachBottom></div>
+<div class=actions id=homeLinks><button id=planShortcut>학기 계획 보기 →</button><button data-go=5>관심사로 찾기 →</button></div>
+<details id=weekMore><summary>이번 주에 할 일과 내 메모</summary><section id=schoolSteps></section></details>
+</div></div><button id=toPlan hidden>계획 보기</button>
+<small id=miniStatus role=status></small>
+<details><summary>트랙과 비교과가 뭔가요?</summary><p>트랙은 전공 분야를 따라 공부할 수 있게 묶어 둔 수업 과정이에요. 비교과는 정규 수업 밖에서 참여하는 특강이나 멘토링 같은 활동을 말해요. 이 화면의 체험은 혼자 해보는 연습이라 학점이나 비교과 포인트가 생기지 않아요.</p></details>
+<template id=art>@@ART@@</template></div>

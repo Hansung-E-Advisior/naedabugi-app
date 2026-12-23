@@ -1,0 +1,14 @@
+{
+  "name": "naedabugi-app",
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "forwardPorts": [
+    8080
+  ],
+  "portsAttributes": {
+    "8080": {
+      "label": "내다부기 · 기존 본체",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "postStartCommand": "nohup python3 serve.py > /tmp/naedabugi-app.log 2>&1 < /dev/null &"
+}
