@@ -100,7 +100,7 @@
     if (was !== -2) $("screenTitle").focus({ preventScroll: true });
   }
   function sync() {
-    const accepted = plan.rows.filter((r) => r.state === "인정").length;
+    const accepted = creditReview(plan.rows).accepted.length;
     $("gradLabel").textContent = accepted
       ? "인정 내역 " + accepted + "건을 반영했어요."
       : "성적표가 아직 없다면 아래 숫자는 졸업 목표로만 보세요.";
@@ -137,13 +137,45 @@
     render();
     navigate(0);
   };
+  window.seeActivity = (row) => {
+    if (!plan.rows.includes(row)) return;
+    window.seeTerm(row.term);
+    if (!$("edit").hidden) return;
+    const block = $("activities").querySelector(
+      '[data-row-index="' + plan.rows.indexOf(row) + '"]',
+    );
+    if (block) {
+      block.focus({ preventScroll: true });
+      block.scrollIntoView({ block: "center" });
+    }
+  };
   window.seeCourse = (major, name, term) => {
+    const fromHome = visible === -1;
+    const scene = plan.explore?.index;
     navigate(1);
     $("clearQuery").click();
     $("cmajor").value = major;
     $("cq").value = name;
     $("cterm").selectedIndex = term;
+    $("targetOnly").selectedIndex = 0;
     search();
+    if (fromHome && experienceData[scene]) {
+      const back = btn($("pageActions"), "← 체험으로 돌아가기", () => {
+        window.goExperience(scene);
+        const link = $("openExperienceCourse") || $("experience");
+        link.focus();
+      });
+      $("pageActions").replaceChildren(back);
+      const context = el(
+        $("pageActions"),
+        "small",
+        "체험에서 본 수업 · " + name,
+      );
+      $("pageActions").prepend(context);
+    }
+    $("courseShelf").tabIndex = -1;
+    $("courseShelf").focus({ preventScroll: true });
+    $("courseShelf").scrollIntoView({ block: "nearest" });
   };
   window.tryMajor = (name, fromScene = false, course = "") => {
     window.sceneLink = { name, course };

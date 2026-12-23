@@ -70,7 +70,7 @@ function startGuide(scenes) {
     return b;
   }
   function addTask(p, title, memo, page) {
-    const exists = plan.rows.some(
+    const exists = plan.rows.find(
       (r) => r.task === title && r.term === state.term,
     );
     const button = action(
@@ -78,7 +78,7 @@ function startGuide(scenes) {
       exists
         ? "✓ 이번 학기 계획에 담았어요"
         : title.startsWith("진로 체험")
-          ? "이번 주에 해볼게요"
+          ? "이번 주 체험을 계획에 담기"
           : "이번 학기 계획에 담기",
       () => {
         const r = {
@@ -112,6 +112,11 @@ function startGuide(scenes) {
         persist();
         render();
         draw();
+        const saved = home.querySelector(
+          "[data-saved-index='" + plan.rows.indexOf(r) + "']",
+        );
+        saved?.focus({ preventScroll: true });
+        saved?.scrollIntoView({ block: "nearest" });
       },
       exists ? "link" : "primary",
     );
@@ -126,10 +131,13 @@ function startGuide(scenes) {
       )
     )
       button.textContent = "✓ 마친 활동이에요";
-    if (exists)
-      action(p, terms[state.term] + "에서 보기 →", () =>
-        window.seeTerm(state.term),
+    if (exists) {
+      const link = action(p, terms[state.term] + "에서 보기 →", () =>
+        window.seeActivity(exists),
       );
+      link.dataset.savedIndex = plan.rows.indexOf(exists);
+      link.setAttribute("aria-label", title + " · " + link.textContent);
+    }
   }
   function jump(i) {
     home.dataset.busy = "yes";
@@ -277,7 +285,11 @@ function startGuide(scenes) {
     home.dataset.reflect = choice !== null ? "yes" : "no";
     window.paintReach?.();
     window.updateTrackHome?.();
-    $("homeNotices").open = !!(n || plan.rows.length || prof().first);
+    const hasRecords = !!(plan.rows.length || prof().first);
+    if (home.dataset.hasRecords !== String(hasRecords)) {
+      $("homeNotices").open = hasRecords;
+      home.dataset.hasRecords = String(hasRecords);
+    }
     $("nextWeek").hidden = !n;
     $("season").parentElement.querySelector("b").textContent =
       state.term > 1 ? terms[state.term] + " · 신입생 학기로 변경" : "내 학기";
@@ -299,9 +311,17 @@ function startGuide(scenes) {
     });
     stage.replaceChildren();
     guide();
+    const step =
+      choice !== null
+        ? "2단계 · 해보고 싶은지 고르기"
+        : d
+          ? "체험 결과"
+          : "1단계 · 질문에 답하기";
+    stage.setAttribute("aria-label", s.title + " · " + step);
     const rail = el(stage, "div", "", "rail");
     rail.setAttribute("aria-hidden", "true");
-    scenes.forEach((_, j) => el(rail, "i", "", j < n ? "on" : ""));
+    for (let j = 0; j < 2; j++)
+      el(rail, "i", "", d || choice !== null || !j ? "on" : "");
     const top = el(stage, "div", "", "row");
     el(
       top,
@@ -309,15 +329,15 @@ function startGuide(scenes) {
       d
         ? "내가 고른 방법"
         : choice !== null
-          ? "이어서 생각해 보기"
-          : "1분 체험 · 질문에 답하기",
+          ? "2단계 · 해보고 싶은지 고르기"
+          : "1분 체험 · 1단계 · 질문에 답하기",
       "eyebrow",
     );
-    el(top, "small", n + " / " + count + "개 기록");
+    el(top, "small", n ? n + "개 체험 기록" : "하나만 해도 돼요");
     if (choice !== null) {
       const picked = s.choices[choice];
       el(stage, "h2", picked[2]);
-      el(stage, "p", "방금 고른 방법을 학교에서 써본다면 이런 일이에요.");
+      el(stage, "p", "내 선택 · " + picked[0]);
       el(stage, "div", picked[3], "sample");
       el(stage, "b", "직접 해보고 싶은가요?", "choiceTitle");
       feelings.forEach((label, k) =>
@@ -340,6 +360,7 @@ function startGuide(scenes) {
         choice = null;
         persist();
         draw();
+        stage.focus();
       });
       return;
     }
@@ -393,30 +414,28 @@ function startGuide(scenes) {
       el(
         stage,
         "p",
-        "이번 주에 한 번만 시도해 보세요. 계획에 담아도 수강신청은 되지 않아요.",
+        "이번 주에 해볼 작은 과제예요. 체험을 담아도 학교에 신청되지는 않아요.",
       );
       el(stage, "div", task, "sample");
       addTask(stage, "진로 체험 · " + topic, task, track[2] + 1);
       const course = exampleCourse;
-      el(stage, "b", "이런 수업도 있어요", "choiceTitle");
-      el(
-        stage,
-        "p",
-        name + "의 「" + course[0] + "」에서 이어서 배울 수 있어요.",
-      );
+      el(stage, "b", "내 선택과 연결된 수업", "choiceTitle");
+      el(stage, "p", "「" + course[0] + "」 · " + name);
       const related = el(stage, "div", "", "nextActions");
+      const openCourse = action(
+        related,
+        "이 수업 보기",
+        () => window.seeCourse(name, course[0], state.term),
+        "outline",
+      );
+      openCourse.id = "openExperienceCourse";
       action(
         related,
         "이 전공으로 계획 미리 보기 →",
         () => window.tryMajor(name, true, course[0]),
         "outline",
       );
-      action(
-        related,
-        "이 수업 보기",
-        () => window.seeCourse(name, course[0], state.term),
-        "outline",
-      );
+
       action(related, "학교 가이드북에서 살펴보기 ↗", () =>
         readDoc(252, track[2] + 1),
       );

@@ -278,6 +278,9 @@ function render() {
     )
       return;
     let block = el(box, "div", "", "activity");
+    block.dataset.rowIndex = i;
+    block.tabIndex = -1;
+    block.setAttribute("aria-label", r.task + " · " + summary(r));
     el(block, "small", summary(r));
     el(block, "b", r.task);
     if (r.memo) el(block, "p", r.memo);

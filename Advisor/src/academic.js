@@ -506,11 +506,48 @@ function appendResults() {
         refBtn(details, other[3], other[4] || 1, courseLabel(other));
     }
     const add = btn(item, "계획에 추가", () => {
-      $("ctlNotice").hidden = true;
-      enroll(c);
-      $("found").scrollIntoView({ block: "nearest" });
+      const added = enroll(c);
+      if (added === null) return;
+      $("ctlNotice").hidden = !added;
       updateAdded();
+      $("matches").querySelector(".courseFeedback")?.remove();
+      const feedback = el(info, "div", "", "courseFeedback");
+      feedback.tabIndex = -1;
+      if (!added) {
+        el(feedback, "b", $("found").textContent);
+        feedback.classList.add("needsCheck");
+      } else {
+        el(feedback, "b", terms[added.term] + " 계획에 담았어요");
+        el(feedback, "small", "학교 수강신청은 따로 해야 해요.");
+        btn(feedback, "계획에서 보기", () => window.seeActivity(added));
+        btn(feedback, "방금 담기 취소", () => {
+          const index = plan.rows.indexOf(added);
+          if (
+            index < 0 ||
+            added.state !== "계획" ||
+            dirtyEntry ||
+            editing >= 0
+          ) {
+            feedback.textContent =
+              "기록이 바뀌었어요. 학기 계획에서 확인하세요.";
+            return;
+          }
+          plan.rows.splice(index, 1);
+          save();
+          render();
+          updateAdded();
+          $("ctlNotice").hidden = true;
+          $("found").textContent = added.task + " 담기를 취소했어요.";
+          feedback.remove();
+          add.focus();
+        });
+      }
+      if (feedback.isConnected) {
+        feedback.focus({ preventScroll: true });
+        feedback.scrollIntoView({ block: "nearest" });
+      }
     });
+    add.classList.add("addCourseRow");
     add._course = c;
   }
   updateAdded();
@@ -522,11 +559,15 @@ function updateAdded() {
   const names = new Set(
     plan.rows.filter((r) => r.term === term).map((r) => canon(r.task)),
   );
-  for (const b of $("matches").querySelectorAll(".result>button:last-child")) {
+  for (const b of $("matches").querySelectorAll(".addCourseRow")) {
     if (!b._course) continue;
     const exists = names.has(canon(b._course[0]));
     b.textContent = exists ? "✓ 이미 담았어요" : "계획에 추가";
     b.disabled = exists;
+    b.setAttribute(
+      "aria-label",
+      b._course[0] + " · " + b._course[1] + " · " + b.textContent,
+    );
   }
 }
 $("cterm").onchange = () => {
@@ -582,13 +623,13 @@ function enroll(c) {
     if (
       !confirm("권장 학기와 다릅니다. 개설 확인이 필요한 계획으로 추가할까요?")
     )
-      return;
+      return null;
   }
   if (
     (dirtyEntry || editing >= 0) &&
     !confirm("활동 수정을 취소하고 이 과목을 추가할까요?")
   )
-    return;
+    return null;
   if (
     plan.rows.some(
       (r) =>
@@ -643,6 +684,7 @@ function enroll(c) {
   $("found").textContent = terms[term] + "에 " + c[0] + " 추가 완료";
   $("ctlNotice").hidden = false;
   notice($("found").textContent);
+  return r;
 }
 function queryReference(q) {
   $("rq").value = q;

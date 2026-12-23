@@ -56,13 +56,8 @@ const { chromium } = require("playwright-core"),
     await click("clearQuery");
     await p.fill("#cq", "컴퓨터프로그래밍");
     await p.selectOption("#ctype", { index: 8 });
-    await p.locator("#matches .result button:last-child").first().click();
-    assert(
-      await p
-        .locator("#matches .result button:last-child")
-        .first()
-        .isDisabled(),
-    );
+    await p.locator("#matches .addCourseRow").first().click();
+    assert(await p.locator("#matches .addCourseRow").first().isDisabled());
     await click("ctlNotice");
     await p.locator(".markDone").first().click();
     assert.equal((await rows())[0].state, "완료");

@@ -1002,3 +1002,84 @@ main #startHome {
 #matches .result small {
   display: block;
 }
+#homeGrid #experience .rail {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+#homeGrid #experience .rail i {
+  width: auto;
+}
+#homeGrid #experience .answer,
+#experience .nextActions button,
+#campus .result button,
+#pageActions button,
+#resumePlan button {
+  min-height: 44px;
+}
+#pageActions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#campus .courseFeedback {
+  background: #e5f5ee;
+  color: #123c36;
+  margin-top: 12px;
+  border-left: 4px solid #107866;
+  padding: 14px 16px;
+  border-radius: 8px;
+}
+#campus .courseFeedback button {
+  margin: 10px 8px 0 0;
+}
+#campus .courseFeedback button:first-of-type {
+  background: #075f54;
+  color: white;
+}
+#activities .activity:focus,
+#courseShelf:focus,
+.courseFeedback:focus {
+  outline: 3px solid #047568;
+  outline-offset: 3px;
+  scroll-margin: 14px;
+}
+#activities .activity:focus {
+  background: #e7f7f0;
+}
+#campus :is(button, summary, input, select, textarea, a):focus-visible,
+#startHome :is(button, summary, textarea, a):focus-visible {
+  outline: 3px solid #00665a;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px white;
+}
+#sidebar :focus-visible,
+#reachMain :focus-visible {
+  outline: 3px solid white;
+  box-shadow: 0 0 0 3px #003937;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+#campus .courseFeedback.needsCheck {
+  background: #fff3dc;
+  color: #703c06;
+  border-color: #a75609;
+}
+#homeGrid #experience .rail i {
+  min-width: 0;
+}
+#homeGrid #experience .answer:hover {
+  border-color: #0d7563;
+  background: #edf9f5;
+}
+#homeGrid #experience .answer:active {
+  background: #d5f2e7;
+}

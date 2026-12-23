@@ -304,7 +304,7 @@ function outreach(months, scenes) {
         "b",
         "최근 저장 · " + terms[latest.term] + " · " + latest.task,
       );
-      btn(resume, "계획에서 확인 →", () => window.seeTerm(latest.term));
+      btn(resume, "계획에서 확인 →", () => window.seeActivity(latest));
     }
 
     const day = today(),

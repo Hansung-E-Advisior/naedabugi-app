@@ -29,11 +29,11 @@ const { chromium } = require("playwright-core"),
     await p.fill("#cq", "V020038");
     a.equal(await p.evaluate(() => results.length), 4);
     a((await p.innerText("#matches")).includes("웹공학트랙"));
-    await p.locator("#matches .result button:last-child").first().click();
+    await p.locator("#matches .addCourseRow").first().click();
     a.equal(await p.locator(".activity").count(), 0);
     accepted = true;
     await p.selectOption("#cterm", { index: 3 });
-    await p.locator("#matches .result button:last-child").first().click();
+    await p.locator("#matches .addCourseRow").first().click();
     a.equal(await p.locator(".activity").count(), 1);
     await p.click("#barNav button[data-screen-index='2']");
     await p.selectOption("#first", "웹공학트랙");
