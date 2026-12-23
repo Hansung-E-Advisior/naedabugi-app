@@ -19,6 +19,9 @@ function startGuide(scenes) {
           ? s.index
           : 0,
       done: {},
+      skipped: Array.isArray(s.skipped)
+        ? s.skipped.filter((i) => Number.isInteger(i) && i >= 0 && i < count)
+        : [],
       notes: terms.map((_, i) =>
         typeof s.notes?.[i] === "string" ? s.notes[i].slice(0, 240) : "",
       ),
@@ -298,6 +301,7 @@ function startGuide(scenes) {
       b.onclick = () => {
         state.term = j;
         setStanding(plan, j);
+        browsingTerm = null;
         $("begin").selectedIndex = j;
         window.trackHomeTerm?.(j);
         if ($("edit").hidden) {
@@ -346,6 +350,7 @@ function startGuide(scenes) {
           label,
           () => {
             revising = false;
+            state.skipped = [];
             state.done[i] = { pick: choice, like: k };
             choice = null;
             persist();
@@ -401,7 +406,29 @@ function startGuide(scenes) {
           persist();
           draw();
         });
-      else action(row, "둘 다 모르겠어요 · 다른 상황 보기 →", next);
+      else
+        action(row, "둘 다 모르겠어요 · 다른 상황 보기 →", () => {
+          if (!state.skipped.includes(i)) state.skipped.push(i);
+          persist();
+          next();
+        });
+      if (!revising && state.skipped.length >= 2) {
+        const option = el(stage, "div", "", "sample skipAlternative");
+        el(option, "b", "답을 고르기 어렵다면 5분만 관찰해 보세요");
+        el(
+          option,
+          "p",
+          "학교에서 길을 헤맨 곳 한 군데를 지도에 표시해 보세요. 건너뛴 답은 추천에 쓰지 않아요.",
+        );
+        addTask(
+          option,
+          "5분 관찰 · 학교에서 길을 헤맨 곳 한 군데를 지도에 표시하기",
+          "다음에 바꾸고 싶은 안내를 한 줄 남기기",
+          24,
+        );
+        action(option, "상담 방법 보기", () => readDoc(252, 24));
+        stage.insertBefore(option, cover);
+      }
       return;
     }
     const [, name, topic, task] = s.choices[d.pick];
@@ -450,6 +477,19 @@ function startGuide(scenes) {
             : "다른 방법을 만나볼까요?"
           : "다섯 가지 상황을 모두 살펴봤어요",
       );
+      if (
+        Object.values(state.done).filter((v) => v.like === 1).length >= 2 &&
+        !Object.values(state.done).some((v) => v.like === 0)
+      ) {
+        const talk = el(stage, "div", "", "counselAdvice");
+        el(talk, "b", "두 번 이상 망설였다면 이렇게 물어보세요");
+        el(
+          talk,
+          "p",
+          "“서로 다른 분야를 하나씩 경험하려면 어떤 수업이 좋을까요?”",
+        );
+        action(talk, "1:1 상담 방법 보기", () => readDoc(252, 24));
+      }
       if (d.like === 1 && exampleCourse) {
         el(
           stage,

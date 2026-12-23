@@ -1083,3 +1083,49 @@ main #startHome {
 #homeGrid #experience .answer:active {
   background: #d5f2e7;
 }
+#startHome .counselAdvice,
+#startHome .skipAlternative,
+#matches .sameSource {
+  padding: 15px 18px;
+  margin: 14px 0;
+  background: var(--ice);
+  border-radius: 12px;
+  color: var(--ink);
+}
+#resumePlan > div {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+#resumePlan > div small {
+  display: block;
+}
+#resumePlan > details {
+  flex-basis: 100%;
+}
+#resumePlan > details button {
+  display: block;
+  margin: 7px 0;
+  text-align: left;
+}
+#globalConfirm:not([hidden]),
+#bulkLabel:not([hidden]) {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin-block: 12px;
+}
+#globalConfirm input,
+#bulkLabel input {
+  width: 18px;
+  min-height: 18px;
+  flex: none;
+}
+#amountHelp:not(:empty) {
+  display: block;
+  color: #86420b;
+  font-weight: 640;
+}
+#matches .sameSource button,
+#resumePlan button {
+  margin: 5px 7px 0 0;
+}

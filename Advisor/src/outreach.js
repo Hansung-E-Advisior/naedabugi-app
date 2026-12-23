@@ -299,14 +299,49 @@ function outreach(months, scenes) {
     resume.replaceChildren();
     resume.hidden = !latest;
     if (latest) {
+      const batch = latest.batch
+        ? plan.rows.filter((r) => r.batch === latest.batch)
+        : [latest];
+      const open = (r) => !["완료", "인정"].includes(r.state);
+      const now = (r) => r.term === currentTerm() && open(r);
+      const row =
+        batch.find(now) || plan.rows.find(now) || batch.find(open) || latest;
+      const body = el(resume, "div", "");
       el(
-        resume,
+        body,
         "b",
-        "최근 저장 · " + terms[latest.term] + " · " + latest.task,
+        (batch.length > 1 ? batch.length + "건 저장 · " : "") +
+          (open(row) ? (now(row) ? "이번 학기 할 일" : "다음 계획") : "완료") +
+          " · " +
+          terms[row.term] +
+          " · " +
+          row.task,
       );
-      btn(resume, "계획에서 확인 →", () => window.seeActivity(latest));
+      if (row !== latest && batch.length === 1)
+        el(
+          body,
+          "small",
+          "최근 저장 · " + latest.task + (open(latest) ? "" : " · 완료"),
+        );
+      if (row.preparation) {
+        const { first, second, reason } = row.preparation;
+        el(body, "p", "준비용 · " + reason);
+        btn(body, "트랙 조건 다시 확인", () => {
+          window.exitGuide();
+          lab.review(first, second, true);
+        });
+        btn(body, "상담 방법", () => readDoc(252, 24));
+      }
+      btn(resume, "계획에서 확인 →", () => window.seeActivity(row));
+      if (batch.length > 1) {
+        const list = el(resume, "details", "");
+        el(list, "summary", "함께 담은 활동 " + batch.length + "건");
+        for (const r of batch)
+          btn(list, terms[r.term] + " · " + r.task, () =>
+            window.seeActivity(r),
+          );
+      }
     }
-
     const day = today(),
       all = candidates(day),
       active = all.filter((c) => {

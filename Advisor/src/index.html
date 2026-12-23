@@ -80,8 +80,8 @@ button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
 <section id=edit hidden><h2 id=editTitle>활동 추가</h2><small id=draftStatus role=status></small><form id=entry>
 <div class=pair><label>학기<select id=term></select></label><label>유형<select id=kind></select></label></div>
 <div class=pair id=majorFields><label>인정받을 전공<select id=assignment></select></label><label>이수 구분<select id=area><option>미지정</option><option>기초</option><option>필수</option><option>선택</option></select></label></div><label>활동명<input id=task required maxlength=90 placeholder="예) 웹 프로그래밍"></label>
-<div class=pair><label>진행 상태<select id=state><option>계획</option><option>신청</option><option>완료</option><option>인정</option></select></label><label id=unitLabel><span id=unit>학점</span><input id=amount type=number min=0 max=999 step=0.5 value=0 required></label></div>
-<small>성적표에서 확인한 수업은 ‘인정’을 선택해야 졸업 점검에 합산돼요.</small><label>메모 · 증빙 · 상담 질문<textarea id=memo maxlength=600 rows=2></textarea></label>
+<div class=pair><label>진행 상태<select id=state><option>계획</option><option>신청</option><option>완료</option><option>인정</option></select></label><label id=unitLabel><span id=unit>학점</span><input id=amount type=number min=0 max=999 aria-describedby=amountHelp step=0.5 value=0 required></label></div>
+<label id=bulkLabel hidden><input type=checkbox id=bulkCredit> 성적표에서 별도 확인한 일괄 인정 학점 (편입 등)</label><small id=amountHelp role=status></small><small>성적표에서 확인한 수업은 ‘인정’을 선택해야 졸업 점검에 합산돼요.</small><label>메모 · 증빙 · 상담 질문<textarea id=memo maxlength=600 rows=2></textarea></label>
 <div class=row><button class=primary id=commit>활동 추가</button><button type=button id=cancel hidden>수정 취소</button></div>
 </form></section></div>
 <details id=visionMore><summary>졸업 후 5년 계획</summary><section id=future><label for=vision><b>졸업 후 5년 계획</b></label><textarea id=vision rows=3 maxlength=2000 placeholder="첫 직무, 배우고 싶은 기술, 5년 뒤 도전할 일을 적어 보세요."></textarea><small>현재 브라우저에만 저장됩니다. 다른 기기에서는 백업 파일을 불러오세요. 학번·연락처 등 개인정보는 입력하지 마세요.</small></section>

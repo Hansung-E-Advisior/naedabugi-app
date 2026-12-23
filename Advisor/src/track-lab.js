@@ -36,7 +36,21 @@ function createTrackLab(R) {
   for (const k of ["Year", "Admit", "Route"])
     for (const o of $(k.toLowerCase()).options)
       $("lab" + k).add(o.cloneNode(true));
-  const ctx = () => Object.fromEntries(keys.map((k) => [k, $(k).value]));
+  const ctx = () => ({
+    ...Object.fromEntries(keys.map((k) => [k, $(k).value])),
+    globalEligible: $("globalEligible").checked,
+  });
+  function canConfirm(v, c) {
+    return (
+      !(R.global(v.first) || R.global(v.second)) ||
+      (!!c.entryUnit && R.global(c.entryUnit) && c.globalEligible === true)
+    );
+  }
+  let requested = "";
+  $("globalEligible").onchange = () => {
+    candidate = null;
+    paint();
+  };
   const draft = () => ({
     ...prof(),
     first: a.value,
@@ -232,6 +246,8 @@ function createTrackLab(R) {
     offerPage = 0;
     browse = false;
     last = plan;
+    requested = "";
+    $("globalEligible").checked = plan.trackContext?.globalEligible === true;
     candidate = null;
     for (const k of keys) {
       const val = plan.trackContext?.[k];
@@ -523,13 +539,47 @@ function createTrackLab(R) {
       txt(col, "일반선택 전환 예상 " + effect.converted + "학점");
       if (check.errors.length || check.notes.length)
         el(col, "small", check.errors[0] || check.notes[0]);
-      btn(col, "불러오기", () => {
+      const restore = (previous) => {
+        candidate = null;
+        const snapshot = t.snapshot || {};
+        requested = "";
+        if (previous)
+          $("globalEligible").checked = snapshot.globalEligible === true;
+        for (const k of [...keys, "labYear", "labAdmit"]) {
+          const value = snapshot[k];
+          if (
+            previous &&
+            typeof value === "string" &&
+            [...$(k).options].some((o) => o.value === value)
+          )
+            $(k).value = value;
+        }
+        // Legacy pins saved the conditions as a display string only.
+        for (const [k, name] of Object.entries(P.foundation)) {
+          if (
+            (snapshot[k] === "B0 미만" ||
+              String(t.conditions || "").includes(name + " B0 미만")) &&
+            (!$(k).value || previous)
+          )
+            $(k).value = "B0 미만";
+        }
         a.value = v.first;
         b.value = v.second;
         $("labRoute").value = v.route;
+        $("trackExtra").open = true;
         paint();
         jumpTo("pickTitle");
-      });
+      };
+      if (t.snapshot) btn(col, "당시 조건으로 열기", () => restore(true));
+      btn(col, t.conditions ? "현재 조건으로 비교" : "불러오기", () =>
+        restore(false),
+      );
+      if (t.conditions)
+        el(
+          col,
+          "small",
+          "이전 미달 성적은 미확인으로 덮지 않아요. 변경된 성적은 직접 확인하세요.",
+        );
       btn(col, "삭제", () => {
         pins = pins.filter((x) => x !== t);
         plan.trackPins = pins;
@@ -650,7 +700,9 @@ function createTrackLab(R) {
     $("morePairs").hidden = !$("pairSuggestions").children.length;
     career($("trackCareer"), v);
     effect($("trackImpact"), v);
-    $("trackCommit").disabled = !!check.errors.length;
+    $("globalConfirm").hidden = !(R.global(v.first) || R.global(v.second));
+    $("globalEligible").disabled = !c.entryUnit || !R.global(c.entryUnit);
+    $("trackCommit").disabled = !!check.errors.length || !canConfirm(v, c);
     $("pinTrack").disabled = !(v.first && v.second);
     $("pairToPlan").disabled =
       !v.first ||
@@ -660,6 +712,9 @@ function createTrackLab(R) {
       v.first && check.errors.length
         ? "조건 미충족 · 조합 저장은 보류하고 준비 활동만 담을 수 있어요."
         : "내 계획에 반영하면 이 브라우저에 조합과 입력한 조건이 저장돼요. 학교 신청은 별도예요.";
+    if (!canConfirm(v, c))
+      $("saveHint").textContent =
+        "대상 제한 · 소속 학과와 외국인 학생 자격을 확인하기 전에는 관심 활동만 담을 수 있어요.";
     $("pairToPlan").textContent =
       v.first && check.errors.length
         ? "준비 활동 미리 보기 →"
@@ -675,7 +730,7 @@ function createTrackLab(R) {
   function apply() {
     const v = draft(),
       c = ctx();
-    if (inspect(v, c).errors.length) return;
+    if (inspect(v, c).errors.length || !canConfirm(v, c)) return;
     if (editing >= 0 || (!$("edit").hidden && $("task").value.trim())) {
       $("trackStatus").textContent =
         "학기 계획에서 작성 중인 기록을 먼저 저장하세요.";
@@ -702,12 +757,15 @@ function createTrackLab(R) {
       candidate = null;
       if (!["first", "second"].includes(k)) offerPage = 0;
       if (k === "entryUnit" && $("trackMode").value === "choose") {
-        a.value = b.value = "";
+        if (!requested) a.value = b.value = "";
         browse = false;
       }
+      if (k === "entryUnit") $("globalEligible").checked = false;
+      if (k === "first" || k === "second") requested = "";
       if (a.value && a.value === b.value) b.value = "";
       if (
         k === "entryUnit" &&
+        !requested &&
         R.flexible($(k).value) &&
         !R.global($(k).value) &&
         $("trackMode").value === "choose"
@@ -740,6 +798,9 @@ function createTrackLab(R) {
       route,
       at: new Date().toLocaleDateString("ko-KR"),
       conditions: $("pinContext").checked ? conditions() : null,
+      snapshot: $("pinContext").checked
+        ? { ...ctx(), labYear: draft().year, labAdmit: draft().admit }
+        : null,
     });
     $("pinContext").checked = false;
     plan.trackPins = pins;
@@ -781,10 +842,11 @@ function createTrackLab(R) {
         second,
       },
       c = use ? candidate.c : current();
-    return { v, c, check: inspect(v, c) };
+    return { v, c, check: inspect(v, c), restricted: !canConfirm(v, c) };
   }
-  function review(x, y) {
+  function review(x, y, fromSearch = false) {
     go(2);
+    requested = fromSearch ? x : "";
     a.value = x;
     b.value = y;
     paint();

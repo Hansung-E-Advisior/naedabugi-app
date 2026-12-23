@@ -65,6 +65,13 @@ function setStanding(p, i) {
   p.term = i;
   if (p.advisor) p.advisor = { ...p.advisor, start: i };
 }
+// Input review threshold only, not a university credit limit.
+const reviewThreshold = 9;
+function largeCredit(r) {
+  return (
+    units(r.kind) === "학점" && r.amount > reviewThreshold && r.bulk !== true
+  );
+}
 function creditReview(rows) {
   const pending = [],
     accepted = [],
@@ -73,12 +80,13 @@ function creditReview(rows) {
     manual = new Set();
   for (const row of rows) {
     if (row.state !== "인정") continue;
+    if (largeCredit(row)) {
+      pending.push(row);
+      continue;
+    }
     if (units(row.kind) === "학점") {
       const code = row.code?.trim().toUpperCase(),
-        name =
-          row.term +
-          "-" +
-          row.task.normalize("NFC").toLowerCase().replace(/\s/g, "");
+        name = row.task.normalize("NFC").toLowerCase().replace(/\s/g, "");
       if (
         row.independent !== true &&
         (code ? codes.has(code) || manual.has(name) : names.has(name))
@@ -127,7 +135,71 @@ function valid(v) {
     )
   );
 }
-function save() {
+// Keep the last persisted snapshot separate from live, editable rows.
+let savedBase = null;
+function recordId() {
+  return (
+    crypto.randomUUID?.() ||
+    Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-")
+  );
+}
+function identify(p, legacy = false) {
+  const seen = new Set();
+  p.rows.forEach((r, i) => {
+    if (typeof r.id !== "string" || !r.id || seen.has(r.id))
+      r.id = legacy ? "legacy-" + i : recordId();
+    seen.add(r.id);
+  });
+  return p;
+}
+function reconcile(remote) {
+  const base = savedBase,
+    eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  if (!base || eq(remote, base)) return false;
+  const map = (p) => new Map(p.rows.map((r) => [r.id, r]));
+  const old = map(base),
+    here = map(plan),
+    there = map(remote);
+  const indexRow = plan.rows[editing];
+  for (const id of new Set([...old.keys(), ...there.keys()])) {
+    const before = old.get(id),
+      ours = here.get(id),
+      other = there.get(id);
+    if (eq(other, before) || eq(ours, other)) continue;
+    if (
+      !eq(ours, before) &&
+      confirm(
+        "같은 활동이 다른 탭에서 변경됐어요.\n이 탭 · " +
+          (ours ? summary(ours) + " " + ours.task + " " + ours.memo : "삭제") +
+          "\n다른 탭 · " +
+          (other
+            ? summary(other) + " " + other.task + " " + other.memo
+            : "삭제") +
+          "\n확인하면 이 탭, 취소하면 다른 탭의 변경을 유지합니다.",
+      )
+    )
+      continue;
+    if (other) here.set(id, other);
+    else here.delete(id);
+  }
+  plan.rows = [...here.values()];
+  if (indexRow) editing = plan.rows.findIndex((r) => r.id === indexRow.id);
+  for (const k of [
+    "profile",
+    "advisor",
+    "trackContext",
+    "vision",
+    "explore",
+    "trackPins",
+    "formerTracks",
+    "outreach",
+  ]) {
+    if (eq(plan[k], base[k]) && !eq(remote[k], base[k])) plan[k] = remote[k];
+  }
+  $("vision").value = plan.vision;
+  return true;
+}
+function save(replace = false) {
   Object.assign(plan, {
     pick,
     changed,
@@ -138,12 +210,54 @@ function save() {
   if ($("points").value !== "" && $("points").validity.valid)
     plan.points = +$("points").value;
   try {
+    identify(plan);
+    const raw = localStorage.getItem(key);
+    let other;
+    try {
+      other = raw && JSON.parse(raw);
+    } catch {
+      other = null;
+    }
+    const changedElsewhere =
+      replace !== true &&
+      valid(other) &&
+      validExtra(other) &&
+      reconcile(identify(other, true));
     localStorage.setItem(key, JSON.stringify(plan));
+    savedBase = structuredClone(plan);
+    if (changedElsewhere)
+      queueMicrotask(() => {
+        syncAcademic();
+        render();
+        window.reloadGuide?.();
+      });
     window.checkReceipt?.();
-    notice("이 브라우저에 저장됨");
+    notice(
+      changedElsewhere
+        ? "다른 탭의 변경과 함께 저장했어요."
+        : "이 브라우저에 저장됨",
+    );
+    return changedElsewhere;
   } catch {
     notice("브라우저 저장 불가 · 백업 저장을 이용하세요.");
   }
+}
+window.addEventListener("storage", (e) => {
+  if (e.key === key && e.newValue)
+    notice("다른 탭에서 변경됐어요. 저장할 때 활동을 합칩니다.");
+});
+function placement(r) {
+  if (!academicReady || r.ref == null || units(r.kind) !== "학점") return null;
+  const target = 2 * Number(prof().year) + r.term;
+  const prior = r.memo.match(/(20\d{2})-([12])(?:\D|$)/);
+  const source =
+    r.sourceTime ??
+    (prior ? Number(prior[1]) * 2 + Number(prior[2]) - 1 : null);
+  if (!Number.isFinite(source) || target === source) return null;
+  return {
+    now: "현재 배치 · " + book.showTime(target) + " · 개설과 선수 조건 재확인",
+    then: "담을 당시 · " + book.showTime(source) + " 자료와 메모",
+  };
 }
 function el(p, tag, t, cls) {
   const e = document.createElement(tag);
@@ -168,14 +282,38 @@ function units(k) {
       ? "점"
       : "";
 }
+let inputUnit = "";
+function checkAmount() {
+  const credit = units($("kind").value) === "학점";
+  $("bulkLabel").hidden = !credit;
+  const high = credit && +$("amount").value > reviewThreshold;
+  $("amountHelp").textContent = high
+    ? "한 과목의 학점으로는 큰 값이에요. 오입력이면 고치고, 일괄 인정은 성적표 확인 후 체크하세요."
+    : "";
+  $("amount").setCustomValidity(
+    high && !$("bulkCredit").checked ? "성적표의 학점을 확인해 주세요." : "",
+  );
+}
+$("amount").addEventListener("input", checkAmount);
+$("bulkCredit").onchange = checkAmount;
 function unitUI() {
+  inputUnit = units($("kind").value);
+  checkAmount();
   $("majorFields").hidden = $("kind").value !== "전공";
   $("unitLabel").hidden = !units($("kind").value);
   $("amount").disabled = $("unitLabel").hidden;
   $("unit").textContent = $("kind").value === "비교과" ? "포인트" : "학점";
   $("amount").step = $("kind").value === "비교과" ? 1 : 0.5;
 }
-$("kind").onchange = unitUI;
+$("kind").onchange = () => {
+  if (inputUnit !== units($("kind").value)) {
+    $("amount").value = +$("amount").value ? "" : "0";
+    $("bulkCredit").checked = false;
+  }
+  unitUI();
+  if (!$("amount").value && !$("amount").disabled)
+    $("amountHelp").textContent = "단위가 바뀌었어요. 새 값을 입력하세요.";
+};
 let dirtyEntry = false;
 $("entry").addEventListener("input", () => {
   dirtyEntry = true;
@@ -238,7 +376,9 @@ function render() {
     amt("점") +
     "점" +
     (pending.length
-      ? " · 중복 확인 대기 " +
+      ? (pending.some(largeCredit)
+          ? " · 학점 확인 대기 "
+          : " · 중복 확인 대기 ") +
         pending.reduce((n, r) => n + r.amount, 0) +
         "학점 (졸업 점검에서 확인)"
       : "");
@@ -283,7 +423,13 @@ function render() {
     block.setAttribute("aria-label", r.task + " · " + summary(r));
     el(block, "small", summary(r));
     el(block, "b", r.task);
-    if (r.memo) el(block, "p", r.memo);
+    const timing = placement(r);
+    if (timing) {
+      el(block, "b", timing.now);
+      const source = el(block, "details", "");
+      el(source, "summary", timing.then);
+      el(source, "p", r.memo);
+    } else if (r.memo) el(block, "p", r.memo);
     if (r.state === "계획" || r.state === "신청") {
       const mark = btn(block, "완료로 표시", () => {
         if (editing >= 0) {
@@ -318,6 +464,7 @@ function render() {
       $("area").value = r.area || "미지정";
       for (let k of ["kind", "task", "state", "memo", "amount"])
         $(k).value = r[k];
+      $("bulkCredit").checked = r.bulk === true;
       $("term").selectedIndex = r.term;
       unitUI();
       $("cancel").hidden = false;
@@ -338,11 +485,27 @@ function render() {
         $("amount").focus();
       });
     }
-    if (pending.includes(r)) el(block, "small", "중복 확인 중 · 합계 제외");
+    if (pending.includes(r))
+      el(
+        block,
+        "small",
+        largeCredit(r)
+          ? "학점 재확인 필요 · 합계 제외"
+          : "중복 확인 중 · 합계 제외",
+      );
     btn(actions, "삭제", () => {
-      if (confirm("선택한 활동을 삭제할까요?")) {
-        plan.rows.splice(i, 1);
-        clearEdit();
+      const index = plan.rows.indexOf(r);
+      if (index < 0) return;
+      if (
+        confirm(
+          editing === index && dirtyEntry
+            ? "이 활동과 수정 중인 내용까지 삭제할까요?"
+            : "선택한 활동을 삭제할까요?",
+        )
+      ) {
+        plan.rows.splice(index, 1);
+        if (editing === index) clearEdit();
+        else if (editing > index) editing--;
         save();
         render();
       }
@@ -371,6 +534,16 @@ $("entry").onsubmit = (e) => {
     amount: $("amount").disabled ? 0 : +$("amount").value,
     memo: $("memo").value,
   };
+  if (units(r.kind) === "학점" && $("bulkCredit").checked) {
+    if (!confirm("성적표에 별도로 인정된 " + r.amount + "학점을 합산할까요?"))
+      return;
+    r.bulk = true;
+  }
+  if (largeCredit(r)) {
+    checkAmount();
+    $("amount").reportValidity();
+    return;
+  }
   if (!r.task) {
     $("task").focus();
     return;
@@ -381,10 +554,23 @@ $("entry").onsubmit = (e) => {
   }
   if (editing >= 0) {
     let prev = plan.rows[editing];
+    r.id = prev.id;
+    if (r.state === prev.state && prev.previousState)
+      r.previousState = prev.previousState;
     if (prev.task === r.task) {
       if (prev.independent && prev.term === r.term && prev.amount === r.amount)
         r.independent = true;
-      for (const k of ["code", "ref", "page", "suggestedOn", "planBase"])
+      for (const k of [
+        "code",
+        "ref",
+        "page",
+        "suggestedOn",
+        "planBase",
+        "sourceKey",
+        "sourceTime",
+        "batch",
+        "preparation",
+      ])
         if (prev[k] != null) r[k] = prev[k];
     }
   }
@@ -423,6 +609,7 @@ $("useDemo").onclick = () => {
 };
 $("vision").oninput = save;
 function loadPlan(v) {
+  if (academicReady && currentTerm(v) !== currentTerm()) browsingTerm = null;
   plan = v;
   window.checkReceipt?.();
   pick = v.pick;
@@ -448,9 +635,11 @@ draw = () => {
 try {
   let raw = localStorage.getItem(key);
   if (raw && valid(JSON.parse(raw)) && validExtra(JSON.parse(raw))) {
-    loadPlan(JSON.parse(raw));
+    savedBase = identify(JSON.parse(raw), true);
+    loadPlan(structuredClone(savedBase));
     notice("저장한 계획을 불러왔습니다.");
   } else {
+    savedBase = structuredClone(plan);
     loadPlan(plan);
     notice("이 브라우저에 자동 저장");
   }
@@ -459,6 +648,15 @@ try {
   notice("저장 상태를 확인할 수 없습니다. 백업 파일을 이용하세요.");
 }
 $("backup").onclick = () => {
+  if (
+    dirtyEntry &&
+    !confirm(
+      "작성 중인 활동 1건은 백업에 포함되지 않아요. 저장된 활동 " +
+        plan.rows.length +
+        "건만 받을까요? 취소하면 먼저 작성 중인 내용을 저장할 수 있어요.",
+    )
+  )
+    return;
   save();
   let a = document.createElement("a");
   a.href = URL.createObjectURL(
@@ -469,6 +667,12 @@ $("backup").onclick = () => {
   );
   a.download = "내다부기-학기계획.json";
   a.click();
+  notice(
+    "백업 · 저장된 활동 " +
+      plan.rows.length +
+      "건" +
+      (dirtyEntry ? " · 작성 중 1건 제외" : ""),
+  );
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 };
 $("restore").onclick = () => $("file").click();
@@ -509,7 +713,7 @@ $("file").onchange = async (e) => {
 현재 활동·전공·체험·5년 계획과 편집 내용이 교체됩니다. 별도 수강편람 설정은 복구되지 않습니다. 교체할까요?`)
     ) {
       loadPlan(v);
-      save();
+      save(true);
     }
   } catch {
     notice("지원하지 않는 백업입니다. 기존 계획을 유지했습니다.");
@@ -532,7 +736,18 @@ function prepareReport() {
           "\n" +
           (plan.rows
             .filter((r) => r.term === i)
-            .map((r) => "• " + r.task + "  (" + summary(r) + ") " + r.memo)
+            .map((r) => {
+              const timing = placement(r);
+              return (
+                "• " +
+                r.task +
+                "  (" +
+                summary(r) +
+                ") " +
+                (timing ? timing.now + " / " + timing.then + " · " : "") +
+                r.memo
+              );
+            })
             .join("\n") || "—"),
       )
       .join("\n\n") +

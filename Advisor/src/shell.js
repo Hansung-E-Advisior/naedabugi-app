@@ -156,7 +156,7 @@
     $("clearQuery").click();
     $("cmajor").value = major;
     $("cq").value = name;
-    $("cterm").selectedIndex = term;
+    chooseCourseTerm(term);
     $("targetOnly").selectedIndex = 0;
     search();
     if (fromHome && experienceData[scene]) {
@@ -217,12 +217,21 @@
       ].filter((n) => n && findTrack(n) && !keep.includes(n));
     }
     loadPlan(next);
-    save();
+    const merged = save();
     go(0);
     undo = { prev, after: JSON.stringify(plan) };
     receipt.replaceChildren();
     receipt.hidden = false;
     el(receipt, "b", description);
+    if (merged) {
+      undo = null;
+      el(
+        receipt,
+        "small",
+        "다른 탭의 활동과 병합했어요. 변경할 항목은 개별 수정하세요.",
+      );
+      return;
+    }
     btn(receipt, "방금 저장 되돌리기", () => {
       if (!undo || undo.after !== JSON.stringify(plan)) {
         receipt.textContent = "그 뒤 변경된 기록이 있어 되돌릴 수 없어요.";
@@ -260,12 +269,18 @@
     .forEach((b) => (b.onclick = () => navigate(Number(b.dataset.go))));
   $("addCourse").onclick = () => {
     navigate(1);
-    $("cterm").selectedIndex = plan.term;
+    chooseCourseTerm(plan.term);
     $("clearQuery").click();
     $("cq").focus({ preventScroll: true });
   };
 
   function add(credit) {
+    if (credit && (dirtyEntry || editing >= 0)) {
+      $("draftStatus").textContent =
+        "작성 중인 기록을 유지했어요. 먼저 저장하거나 취소한 뒤 이수 내역을 추가하세요.";
+      $("task").focus();
+      return;
+    }
     if (editing < 0) {
       $("edit").hidden = false;
       $("cancel").hidden = false;

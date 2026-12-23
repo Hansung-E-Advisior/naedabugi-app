@@ -46,13 +46,19 @@ terms.forEach((t) => opt("cterm", t));
 opt("refChoice", "모든 자료", "");
 for (let [k, v] of Object.entries(refs)) opt("refChoice", v[0], k);
 const panels = [...document.querySelectorAll("[data-view]")];
+let browsingTerm = null;
+function chooseCourseTerm(i) {
+  browsingTerm = i;
+  $("cterm").selectedIndex = i;
+}
 function go(i) {
   panels.forEach((x, n) => {
     x.hidden = i !== n;
   });
   if (i === 1) {
     $("cterm").selectedIndex =
-      plan.trackContext?.standing || plan.explore ? currentTerm() : plan.term;
+      browsingTerm ??
+      (plan.trackContext?.standing || plan.explore ? currentTerm() : plan.term);
     search();
   }
   if (i === 2) compareMajors();
@@ -88,18 +94,34 @@ function refresh() {
         ? [r.task + " · 편성 학기 확인 필요"]
         : [];
     });
-  for (const r of plan.rows)
-    if (r.planBase && +r.planBase !== +prof().year)
-      alerts.push(
-        r.task +
-          " · " +
-          r.planBase +
-          "년 기준 모의 계획 (졸업 점검 " +
-          prof().year +
-          "학번)",
-      );
-  $("ruleAlert").textContent = alerts.join(" / ");
-  $("ruleAlert").className = alerts.length ? "strip" : "";
+  const byYear = new Map();
+  for (const r of plan.rows) {
+    if (!r.planBase || +r.planBase === +prof().year) continue;
+    const group = byYear.get(r.planBase) || [];
+    group.push(r);
+    byYear.set(r.planBase, group);
+  }
+  const alert = $("ruleAlert");
+  alert.textContent = alerts.join(" / ");
+  alert.className = alerts.length || byYear.size ? "strip" : "";
+  for (const [year, group] of byYear) {
+    const detail = el(alert, "details", "");
+    el(
+      detail,
+      "summary",
+      year +
+        "년 모의 계획 " +
+        group.length +
+        "건 · 졸업 점검 " +
+        prof().year +
+        "학번",
+    );
+    for (const r of group) el(detail, "p", terms[r.term] + " · " + r.task);
+    btn(detail, "졸업 점검에서 학번 확인", () => {
+      go(3);
+      $("year").focus();
+    });
+  }
   let v = prof();
   $("pairTitle").textContent =
     [v.first, v.second].filter(Boolean).join(" + ") ||
@@ -111,7 +133,7 @@ function refresh() {
   $("counts").textContent = plan.rows.length
     ? "여기에 담은 수업은 학교에서 따로 수강신청해야 해요."
     : "아는 과목이 없으면 오늘의 체험에서 관련 수업을 찾아보세요.";
-  if (panels[1].hidden) $("cterm").selectedIndex = plan.term;
+
   if (!panels[3].hidden) graduate();
 }
 function syncAcademic() {
@@ -143,7 +165,7 @@ function update() {
   window.trackResetAfterUpdate?.();
   book.sync();
   save();
-  refresh();
+  render();
   compareMajors();
 }
 for (let k of attrs) $(k).onchange = update;
@@ -293,7 +315,6 @@ function search() {
         ($("offered").selectedIndex === 3
           ? !semesters(c).length
           : semesters(c).includes($("offered").selectedIndex))) &&
-      (!targetOnly || book.info(c).slots.includes(term)) &&
       (!t || fromRow(c) === t) &&
       (!m ||
         (m === "my"
@@ -301,6 +322,11 @@ function search() {
           : canon(m) === canon(c[1]))) &&
       canon(c[0] + c[1] + c[7] + c[8]).includes(q),
   );
+  const unknownCount = targetOnly
+    ? results.filter((c) => !book.info(c).slots.length).length
+    : 0;
+  if (targetOnly)
+    results = results.filter((c) => book.info(c).slots.includes(term));
   const preferred = [prof().first, prof().second].filter(Boolean);
   const interested = Object.entries(plan.explore?.done || {})
     .flatMap(([i, v]) =>
@@ -311,17 +337,11 @@ function search() {
     preferred.includes(c[1]) ? 0 : interested.includes(c[1]) ? 1 : 2;
   function rank(c) {
     const a = book.info(c);
-    return fromRow(c) === 2
-      ? 9
-      : a.times.includes(book.exact(term))
-        ? 0
-        : a.slots.includes(term)
-          ? 1
-          : a.slots.length
-            ? 5
-            : fromRow(c) === 8
-              ? 2
-              : 3;
+    if (fromRow(c) === 2) return 9;
+    if (a.slots.includes(term))
+      return a.times.includes(book.exact(term)) ? 0 : 1;
+    if (a.slots.length) return 6;
+    return a.times.includes(book.exact(term)) ? 2 : fromRow(c) === 8 ? 3 : 4;
   }
   results.sort(
     (a, b) =>
@@ -342,29 +362,53 @@ function search() {
       if (sample.length === 4) break;
     }
     const general = results
-      .filter(
-        (c) =>
+      .filter((c) => {
+        const match = c[8].match(/(\d{2})(?:~(\d{2}))?학번/);
+        const yr = +prof().year.slice(-2);
+        return (
           fromRow(c) === 5 &&
-          (!/학번/.test(c[8]) || c[8].includes(prof().year.slice(-2))),
-      )
+          match &&
+          +match[1] <= yr &&
+          yr <= +(match[2] || match[1])
+        );
+      })
       .slice(0, 2);
-    if (!general.length && !targetOnly)
-      general.push(
-        ...results
-          .filter((c) => fromRow(c) === 5 && c[8] === "24학번")
-          .slice(0, 2),
-      );
     results = sample.concat(general);
   }
   const shortcuts = $("courseIdeas");
   shortcuts.replaceChildren();
+  if (unknownCount) {
+    el(
+      shortcuts,
+      "small",
+      "권장 학기 미표기 " +
+        unknownCount +
+        "건이 숨겨졌어요. 미개설이라는 뜻은 아니에요.",
+    );
+    btn(shortcuts, "권장 시기만 해제", () => {
+      $("targetOnly").selectedIndex = 0;
+      search();
+    });
+  }
+  if (term !== currentTerm())
+    btn(shortcuts, "현재 학기로 돌아가기", () => {
+      chooseCourseTerm(currentTerm());
+      search();
+    });
   if (starter) {
+    if (!results.some((c) => fromRow(c) === 5))
+      el(
+        shortcuts,
+        "small",
+        prof().year +
+          "학번 교양 기준은 이 목록에서 확인할 수 없어요. 다른 학번 자료는 참고용이에요.",
+      );
     el(
       shortcuts,
       "b",
-      terms[term] + " 권장 예시와 교양 참고 · 소속과 학번 조건을 확인하세요",
+      terms[term] + " 권장 예시 · 소속과 학번 조건을 확인하세요",
     );
-    btn(shortcuts, "교양 살펴보기", () => {
+    btn(shortcuts, "학번별 교양 자료", () => {
       $("cmajor").value = "교양";
       search();
     });
@@ -425,6 +469,12 @@ function search() {
       go(0);
       $("addItem").click();
       $("task").value = $("cq").value.slice(0, 90);
+      if (m === "교양" || t === 5) {
+        $("kind").value = "교양";
+        unitUI();
+      }
+      if ($("task").value)
+        $("task").dispatchEvent(new Event("input", { bubbles: true }));
     });
   appendResults();
 }
@@ -466,9 +516,13 @@ function appendResults() {
     );
     if (a.slots.length && !a.slots.includes(term)) {
       const slot = a.slots.find((i) => i >= term) ?? a.slots[0];
-      el(info, "small", "담을 학기와 권장 시기가 달라요");
+      el(
+        info,
+        "strong",
+        "다른 학기 계획 후보 · 현재 담을 학기와 권장 시기가 달라요",
+      );
       btn(info, terms[slot] + "로 담을 학기 변경", () => {
-        $("cterm").selectedIndex = slot;
+        chooseCourseTerm(slot);
         search();
         $("cterm").focus();
       });
@@ -556,14 +610,37 @@ function appendResults() {
 }
 function updateAdded() {
   const term = $("cterm").selectedIndex;
-  const names = new Set(
-    plan.rows.filter((r) => r.term === term).map((r) => canon(r.task)),
-  );
+  const rows = plan.rows.filter((r) => r.term === term);
   for (const b of $("matches").querySelectorAll(".addCourseRow")) {
-    if (!b._course) continue;
-    const exists = names.has(canon(b._course[0]));
-    b.textContent = exists ? "✓ 이미 담았어요" : "계획에 추가";
-    b.disabled = exists;
+    const c = b._course,
+      code = c[7].split(" ")[0];
+    const row = rows.find(
+      (r) => canon(r.task) === canon(c[0]) || (code && code === r.code),
+    );
+    const exact =
+      row &&
+      (row.sourceKey
+        ? row.sourceKey === JSON.stringify(c.slice(0, 5))
+        : row.major === c[1] && row.ref === c[3] && row.page === (c[4] || 1));
+    b.parentElement.querySelector(".sameSource")?.remove();
+    if (row && !exact) {
+      const info = b.parentElement.firstElementChild;
+      const group = el(info, "div", "", "sameSource");
+      el(
+        group,
+        "small",
+        "같은 이름 또는 코드로 담은 기록 · " +
+          (row.major || row.kind) +
+          " · 다른 자료일 수 있어요.",
+      );
+      btn(group, "기존 기록에서 귀속 확인", () => window.seeActivity(row));
+    }
+    b.textContent = exact
+      ? "✓ 이 자료로 담음"
+      : row
+        ? "동일 과목 확인 필요"
+        : "계획에 추가";
+    b.disabled = !!row;
     b.setAttribute(
       "aria-label",
       b._course[0] + " · " + b._course[1] + " · " + b.textContent,
@@ -571,6 +648,7 @@ function updateAdded() {
   }
 }
 $("cterm").onchange = () => {
+  browsingTerm = $("cterm").selectedIndex;
   $("ctlNotice").hidden = true;
   search();
 };
@@ -589,6 +667,7 @@ $("clearQuery").onclick = () => {
 };
 function enroll(c) {
   let term = $("cterm").selectedIndex;
+  const sourceKey = JSON.stringify(c.slice(0, 5));
   const local = book.info(c).local;
   if (local)
     c = [
@@ -671,6 +750,8 @@ function enroll(c) {
             ? "선택"
             : "미지정",
     code,
+    sourceKey,
+    sourceTime: book.exact(term),
     ref: c[3],
     page: c[4] || 1,
   };
@@ -701,7 +782,28 @@ function searchRefs() {
   let box = $("refsList");
   box.replaceChildren();
   const track = /트랙(신청|선택|변경)/.test(q);
-  if (track && !id) {
+  if (track && !id && q.includes("변경")) {
+    el(box, "b", "트랙 변경 · 현재 이수 중인 트랙을 바꾸려는 학생");
+    el(
+      box,
+      "p",
+      "3~7학기 재학생 · 1월 또는 7월 학사공지를 확인하세요. 기존 전공학점의 전환 여부도 살펴보세요.",
+    );
+    btn(box, "변경 기준 원문 보기", () => {
+      readDoc(252, 167);
+      const text = $("docText").textContent,
+        i = text.search(/트랙\s*변경/);
+      if (i > 0) {
+        $("docText").textContent = text.slice(i);
+        const full = btn($("docText"), "167쪽 전체 보기", () => {
+          $("docText").textContent = text;
+          $("reader").scrollTop = 0;
+        });
+        $("docText").prepend(full, document.createTextNode("\n"));
+      }
+    });
+    btn(box, "트랙 변경 검토", () => openMode("change"));
+  } else if (track && !id) {
     el(
       box,
       "b",
@@ -762,7 +864,37 @@ function searchRefs() {
       );
     }
   }
-  if (!box.children.length || q === "전공추천") {
+  if (/졸업|이수학점/.test(q)) {
+    const guidance = el(box, "div", "", "strip");
+    box.prepend(guidance);
+    el(
+      guidance,
+      "b",
+      prof().year +
+        "학번 · " +
+        (+prof().year > 2026 || $("admit").selectedIndex === 6
+          ? "개인 적용 기준 미확인"
+          : "학번별 조건 확인 필요"),
+    );
+    el(
+      guidance,
+      "p",
+      "아래는 여러 연도의 학교 원문이에요. 원문 수치가 내 졸업 목표로 자동 적용되지 않아요.",
+    );
+    btn(guidance, "내 기준 점검", () => go(3));
+    refBtn(guidance, 253, 1, "학부 문의처");
+  }
+  if (!box.children.length && !/전공추천|전공탐색/.test(q)) {
+    el(
+      box,
+      "p",
+      "일치하는 자료가 없어요. 짧은 단어로 바꾸거나 자료 선택을 해제하세요.",
+    );
+    if (id) btn(box, "자료 선택만 해제", () => queryReference($("rq").value));
+    btn(box, "검색 초기화", () => queryReference(""));
+    return;
+  }
+  if (/전공추천|전공탐색/.test(q)) {
     const help = el(box, "div", "", "strip");
     box.prepend(help);
     el(
@@ -904,6 +1036,16 @@ function graduate() {
   if (sub.some((x) => !x.amount))
     text("학점이 0인 인정 과목이 있습니다. 성적표와 대조하세요.");
   for (const r of pending) {
+    if (largeCredit(r)) {
+      text(
+        r.task +
+          " · " +
+          r.amount +
+          "학점은 성적표 확인 전까지 합계에서 제외했어요.",
+      );
+      btn(box, "학점 다시 입력", () => window.seeActivity(r));
+      continue;
+    }
     text(
       terms[r.term] +
         " · " +

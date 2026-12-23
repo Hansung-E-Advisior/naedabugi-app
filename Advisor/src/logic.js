@@ -42,10 +42,16 @@ const A = $("majorA"),
   preview = $("preview"),
   cards = $("ranks"),
   note = $("rankNote");
+let suggested = "";
+function forgetSuggestion() {
+  if (suggested && A.value === suggested) A.value = "";
+  suggested = "";
+  reset();
+}
 const choices = Object.keys(groups).map((label) => {
   const b = btn($("signals"), label, () => {
     b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
-    reset();
+    forgetSuggestion();
   });
   b.setAttribute("aria-pressed", "false");
   return b;
@@ -190,7 +196,9 @@ function hint() {
   const info = TR.pair(A.value, B.value);
   if (info.career) el(box, "b", "함께 탐색할 진로 · " + info.career);
   const tip = el(box, "div", "", "actions");
-  btn(tip, "트랙 조건과 학점 변화 확인 →", () => lab.review(A.value, B.value));
+  btn(tip, "트랙 조건과 학점 변화 확인 →", () =>
+    lab.review(A.value, B.value, true),
+  );
   const links = related[t.n] || [];
   if (links.length) {
     const line = el(box, "div", "", "strip");
@@ -224,7 +232,7 @@ function reset() {
   $("matchingPairs").replaceChildren();
   invalidate();
 }
-job.oninput = scope.onchange = reset;
+job.oninput = scope.onchange = forgetSuggestion;
 job.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
     e.preventDefault();
@@ -232,6 +240,7 @@ job.addEventListener("keydown", (e) => {
   }
 });
 A.onchange = () => {
+  suggested = "";
   if (A.value === B.value) B.value = "";
   invalidate();
 };
@@ -239,7 +248,7 @@ B.onchange = start.onchange = invalidate;
 $("pairRules").onclick = () => readDoc(272);
 $("advisorStart").onclick = () => go(5);
 $("rankNow").onclick = () => {
-  reset();
+  forgetSuggestion();
   const rankings = ranked();
   const preferences = new Map(
     rankings
@@ -279,6 +288,8 @@ $("rankNow").onclick = () => {
           ? "일치하는 표현이 없어요. 짧은 직무명으로 다시 시도해 보세요."
           : "관심 기록이 없어요. 예시 하나를 고르거나 체험부터 해보세요.";
     if (constrained) btn(note, "소속 조건 확인", () => go(2));
+    if (A.value)
+      el(note, "p", "이전 선택 유지 · " + A.value + " (이번 검색과 별개)");
     examples();
     return;
   }
@@ -294,7 +305,12 @@ $("rankNow").onclick = () => {
       "p",
       "개발자는 여러 분야의 직무에 쓰여요. 어떤 일을 만들고 싶나요?",
     );
-    examples();
+    for (const q of ["웹 개발자", "앱 개발자", "콘텐츠"])
+      btn(note, q, () => {
+        job.value = q;
+        $("rankNow").click();
+      });
+    btn(note, "아직 모르겠어요", () => $("toStart").click());
   }
   for (const t of results.slice(0, 3)) {
     const card = el(cards, "div", "");
@@ -309,7 +325,7 @@ $("rankNow").onclick = () => {
     );
     el(card, "small", limits.notes.join(" ") || "소속과 신청 시기 확인 필요");
     btn(card, "소속 입력·조건 확인", () => {
-      lab.review(t.n, "");
+      lab.review(t.n, "", true);
       $("entryUnit").focus();
     });
     refBtn(card, 252, t.p, "졸업 후 진로 ↗");
@@ -330,10 +346,31 @@ $("rankNow").onclick = () => {
       $("planMaker").scrollIntoView({ block: "start" });
     });
   }
-  if (!prof().first || !A.value) {
-    A.value = results[0].n;
+  const tied =
+    results[1]?.score === results[0].score || canon(job.value) === "개발자";
+  if (tied)
+    el(
+      note,
+      "p",
+      "동점이거나 여러 뜻이 있는 검색이에요. 제1전공 후보를 직접 골라 주세요.",
+    );
+  if (A.value)
+    el(
+      note,
+      "p",
+      "이전 선택 · " +
+        A.value +
+        " 유지 중. 다른 계획을 보려면 결과에서 제1전공을 골라 주세요.",
+    );
+  else if (!tied && !TR.global(results[0].n)) {
+    suggested = A.value = results[0].n;
     if (B.value === A.value) B.value = "";
-  }
+  } else if (TR.global(results[0].n))
+    el(
+      note,
+      "p",
+      "대상 제한이 있는 학과예요. 소속 확인 후 선택하거나 다른 후보를 살펴보세요.",
+    );
   hint();
 };
 function draft(arr, from, goal, issues) {
@@ -361,6 +398,7 @@ function draft(arr, from, goal, issues) {
       ...(ref ? { ref, page } : {}),
       ...(c
         ? {
+            sourceTime: book.exact(term),
             major: kind === "전공" ? c[1] : "",
             area: "미지정",
             code: c[7]?.split(" ")[0] || "",
@@ -521,7 +559,7 @@ $("generate").onclick = () => {
     goal +
     " 분야에서 팀 과제를 이끌고 성과와 개선점을 포트폴리오에 정리한다.";
   const scenario = lab.forAdvisor(A.value, B.value);
-  const coursesOnly = TR.plus(A.value) && !B.value;
+  const coursesOnly = scenario.restricted || (TR.plus(A.value) && !B.value);
   const affected = TR.impact(scenario.v);
   const title = el(preview, "div", "", "row draftTitle");
   el(title, "h3", focus + " 학기 계획안");
@@ -545,6 +583,10 @@ $("generate").onclick = () => {
       "ruleBad",
     );
   const gates = [...scenario.check.errors, ...scenario.check.notes];
+  if (scenario.restricted)
+    gates.unshift(
+      "소속과 대상 자격을 확인하기 전에는 관심 활동만 담을 수 있어요.",
+    );
   if (gates.length) {
     const box = el(
       preview,
@@ -562,7 +604,9 @@ $("generate").onclick = () => {
           : "트랙 신청 전 확인",
     );
     gates.forEach((note) => el(box, "div", note));
-    btn(box, "트랙 설계에서 조건 확인", () => lab.review(A.value, B.value));
+    btn(box, "트랙 설계에서 조건 확인", () =>
+      lab.review(A.value, B.value, true),
+    );
   }
   const quickMsg = el(preview, "p", "");
   quickMsg.setAttribute("role", "status");
@@ -730,6 +774,22 @@ $("generate").onclick = () => {
         "학번으로 유지됩니다.",
     );
   function alignYear(next, added) {
+    const batch = recordId();
+    for (const row of next.rows.slice(plan.rows.length)) {
+      row.batch = batch;
+      if (scenario.check.errors.length || scenario.restricted) {
+        row.memo = ("준비용 · 트랙 조건 미충족 · " + row.memo).slice(0, 600);
+        row.preparation = {
+          first: A.value,
+          second: B.value,
+          reason:
+            scenario.check.errors.find((t) => t.includes("B0")) ||
+            scenario.check.errors[0] ||
+            "글로벌인재대학 대상 자격 확인",
+        };
+      }
+    }
+
     if (!makeCurrent?.checked && next.trackContext !== plan.trackContext)
       next.trackContext = {
         ...next.trackContext,
@@ -777,15 +837,6 @@ $("generate").onclick = () => {
       .filter((x) => x.r.term === p.start && x.box.checked)
       .map((x) => x.r);
     const next = { ...plan, rows: plan.rows.concat(rows), term: p.start };
-    if (scenario.check.errors.length)
-      next.rows = next.rows.map((r) =>
-        rows.includes(r)
-          ? {
-              ...r,
-              memo: ("준비용 · 트랙 조건 미충족 · " + r.memo).slice(0, 600),
-            }
-          : r,
-      );
     alignYear(next, rows);
     if (!rows.length || !valid(next) || !validExtra(next)) {
       quickMsg.textContent = "선택한 항목을 확인해 주세요.";
@@ -891,15 +942,6 @@ $("generate").onclick = () => {
       rows: plan.rows.concat(selected),
       vision: !only && use.checked ? vision : plan.vision,
     };
-    if (only && scenario.check.errors.length)
-      next.rows = next.rows.map((r) =>
-        selected.includes(r)
-          ? {
-              ...r,
-              memo: ("준비용 · 트랙 조건 미충족 · " + r.memo).slice(0, 600),
-            }
-          : r,
-      );
     alignYear(next, selected);
     if (!valid(next) || !validExtra(next)) {
       msg.textContent =
@@ -908,20 +950,23 @@ $("generate").onclick = () => {
     }
     window.saveSuggestion(
       next,
-      (only ? "활동 추가 · " : "내 전공 저장 · ") +
-        focus +
-        "　계획 " +
-        selected.length +
-        "건 추가",
+      !selected.length
+        ? apply.textContent + " · " + focus
+        : (only ? "활동 추가 · " : "내 전공 저장 · ") +
+            focus +
+            "　계획 " +
+            selected.length +
+            "건 추가",
     );
     preview.replaceChildren();
-    $("counts").textContent =
-      "로드맵 " +
-      selected.length +
-      "건 추가 · 기존 " +
-      (next.rows.length - selected.length) +
-      "건 유지 · " +
-      $("status").textContent;
+    $("counts").textContent = !selected.length
+      ? "활동 추가 없이 저장했어요."
+      : "로드맵 " +
+        selected.length +
+        "건 추가 · 기존 " +
+        (next.rows.length - selected.length) +
+        "건 유지 · " +
+        $("status").textContent;
   });
   apply.className = "primary";
   apply.id = "applyDraft";
@@ -975,7 +1020,25 @@ $("generate").onclick = () => {
         : "내 전공 저장 · 선택한 ") +
       items.filter((x) => x.box.checked).length +
       "건 추가";
+    if (!chosen.length) {
+      const changed = A.value !== prof().first || B.value !== prof().second;
+      apply.disabled =
+        apply.disabled ||
+        (!changed &&
+          !use.checked &&
+          !switchYear?.checked &&
+          !makeCurrent?.checked);
+      apply.textContent = apply.disabled
+        ? "담을 활동을 선택하세요"
+        : use.checked
+          ? "활동 없이 전공과 5년 계획 저장"
+          : switchYear?.checked || makeCurrent?.checked
+            ? "활동 없이 전공과 기준 저장"
+            : "전공만 저장";
+    }
   }
+  if (makeCurrent) makeCurrent.onchange = count;
+  if (switchYear) switchYear.onchange = count;
   if (keepMajor) keepMajor.onchange = count;
   use.onchange = count;
   items.forEach((x) => (x.box.onchange = count));
@@ -997,6 +1060,7 @@ return () => {
     reset();
     return;
   }
+  suggested = "";
   lastProfile = JSON.stringify(prof());
   last = plan;
   const p = plan.advisor || {};
