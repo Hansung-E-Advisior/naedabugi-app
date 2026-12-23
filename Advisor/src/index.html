@@ -51,10 +51,10 @@ button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
 </style>
 <div id=campus>
 
-<div data-view="계획" id=overview><div class=row><div><b id=pairTitle></b><small id=counts></small></div><div class=actions><button id=planIntro>1분 체험으로 수업 찾기</button><button class=primary id=advisorStart>추천받아 계획 만들기</button> <button id=choose>전공 선택하기</button></div><div id=ruleAlert role=status></div></div></div>
+<div data-view="계획" id=overview><div class=row><div><b id=pairTitle></b><small id=counts></small></div><div class=actions><button id=planIntro>1분 체험으로 수업 찾기</button><button class=primary id=advisorStart>추천받아 계획 만들기</button> <button id=choose>전공 선택하기</button><button id=changeTrack hidden>이수 중인 트랙 변경 검토</button></div><div id=ruleAlert role=status></div></div></div>
 <div data-view="교과목" hidden>
 <div class=row><h2>어떤 수업을 들어볼까요?</h2><button data-go=0>학기 계획 보기 →</button></div><p>계획에 담은 뒤 학교 시간표에서 실제 개설 여부를 확인하세요. 여기에서 수강신청이 되지는 않아요.</p>
-<div class=fields><label>과목명 · 과목코드<input id=cq type=search autocomplete="off" placeholder="예) 데이터마이닝…"></label><label>전공별 보기<select id=cmajor></select></label><label>자료 종류<select id=ctype><option>전체 자료</option><option>가이드 필수·기초</option><option>교수진 교과 예시</option><option>캡스톤 분반</option><option>연계전공</option><option>교양필수</option><option>융합교육과정</option><option>Micro Degree</option><option>편람·학부 교육과정</option></select></label><label>개설·권장 학기<select id=offered><option>전체 학기</option><option>1학기</option><option>2학기</option><option>학기 미표기</option></select></label><label>담을 학기<select id=cterm></select></label></div>
+<div class=fields><label>과목명 · 과목코드<input id=cq type=search autocomplete="off" placeholder="예) 데이터마이닝…"></label><label>전공별 보기<select id=cmajor></select></label><label>자료 종류<select id=ctype><option>전체 자료</option><option>가이드 필수·기초</option><option>교수진 교과 예시</option><option>캡스톤 분반</option><option>연계전공</option><option>교양필수</option><option>융합교육과정</option><option>Micro Degree</option><option>편람·학부 교육과정</option></select></label><label>개설·권장 학기 (모든 학년)<select id=offered><option>전체 학기</option><option>1학기</option><option>2학기</option><option>학기 미표기</option></select></label><label>권장 시기<select id=targetOnly><option>모든 학년</option><option>담을 학기와 일치</option></select></label><label>담을 학기<select id=cterm></select></label></div>
 <div id=courseIdeas class=actions></div><div class=row><span id=found role=status></span><button id=ctlNotice hidden>담은 학기 보기 →</button><button id=clearQuery>전체 보기</button></div><div id=matches></div><button id=more>다음 15개 보기</button>
 </div>
 <div data-view="전공 비교" hidden>
@@ -68,7 +68,7 @@ button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
 </div>
 <div data-view="근거 자료" hidden>
 <h2>학교 자료에서 직접 찾아보기</h2><p>2026년 12월 21일 수집본입니다. 학번별 예외, 개편 사항과 과목명은 원문을 우선 확인하세요.</p>
-<div class=fields><label>문서 제목 · 본문<input id=rq type=search placeholder="예) 트랙 선택, 장학금, 졸업" autocomplete="off"></label><label>자료 선택<select id=refChoice></select></label></div><small>공식 안내와 교육과정 자료를 우선 수록했습니다. 추가 게시글과 이전 자료는 <a href="../HSP-Library/index.html">작업 폴더의 전체 자료실</a>에서 확인하세요.</small><div id=refsList></div>
+<div class=fields><label>문서 제목 · 본문<input id=rq type=search placeholder="예) 트랙 선택, 장학금, 졸업" autocomplete="off"></label><label>자료 선택<select id=refChoice></select></label></div><small>공식 안내와 교육과정 자료를 우선 수록했습니다. 추가 게시글과 이전 자료는 <a href="../HSP-Library/index.html">작업 폴더의 전체 자료실</a>에서 확인하세요.</small><div class=actions id=refTopics></div><div id=refsList></div>
 </div>
 @@UI@@
 </div>
@@ -77,7 +77,7 @@ button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
 <div id=terms aria-label="학기 선택"></div>
 <div id=workspace><section><div class=row><h2 id=semester></h2><select id=filter aria-label="활동 유형 필터"><option>전체 유형</option></select></div>
 <div class=actions id=addButtons><button class=primary id=addCourse>수업 찾기</button><button id=addItem>직접 기록하기</button></div><div id=activities></div><button id=useDemo hidden>트랙 비교안의 3개 활동 가져오기</button><small id=hint></small></section>
-<section id=edit hidden><h2 id=editTitle>활동 추가</h2><form id=entry>
+<section id=edit hidden><h2 id=editTitle>활동 추가</h2><small id=draftStatus role=status></small><form id=entry>
 <div class=pair><label>학기<select id=term></select></label><label>유형<select id=kind></select></label></div>
 <div class=pair id=majorFields><label>인정받을 전공<select id=assignment></select></label><label>이수 구분<select id=area><option>미지정</option><option>기초</option><option>필수</option><option>선택</option></select></label></div><label>활동명<input id=task required maxlength=90 placeholder="예) 웹 프로그래밍"></label>
 <div class=pair><label>진행 상태<select id=state><option>계획</option><option>신청</option><option>완료</option><option>인정</option></select></label><label id=unitLabel><span id=unit>학점</span><input id=amount type=number min=0 max=999 step=0.5 value=0 required></label></div>
@@ -109,7 +109,7 @@ let question=pick===0&&clash?'멘토링과 겹칩니다. 목요일 분반으로 
 $('summary').textContent=question+'　·　멘토링 참여 후 어떤 증빙을 제출해야 하나요?';
 $('report').innerText='내다부기　 /　상담용 계획표 (가상 예시)\n\n희망 분야　'+$('goal').value+'\n대표 조합　웹공학 + '+names[pick]+'\n공통　웹 프로그래밍 화 10:00–12:00\n선택　'+courses[pick]+' '+(pick?'금 10:00–12:00':time)+'\n비교과　진로 멘토링 수 16:00–18:00\n'+cap+'\n\n상담 질문\n'+$('summary').textContent+'\n\n상담 기록\n\n\n\n과목명은 2026 트랙가이드북 참고. 일정·점수는 가상이며 졸업 판정에 사용할 수 없습니다.';
 }
-$('change').onclick=()=>{changed=!changed;fixed=false;draw()};$('goal').onchange=$('points').oninput=draw;$('reset').onclick=()=>{pick=0;changed=fixed=false;$('goal').selectedIndex=0;$('points').value=180;draw()};$('print').onclick=()=>{if($('points').reportValidity()&&$('points').value!=='')window.print()};$('points').required=true;draw()
+$('change').onclick=()=>{changed=!changed;fixed=false;draw()};$('goal').onchange=$('points').oninput=draw;$('reset').onclick=()=>{pick=0;changed=fixed=false;$('goal').selectedIndex=0;$('points').value=180;draw()};$('print').onclick=()=>{if($('points').reportValidity()&&$('points').value!=='' ){draw();window.demoPrinting=true;try{window.print()}finally{window.demoPrinting=false}}};$('points').required=true;draw()
 const DB=@@DB@@;
 @@PLANNER@@
 @@ACADEMIC@@

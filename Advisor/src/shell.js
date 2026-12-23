@@ -79,6 +79,7 @@
       else b.removeAttribute("aria-current");
     });
     document.body.dataset.screen = routes[home ? 6 : i];
+    $("recordTools").open = !home || !!plan.rows.length;
     if (home) lab.overview();
     if (i === 2) lab.reset();
     if (i === 5) guideMatches();
@@ -144,13 +145,14 @@
     $("cterm").selectedIndex = term;
     search();
   };
-  window.tryMajor = (name, fromScene = false) => {
+  window.tryMajor = (name, fromScene = false, course = "") => {
+    window.sceneLink = { name, course };
     lab.clear();
     if (visible !== 5) navigate(5);
     $("majorA").value = name;
     if (fromScene) {
       $("majorB").value = "";
-      $("begin").selectedIndex = plan.explore?.term === 1 ? 1 : 0;
+      $("begin").selectedIndex = currentTerm();
     }
     $("majorA").onchange();
     if (fromScene) {
@@ -166,6 +168,11 @@
   $("overview").append(receipt);
   let undo = null;
   window.saveSuggestion = (next, description) => {
+    if (dirtyEntry) {
+      navigate(0);
+      $("task").focus();
+      return;
+    }
     const prev = structuredClone(plan);
     if (next.profile) {
       const keep = [next.profile.first, next.profile.second].filter(Boolean);
@@ -221,6 +228,7 @@
     .forEach((b) => (b.onclick = () => navigate(Number(b.dataset.go))));
   $("addCourse").onclick = () => {
     navigate(1);
+    $("cterm").selectedIndex = plan.term;
     $("clearQuery").click();
     $("cq").focus({ preventScroll: true });
   };

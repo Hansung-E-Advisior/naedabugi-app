@@ -937,3 +937,68 @@ main #startHome {
   font-variant-numeric: tabular-nums;
   font-size: 14px;
 }
+@media print {
+  .skip {
+    display: none !important;
+  }
+}
+#recordTools {
+  margin-top: auto;
+  padding: 12px;
+  font-size: 14px;
+}
+#recordTools summary,
+#laterTerms summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+#resumePlan:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 18px;
+  background: #e0f3eb;
+  border-radius: 16px;
+  margin-bottom: 16px;
+}
+#laterTerms {
+  margin: 16px 0;
+  padding: 16px;
+  background: #f3f7fa;
+  border-radius: 14px;
+}
+.altStart {
+  display: block;
+  margin-top: 16px;
+  color: #465d70;
+  font-size: 14px;
+}
+#campus #draftStatus {
+  display: block;
+  margin-bottom: 12px;
+  color: #895307;
+}
+#homeNotices {
+  margin: 16px 0;
+}
+#homeNotices summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #39556b;
+}
+#homeNotices[open] summary {
+  margin-bottom: 10px;
+}
+#matches .result strong {
+  display: block;
+  color: #0d695b;
+  font-size: 13px;
+}
+#matches .result a {
+  font-size: 14px;
+}
+#matches .result small {
+  display: block;
+}

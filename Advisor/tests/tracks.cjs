@@ -98,12 +98,20 @@ const { chromium } = require("playwright-core"),
     assert(await p.isDisabled("#applyDraft"));
     await p.click('#barNav button[data-screen-index="2"]');
     await sel("CTE0002", "B0 이상");
+    await p.check("#pinContext");
     await click("pinTrack");
+    assert.match(await p.innerText("#trackPins"), /B0 이상/);
     await sel("second", "융합보안학과");
     await click("pinTrack");
     assert.equal(await p.locator("#trackPins .pinGrid>div").count(), 2);
     await sel("second", "빅데이터트랙");
     await click("trackCommit");
+    await click("changeTrack");
+    assert.equal(await p.inputValue("#trackMode"), "change");
+    await p.click('#barNav button[data-screen-index="0"]');
+    await click("choose");
+    assert.equal(await p.inputValue("#trackMode"), "choose");
+    await p.click('#barNav button[data-screen-index="0"]');
     await p.evaluate(() => {
       plan.rows = ["웹공학트랙", "빅데이터트랙"].map((major, i) => ({
         major,

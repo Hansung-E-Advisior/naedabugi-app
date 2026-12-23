@@ -16,7 +16,7 @@ function createTrackLab(R) {
     pins = [],
     candidate = null;
   window.trackHomeTerm = (j) => {
-    if (!prof().first) $("standing").value = String(j + 1);
+    $("standing").value = String(j + 1);
   };
   window.trackResetAfterUpdate = () => {
     last = null;
@@ -151,6 +151,13 @@ function createTrackLab(R) {
         ? "학부 제한을 확인하기 전의 예시예요. 조합을 눌러 어떤 수업이 있는지 살펴보세요."
         : "가이드북에 나온 조합이에요. 눌러서 수업과 조건을 확인해 보세요. 선택은 나중에 바꿀 수 있어요.",
     );
+    el(
+      box,
+      "small",
+      scores || activity.size
+        ? "관심사 또는 체험과 연결된 조합을 먼저 보여줘요."
+        : "가이드북에 나온 예시예요. 개인 적합도 순위는 없어요.",
+    );
     const grid = el(box, "div", "", "pinGrid");
     const pages = Math.ceil(pool.length / 3);
     if (!scores && offerPage >= pages) offerPage = 0;
@@ -166,6 +173,16 @@ function createTrackLab(R) {
           : "진로 예시 · " + (t.q.career || t.q.kind),
       );
       el(card, "b", t.x + " + " + t.y);
+      el(
+        card,
+        "small",
+        topic
+          ? "체험 연계"
+          : scores
+            ? "관심 일치 · " +
+              [t.x, t.y].filter((n) => scores.get(n)).join(", ")
+            : "가이드북 예시 · " + t.q.kind,
+      );
       const sample = [t.x, t.y]
         .map((n) => evidence(n)?.courses[0])
         .filter(Boolean);
@@ -174,6 +191,21 @@ function createTrackLab(R) {
         sample.length
           ? "수업 예시 · " + sample.join(", ")
           : t.q.career || "두 전공의 교과 비교",
+      );
+      el(
+        card,
+        "small",
+        sample.length > 1
+          ? "5분 체험 · 「" +
+              sample[0] +
+              "」에서 배운 내용을 「" +
+              sample[1] +
+              "」에 쓸 만한 상황을 하나 적어 보세요."
+          : "5분 체험 · " +
+              t.x +
+              "과 " +
+              t.y +
+              "을 함께 쓰면 해결하고 싶은 학교생활 문제를 한 가지 적어 보세요.",
       );
       btn(card, "이 조합 살펴보기", () => {
         review(t.x, t.y);
@@ -214,12 +246,7 @@ function createTrackLab(R) {
       $("lab" + k).value = prof()[k.toLowerCase()];
     a.value = prof().first;
     b.value = prof().second;
-    if (
-      !current().standing &&
-      !prof().first &&
-      (!plan.rows.length || plan.explore?.term != null)
-    )
-      $("standing").value = String((plan.explore?.term || 0) + 1);
+    $("standing").value = String(currentTerm() + 1);
     $("trackExtra").open = !!prof().first;
     pins = Array.isArray(plan.trackPins)
       ? plan.trackPins
@@ -239,6 +266,16 @@ function createTrackLab(R) {
     el(box, "b", title);
     for (const t of [...result.errors, ...result.notes, ...result.facts])
       el(box, "div", "· " + t);
+    if (result.errors.length) {
+      txt(
+        box,
+        "조합 저장은 보류돼요. 수업은 준비용으로 담을 수 있어요. " +
+          (result.errors.some((t) => t.includes("B0"))
+            ? "기초과목 성적과 재이수 가능 여부를 학부에 확인하거나 다른 후보를 비교하세요."
+            : "아래 다른 조합을 비교하거나 소속 조건을 확인하세요."),
+      );
+      btn(box, "상담 방법 확인", () => readDoc(252, 24));
+    }
     if (c.fallbackTrack)
       el(
         box,
@@ -420,6 +457,27 @@ function createTrackLab(R) {
       }).setAttribute("aria-pressed", name === v.second);
     }
   }
+  function conditions() {
+    const c = ctx(),
+      v = draft();
+    return [
+      v.year + "학번",
+      v.admit,
+      c.entryUnit || "소속 미입력",
+      c.shift || "주야 미입력",
+      terms[+c.standing - 1],
+      c.trackMode === "change" ? "변경" : "선택",
+      ...["CTE0001", "CTE0002", "selfGrade", "fallbackTrack"].map((k) =>
+        $(k).parentElement.hidden
+          ? ""
+          : (P.foundation[k] || (k === "selfGrade" ? "자기설계" : "예비")) +
+            " " +
+            (c[k] || "미입력"),
+      ),
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  }
   function pinned() {
     const box = $("trackPins");
     box.replaceChildren();
@@ -433,6 +491,14 @@ function createTrackLab(R) {
         effect = impact(v);
       const col = el(grid, "div", "");
       el(col, "b", label(v));
+      el(
+        col,
+        "small",
+        (t.at || "저장 당시") +
+          " · " +
+          (t.conditions || "조합만 저장함 · 당시 조건 미확인"),
+      );
+      el(col, "small", "현재 입력으로 재검토 · " + conditions());
       el(col, "small", q.kind + " · " + v.route);
       txt(
         col,
@@ -590,7 +656,14 @@ function createTrackLab(R) {
       !v.first ||
       !all.includes(v.first) ||
       (!!v.second && !all.includes(v.second));
-    $("pairToPlan").textContent = "이 조합으로 학기 계획 미리 보기 →";
+    $("saveHint").textContent =
+      v.first && check.errors.length
+        ? "조건 미충족 · 조합 저장은 보류하고 준비 활동만 담을 수 있어요."
+        : "내 계획에 반영하면 이 브라우저에 조합과 입력한 조건이 저장돼요. 학교 신청은 별도예요.";
+    $("pairToPlan").textContent =
+      v.first && check.errors.length
+        ? "준비 활동 미리 보기 →"
+        : "이 조합으로 학기 계획 미리 보기 →";
     compareMajors(v);
     if (v.first && check.notes.length && !c.shift)
       btn($("trackCheck"), "주간·야간 입력하기", () => {
@@ -609,6 +682,7 @@ function createTrackLab(R) {
       return;
     }
     const next = { ...plan, profile: v, trackContext: c };
+    setStanding(next, Number(c.standing) - 1);
     if (next.advisor && prof().year !== v.year)
       next.advisor = { ...next.advisor, base: +v.year };
     if (!validExtra(next)) return;
@@ -660,7 +734,14 @@ function createTrackLab(R) {
       $("trackStatus").textContent = "한 조합을 지우고 새 후보를 담으세요.";
       return;
     }
-    pins.push({ first, second, route });
+    pins.push({
+      first,
+      second,
+      route,
+      at: new Date().toLocaleDateString("ko-KR"),
+      conditions: $("pinContext").checked ? conditions() : null,
+    });
+    $("pinContext").checked = false;
     plan.trackPins = pins;
     save();
     pinned();

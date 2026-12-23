@@ -8,11 +8,13 @@
 
 ## 오프라인 실행
 
-[본체 ZIP 다운로드](https://github.com/Hansung-E-Advisior/naedabugi-app/releases/download/v1.0.0/naedabugi-app.zip) 후 압축을 모두 풀고 `roadmap.html`을 여세요. 원문 자료를 보려면 같은 폴더의 `sources`도 유지하세요.
+[본체 ZIP 다운로드](https://github.com/Hansung-E-Advisior/naedabugi-app/releases/latest/download/naedabugi-app.zip) 후 압축을 모두 풀고 `roadmap.html`을 여세요. 원문 자료를 보려면 같은 폴더의 `sources`도 유지하세요.
 
 ## 확인할 흐름
 
 ‘오늘’에서 활동을 한 가지 골라 관련 수업을 확인하세요. ‘트랙 설계’에서 입학 학부를 선택해 후보를 비교하고 이번 학기만 담을 수 있습니다. 기록은 사용 중인 브라우저에 저장됩니다. 학교 수강신청과 졸업 판정은 학교에서 별도로 확인하세요.
+
+[본체 1.1 개선 사항 29건](Advisor/IMPROVEMENTS.md)
 
 ## 개발 자료
 

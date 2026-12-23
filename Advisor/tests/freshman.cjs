@@ -40,6 +40,7 @@ const { chromium } = require("playwright-core"),
     await p.getByText("이 전공으로 계획 미리 보기 →").click();
     assert.equal(await p.locator("#begin").evaluate((e) => e.selectedIndex), 1);
     assert.equal(await p.evaluate(() => prof().first), "");
+    assert.match(await p.innerText("#preview"), /체험 수업 「빅데이터기초」/);
     await click("saveFirst");
     let r = await rows();
     assert(r.length && r.every((x) => x.term === 1));

@@ -36,7 +36,7 @@ const { chromium } = require("playwright-core"),
     await click("#reachSummary");
     await click("#restoreReach");
     await click("#reachSummary");
-    await p.locator("#reachMain").getByText("캘린더 알림").click();
+    await p.locator("#reachMain").getByText("캘린더 파일 받기").click();
     await p.check("#remRepeat");
     const [dl] = await Promise.all([
       p.waitForEvent("download"),

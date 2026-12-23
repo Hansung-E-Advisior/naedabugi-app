@@ -21,6 +21,7 @@ const assert = require("node:assert/strict"),
     await fresh();
     await choose("뷰티디자인학과");
     await click("generate");
+    await click("allTerms");
     const pre = p
       .locator("#preview label")
       .filter({ hasText: "전공　뷰티필드스터디2" })
@@ -39,6 +40,7 @@ const assert = require("node:assert/strict"),
     await p.fill("#baseYear", "2023");
     await p.selectOption("#bookPolicy", "strict");
     await click("generate");
+    await click("allTerms");
     await click("applyDraft");
     const actual = (await rows()).filter((r) => r.kind === "전공");
     assert(
@@ -51,6 +53,7 @@ const assert = require("node:assert/strict"),
     await fresh();
     await choose("웹공학트랙");
     await click("generate");
+    await click("allTerms");
     await click("applyDraft");
     const w = await rows();
     for (const [n, i] of [
@@ -90,6 +93,7 @@ const assert = require("node:assert/strict"),
     );
     await p.selectOption("#bookPolicy", "strict");
     await click("generate");
+    await click("allTerms");
     await click("applyDraft");
     const z = (await rows()).filter((r) => r.kind === "전공");
     assert(z.every((r) => r.term < 2));

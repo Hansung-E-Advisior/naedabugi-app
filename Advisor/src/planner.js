@@ -51,6 +51,49 @@ let plan = {
     fixed: false,
   },
   editing = -1;
+function currentTerm(p = plan) {
+  const n = Number(p.trackContext?.standing);
+  return Number.isInteger(n) && n >= 1 && n <= 8
+    ? n - 1
+    : p.explore?.term === 1
+      ? 1
+      : 0;
+}
+function setStanding(p, i) {
+  p.trackContext = { ...p.trackContext, standing: String(i + 1) };
+  p.explore = { ...p.explore, term: i };
+  p.term = i;
+  if (p.advisor) p.advisor = { ...p.advisor, start: i };
+}
+function creditReview(rows) {
+  const pending = [],
+    accepted = [],
+    codes = new Set(),
+    names = new Set(),
+    manual = new Set();
+  for (const row of rows) {
+    if (row.state !== "인정") continue;
+    if (units(row.kind) === "학점") {
+      const code = row.code?.trim().toUpperCase(),
+        name =
+          row.term +
+          "-" +
+          row.task.normalize("NFC").toLowerCase().replace(/\s/g, "");
+      if (
+        row.independent !== true &&
+        (code ? codes.has(code) || manual.has(name) : names.has(name))
+      ) {
+        pending.push(row);
+        continue;
+      }
+      if (code) codes.add(code);
+      else manual.add(name);
+      names.add(name);
+    }
+    accepted.push(row);
+  }
+  return { accepted, pending };
+}
 function notice(t) {
   $("status").textContent = t;
 }
@@ -133,7 +176,22 @@ function unitUI() {
   $("amount").step = $("kind").value === "비교과" ? 1 : 0.5;
 }
 $("kind").onchange = unitUI;
+let dirtyEntry = false;
+$("entry").addEventListener("input", () => {
+  dirtyEntry = true;
+  $("draftStatus").textContent =
+    "입력 중 · 저장 전입니다. 아래 버튼으로 저장하세요.";
+  $("cancel").hidden = false;
+});
+window.addEventListener("beforeunload", (e) => {
+  if (dirtyEntry) {
+    e.preventDefault();
+    e.returnValue = "";
+  }
+});
 function clearEdit() {
+  dirtyEntry = false;
+  $("draftStatus").textContent = "활동 추가 또는 수정 저장을 눌러야 기록돼요.";
   $("edit").hidden = true;
   editing = -1;
   $("entry").reset();
@@ -159,8 +217,9 @@ function render() {
   if (academicReady) refresh();
   const rows = plan.rows,
     done = (r) => states.indexOf(r.state) >= 2,
+    { accepted, pending } = creditReview(rows),
     amt = (u) =>
-      rows.reduce(
+      accepted.reduce(
         (v, r) =>
           v + (r.state === "인정" && units(r.kind) === u ? r.amount : 0),
         0,
@@ -177,7 +236,12 @@ function render() {
     amt("학점") +
     "학점 · " +
     amt("점") +
-    "점";
+    "점" +
+    (pending.length
+      ? " · 중복 확인 대기 " +
+        pending.reduce((n, r) => n + r.amount, 0) +
+        "학점 (졸업 점검에서 확인)"
+      : "");
   $("bar").value = rows.filter(done).length / (rows.length || 1);
   $("terms").replaceChildren();
   terms.forEach((t, i) => {
@@ -242,7 +306,9 @@ function render() {
     }
     let actions = el(block, "div", "", "row");
     if (r.ref && academicReady) refBtn(actions, r.ref, r.page, "관련 자료");
-    btn(actions, "수정 · 이동", () => {
+    const modify = btn(actions, "수정 · 이동", () => {
+      if (dirtyEntry && !confirm("작성 중인 입력을 닫을까요?")) return;
+      clearEdit();
       $("edit").hidden = false;
       editing = i;
       $("assignment").value = r.major || "";
@@ -256,6 +322,20 @@ function render() {
       $("commit").textContent = "수정 저장";
       $("task").focus();
     });
+    if (r.state === "완료" && units(r.kind) === "학점") {
+      el(
+        block,
+        "small",
+        "완료는 진행률에만 반영돼요. 성적표에서 인정 학점을 확인한 뒤 입력하세요.",
+      );
+      btn(block, "성적표 보고 인정 학점 입력", () => {
+        modify.click();
+        if (editing !== i) return;
+        $("state").value = "인정";
+        $("amount").focus();
+      });
+    }
+    if (pending.includes(r)) el(block, "small", "중복 확인 중 · 합계 제외");
     btn(actions, "삭제", () => {
       if (confirm("선택한 활동을 삭제할까요?")) {
         plan.rows.splice(i, 1);
@@ -299,7 +379,9 @@ $("entry").onsubmit = (e) => {
   if (editing >= 0) {
     let prev = plan.rows[editing];
     if (prev.task === r.task) {
-      for (const k of ["code", "ref", "page", "suggestedOn"])
+      if (prev.independent && prev.term === r.term && prev.amount === r.amount)
+        r.independent = true;
+      for (const k of ["code", "ref", "page", "suggestedOn", "planBase"])
         if (prev[k] != null) r[k] = prev[k];
     }
   }
@@ -377,7 +459,10 @@ $("backup").onclick = () => {
   save();
   let a = document.createElement("a");
   a.href = URL.createObjectURL(
-    new Blob([JSON.stringify(plan)], { type: "application/json" }),
+    new Blob(
+      [JSON.stringify({ ...plan, backupAt: new Date().toISOString() })],
+      { type: "application/json" },
+    ),
   );
   a.download = "내다부기-학기계획.json";
   a.click();
@@ -389,8 +474,37 @@ $("file").onchange = async (e) => {
   if (!f) return;
   try {
     let v = JSON.parse(await f.text());
-    if (!valid(v) || !validExtra(v)) throw Error();
-    if (confirm("현재 계획을 백업 파일로 교체할까요?")) {
+    if (
+      !valid(v) ||
+      !validExtra(v) ||
+      v.rows.some(
+        (r) => r.independent != null && typeof r.independent !== "boolean",
+      ) ||
+      (v.trackPins != null && !Array.isArray(v.trackPins))
+    )
+      throw Error();
+    const describe = (p) =>
+      [
+        p.profile?.year || "2026",
+        "학번 · ",
+        [p.profile?.first, p.profile?.second].filter(Boolean).join(" + ") ||
+          "전공 미정",
+        " · 활동 ",
+        p.rows.length,
+        "건 · 인정 ",
+        creditReview(p.rows).accepted.length,
+        "건 · 체험 ",
+        Object.keys(p.explore?.done || {}).length,
+        "개 · 5년 계획 ",
+        p.vision ? "있음" : "없음",
+      ].join("");
+    if (
+      confirm(`현재   ${describe(plan)}
+백업   ${describe(v)}
+파일   ${f.name} · ${v.backupAt ? new Date(v.backupAt).toLocaleString("ko-KR") : "백업 일시 미상"}
+
+현재 활동·전공·체험·5년 계획과 편집 내용이 교체됩니다. 별도 수강편람 설정은 복구되지 않습니다. 교체할까요?`)
+    ) {
       loadPlan(v);
       save();
     }
@@ -400,7 +514,8 @@ $("file").onchange = async (e) => {
     e.target.value = "";
   }
 };
-$("planPrint").onclick = () => {
+function prepareReport() {
+  if (window.demoPrinting) return;
   $("report").textContent =
     "내다부기  /  " +
     $("track").textContent +
@@ -420,6 +535,12 @@ $("planPrint").onclick = () => {
       .join("\n\n") +
     "\n\n졸업 후 5년 계획\n" +
     plan.vision;
+}
+window.addEventListener("beforeprint", prepareReport);
+window.addEventListener("afterprint", () => {
+  window.demoPrinting = false;
+});
+$("planPrint").onclick = () => {
+  prepareReport();
   window.print();
-  oldDraw();
 };

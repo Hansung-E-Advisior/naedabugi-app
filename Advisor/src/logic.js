@@ -130,9 +130,17 @@ function ranked() {
     );
   return programs
     .map((t) => {
-      let score = 0;
+      const liked =
+        !job.value.trim() &&
+        !interests().length &&
+        Object.entries(plan.explore?.done || {}).some(
+          ([i, v]) =>
+            v?.like === 0 && experienceData[i]?.choices?.[v.pick]?.[1] === t.n,
+        );
+      let score = liked ? 5 : 0;
       const reasons = [],
         hits = [];
+      if (liked) reasons.push("1분 체험에서 더 해보고 싶다고 한 분야");
       for (const [k, w] of keys) {
         const c = t.courses.find((c) => canon(c[0]).includes(k));
         const line = t.jobs
@@ -217,6 +225,12 @@ function reset() {
   invalidate();
 }
 job.oninput = scope.onchange = reset;
+job.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
+    e.preventDefault();
+    $("rankNow").click();
+  }
+});
 A.onchange = () => {
   if (A.value === B.value) B.value = "";
   invalidate();
@@ -245,23 +259,59 @@ $("rankNow").onclick = () => {
       ).errors.length,
   );
   note.className = "strip";
-  if (!results.length) {
-    note.textContent =
-      "제1트랙 후보가 없어요. 연계 조합을 확인하거나 탐색 범위를 넓혀 보세요.";
+  const unsure = /^(아직)?(잘)?모르겠|^몰라/.test(canon(job.value));
+  function examples() {
+    for (const q of ["웹 개발자", "문화 콘텐츠", "데이터 분석"])
+      btn(note, q, () => {
+        job.value = q;
+        scope.value = "";
+        $("rankNow").click();
+      });
+    btn(note, "1분 체험하기", () => $("toStart").click());
+  }
+  if (!results.length || unsure) {
+    const constrained = rankings.some((t) => t.score);
+    note.textContent = unsure
+      ? "아직 결정하지 않아도 돼요. 어떤 일을 해보고 싶은지 예시로 비교해 보세요."
+      : constrained
+        ? "현재 범위와 소속 조건에서 제1트랙 후보가 없어요."
+        : job.value.trim() || interests().length
+          ? "일치하는 표현이 없어요. 짧은 직무명으로 다시 시도해 보세요."
+          : "관심 기록이 없어요. 예시 하나를 고르거나 체험부터 해보세요.";
+    if (constrained) btn(note, "소속 조건 확인", () => go(2));
+    examples();
     return;
   }
   note.textContent =
     "일치한 " +
     results.length +
-    "개 전공 중 상위 " +
+    "개 전공 중 " +
     Math.min(3, results.length) +
     "개 · 관심사와 이수 기록 기준";
-  for (const [i, t] of results.slice(0, 3).entries()) {
+  if (canon(job.value) === "개발자") {
+    el(
+      note,
+      "p",
+      "개발자는 여러 분야의 직무에 쓰여요. 어떤 일을 만들고 싶나요?",
+    );
+    examples();
+  }
+  for (const t of results.slice(0, 3)) {
     const card = el(cards, "div", "");
-    el(card, "strong", i + 1 + "순위 · 일치 점수 " + t.score + "점");
+    el(card, "strong", "일치 점수 " + t.score + "점");
     el(card, "b", t.n);
     el(card, "small", t.col);
     for (const r of t.reasons.slice(0, 3)) el(card, "small", r);
+    if (t.hits.length) el(card, "small", "일치한 표현 · " + t.hits.join(", "));
+    const limits = TR.inspect(
+      { ...prof(), first: t.n, second: "", route: "융합전공Ⅰ" },
+      lab.current(),
+    );
+    el(card, "small", limits.notes.join(" ") || "소속과 신청 시기 확인 필요");
+    btn(card, "소속 입력·조건 확인", () => {
+      lab.review(t.n, "");
+      $("entryUnit").focus();
+    });
     refBtn(card, 252, t.p, "졸업 후 진로 ↗");
     refBtn(card, 252, t.p + 1, "역량·교과 근거 ↗");
     const bar = el(card, "div", "", "actions");
@@ -547,9 +597,13 @@ $("generate").onclick = () => {
     "졸업 준비",
     "진로 실행",
   ];
-  const items = [];
+  const items = [],
+    stages = new Map();
+  const later = document.createElement("details");
+  later.id = "laterTerms";
+  el(later, "summary", "다음 학기부터 졸업까지 · 필요한 활동만 선택");
   for (let i = p.start; i < 8; i++) {
-    const stage = el(preview, "div", "", "stage"),
+    const stage = el(i === p.start ? preview : later, "div", "", "stage"),
       old = plan.rows.filter((r) => r.term === i);
     el(
       stage,
@@ -569,10 +623,11 @@ $("generate").onclick = () => {
             .join(" · ") +
           (old.length > 3 ? " 외" : ""),
       );
+    stages.set(i, stage);
     const list = rows.filter((r) => r.term === i);
     if (!list.length) el(stage, "small", "이 학기에 새로 담을 제안이 없어요.");
     for (const r of list) {
-      const { box, span } = check(stage, r.kind + "　" + r.task, true);
+      const { box, span } = check(stage, r.kind + "　" + r.task, i === p.start);
       items.push({ box, r });
       el(
         span,
@@ -595,14 +650,125 @@ $("generate").onclick = () => {
         );
     }
   }
+  if (stages.size > 1) preview.append(later);
+  const link = window.sceneLink;
+  if (link?.name === A.value && link.course) {
+    const found = items.find((x) => canon(x.r.task) === canon(link.course)),
+      prior = plan.rows.find((r) => canon(r.task) === canon(link.course));
+    const term = found?.r.term ?? prior?.term;
+    const course = catalog.find(
+      (c) => c[1] === link.name && canon(c[0]) === canon(link.course),
+    );
+    if (course) {
+      const info = book.info(course);
+      el(
+        intro,
+        "small",
+        (book.listing(course) || "권장 학기 확인 필요") +
+          " · " +
+          book.label(course, term ?? p.start),
+      );
+      if (!info.times.length)
+        btn(intro, "학교 시간표에서 개설 확인 ↗", () =>
+          $("bookPanel").querySelector("a").click(),
+        );
+    }
+    el(
+      intro,
+      "p",
+      "체험 수업 「" +
+        link.course +
+        "」 · " +
+        (term == null
+          ? "이번 제안에 없어요. 개설 시기와 선수 조건을 따져 학기별 일부 과목만 제안해요."
+          : terms[term] +
+            (prior
+              ? "에 이미 담았어요."
+              : term === p.start
+                ? "에 있어요."
+                : "에 제안했어요. 이번 학기는 권장 시기와 선수 조건을 고려해 기초부터 시작해요.")),
+    );
+    btn(
+      intro,
+      found
+        ? "체험 수업 위치 보기"
+        : prior
+          ? "기존 계획 보기"
+          : "수업 정보 확인",
+      () => {
+        if (found) {
+          if (term !== p.start) later.open = true;
+          found.box.focus();
+          found.box.scrollIntoView({ block: "center" });
+        } else if (prior) window.seeTerm(term);
+        else window.seeCourse(link.name, link.course, p.start);
+      },
+    );
+  }
   const firstStage = preview.querySelector(".stage");
   const brief = el(firstStage, "div", "", "actions brief");
+  const changeYear = p.base !== +prof().year;
+  const makeCurrent =
+    p.start !== currentTerm()
+      ? check(
+          intro,
+          terms[p.start] + "를 현재 학기로도 설정 (기존 활동 유지)",
+          false,
+        ).box
+      : null;
+  const switchYear =
+    changeYear && p.base <= 2027
+      ? check(intro, "졸업 점검도 " + p.base + "학번으로 변경", false).box
+      : null;
+  if (changeYear)
+    el(
+      intro,
+      "p",
+      p.base +
+        "년 기준 모의 계획 · 학번을 바꾸지 않으면 졸업 점검은 " +
+        prof().year +
+        "학번으로 유지됩니다.",
+    );
+  function alignYear(next, added) {
+    if (!makeCurrent?.checked && next.trackContext !== plan.trackContext)
+      next.trackContext = {
+        ...next.trackContext,
+        standing: String(currentTerm() + 1),
+      };
+    if (makeCurrent?.checked) {
+      const target = next.term;
+      setStanding(next, p.start);
+      next.term = target;
+    }
+    if (next.profile && next.profile !== plan.profile)
+      next.profile = { ...next.profile, year: prof().year };
+    if (!changeYear) return;
+    if (switchYear?.checked) {
+      next.profile = { ...(next.profile || prof()), year: String(p.base) };
+      next.advisor = { ...next.advisor, base: p.base };
+    } else {
+      next.rows = next.rows.map((r) =>
+        added.includes(r)
+          ? {
+              ...r,
+              planBase: p.base,
+              memo: (r.memo + " · " + p.base + "년 모의 계획").slice(0, 600),
+            }
+          : r,
+      );
+      if (next.advisor) next.advisor = { ...next.advisor, base: +prof().year };
+    }
+  }
   const quick = btn(brief, "", () => {
     if (snapshot() !== stamp) {
       quickMsg.textContent = "계획이 바뀌었어요. 다시 미리 보세요.";
       return;
     }
-    if (editing >= 0 || (!$("edit").hidden && $("task").value.trim())) {
+    if (
+      dirtyEntry ||
+      editing >= 0 ||
+      (!$("edit").hidden && $("task").value.trim())
+    ) {
       quickMsg.textContent =
         "학기 계획에서 입력 중인 활동을 먼저 저장하거나 취소하세요.";
       return;
@@ -611,6 +777,16 @@ $("generate").onclick = () => {
       .filter((x) => x.r.term === p.start && x.box.checked)
       .map((x) => x.r);
     const next = { ...plan, rows: plan.rows.concat(rows), term: p.start };
+    if (scenario.check.errors.length)
+      next.rows = next.rows.map((r) =>
+        rows.includes(r)
+          ? {
+              ...r,
+              memo: ("준비용 · 트랙 조건 미충족 · " + r.memo).slice(0, 600),
+            }
+          : r,
+      );
+    alignYear(next, rows);
     if (!rows.length || !valid(next) || !validExtra(next)) {
       quickMsg.textContent = "선택한 항목을 확인해 주세요.";
       return;
@@ -626,10 +802,12 @@ $("generate").onclick = () => {
   });
   quick.id = "saveFirst";
   quick.className = "primary";
-  btn(brief, "남은 학기도 보기 ↓", () => {
-    const below = firstStage.nextElementSibling;
-    if (below) below.scrollIntoView({ block: "start" });
-  });
+  if (stages.size > 1)
+    btn(brief, "남은 학기도 보기 ↓", () => {
+      later.open = true;
+      const below = firstStage.nextElementSibling;
+      if (below) below.scrollIntoView({ block: "start" });
+    });
   el(preview, "h3", "졸업 후 5년 · 제안");
   el(preview, "div", vision, "strip");
   const unsupported = (coursesOnly ? [] : [prof().first, prof().second]).filter(
@@ -649,29 +827,39 @@ $("generate").onclick = () => {
   const use = check(
     preview,
     plan.vision ? "기존 5년 계획을 위 제안으로 교체" : "5년 계획도 함께 저장",
-    !plan.vision,
+    false,
   ).box;
   el(
     preview,
     "small",
     coursesOnly
-      ? "기존 전공, 학번과 5년 계획은 그대로 두고 선택한 활동만 추가해요."
+      ? "기존 전공과 5년 계획은 그대로 두고 선택한 활동만 추가해요."
       : "선택한 전공과 관심사를 저장하고 체크한 항목만 계획 상태로 추가합니다. 기존 활동의 전공 귀속과 이수 상태는 유지됩니다.",
   );
+  use.id = "includeVision";
   if (coursesOnly) use.parentElement.hidden = true;
   const bar = el(preview, "div", "", "actions"),
     msg = el(preview, "p", "");
   msg.setAttribute("role", "status");
+  const keepMajor = !coursesOnly
+    ? check(preview, "전공과 5년 계획 유지 · 선택 활동만 담기", false).box
+    : null;
+  if (keepMajor) bar.before(keepMajor.parentElement);
   const apply = btn(bar, "", () => {
-    if (!coursesOnly && scenario.check.errors.length) {
+    const only = coursesOnly || keepMajor?.checked;
+    if (!only && scenario.check.errors.length) {
       msg.textContent = scenario.check.errors.join(" ");
       return;
     }
-    if (consent && !consent.checked) {
+    if (!only && consent && !consent.checked) {
       msg.textContent = "기존 전공 변경 여부를 확인하세요.";
       return;
     }
-    if (editing >= 0 || (!$("edit").hidden && $("task").value.trim())) {
+    if (
+      dirtyEntry ||
+      editing >= 0 ||
+      (!$("edit").hidden && $("task").value.trim())
+    ) {
       msg.textContent = "수정 중인 활동을 먼저 저장하거나 취소하세요.";
       return;
     }
@@ -696,13 +884,23 @@ $("generate").onclick = () => {
     }
     const next = {
       ...plan,
-      ...(coursesOnly
+      ...(only
         ? {}
         : { advisor: p, profile: scenario.v, trackContext: scenario.c }),
       term: selected[0]?.term ?? p.start,
       rows: plan.rows.concat(selected),
-      vision: !coursesOnly && use.checked ? vision : plan.vision,
+      vision: !only && use.checked ? vision : plan.vision,
     };
+    if (only && scenario.check.errors.length)
+      next.rows = next.rows.map((r) =>
+        selected.includes(r)
+          ? {
+              ...r,
+              memo: ("준비용 · 트랙 조건 미충족 · " + r.memo).slice(0, 600),
+            }
+          : r,
+      );
+    alignYear(next, selected);
     if (!valid(next) || !validExtra(next)) {
       msg.textContent =
         "계획 형식과 활동 수를 확인하세요. 기존 계획은 유지됩니다.";
@@ -710,7 +908,7 @@ $("generate").onclick = () => {
     }
     window.saveSuggestion(
       next,
-      (coursesOnly ? "학과 활동 추가 · " : "내 전공 저장 · ") +
+      (only ? "활동 추가 · " : "내 전공 저장 · ") +
         focus +
         "　계획 " +
         selected.length +
@@ -728,24 +926,67 @@ $("generate").onclick = () => {
   apply.className = "primary";
   apply.id = "applyDraft";
   apply.disabled = !coursesOnly && !!scenario.check.errors.length;
+  const changes = el(preview, "p", "", "strip");
+  bar.before(changes);
   function count() {
+    const only = coursesOnly || keepMajor?.checked;
+    if (keepMajor) {
+      use.disabled = keepMajor.checked;
+      if (consent) consent.disabled = keepMajor.checked;
+    }
+    apply.disabled =
+      (!only && !!scenario.check.errors.length) ||
+      (only && !items.some((x) => x.box.checked));
+    const chosen = items.filter((x) => x.box.checked),
+      range = [...new Set(chosen.map((x) => terms[x.r.term]))];
+    changes.textContent =
+      (only
+        ? "전공 유지"
+        : "전공 " +
+          ([prof().first, prof().second].filter(Boolean).join(" + ") ||
+            "미정") +
+          " → " +
+          focus) +
+      " · 활동 " +
+      chosen.length +
+      "건 " +
+      (range.length
+        ? range[0] + (range.length > 1 ? " ~ " + range.at(-1) : "")
+        : "") +
+      " · 5년 계획 " +
+      (!only && use.checked ? "반영" : "유지");
+
     const n = items.filter((x) => x.r.term === p.start && x.box.checked).length;
     quick.disabled = !n;
     quick.textContent = n
-      ? terms[p.start] + "만 담기 · " + n + "건"
+      ? (scenario.check.errors.length
+          ? "준비용 · 전공 유지 · "
+          : "전공 유지 · ") +
+        terms[p.start] +
+        "만 담기 · " +
+        n +
+        "건"
       : "이번 학기에 선택한 항목 없음";
     apply.textContent =
-      (coursesOnly ? "학과 활동만 담기 · " : "내 전공 저장 · 선택한 ") +
+      (only
+        ? scenario.check.errors.length
+          ? "준비 활동만 담기 · "
+          : "활동만 담기 · "
+        : "내 전공 저장 · 선택한 ") +
       items.filter((x) => x.box.checked).length +
       "건 추가";
   }
+  if (keepMajor) keepMajor.onchange = count;
+  use.onchange = count;
   items.forEach((x) => (x.box.onchange = count));
   count();
-  btn(bar, "전체 선택 / 해제", () => {
+  const allTerms = btn(bar, "전체 선택 / 해제", () => {
+    later.open = true;
     const on = items.some((x) => !x.box.checked);
     items.forEach((x) => (x.box.checked = on));
     count();
   });
+  allTerms.id = "allTerms";
   preview.tabIndex = -1;
   preview.focus({ preventScroll: true });
   preview.scrollIntoView({ block: "start" });
@@ -771,16 +1012,18 @@ return () => {
   start.selectedIndex =
     Number.isInteger(p.start) && p.start >= 0 && p.start < 8
       ? p.start
-      : Math.min(
-          7,
-          1 +
-            Math.max(
-              -1,
-              ...plan.rows
-                .filter((r) => ["완료", "인정"].includes(r.state))
-                .map((r) => r.term),
-            ),
-        );
+      : plan.trackContext?.standing || plan.explore
+        ? currentTerm()
+        : Math.min(
+            7,
+            1 +
+              Math.max(
+                -1,
+                ...plan.rows
+                  .filter((r) => ["완료", "인정"].includes(r.state))
+                  .map((r) => r.term),
+              ),
+          );
   A.value = byName(prof().first)?.n || "";
   B.value = byName(prof().second)?.n || "";
   reset();

@@ -24,6 +24,8 @@ const { chromium } = require("playwright-core"),
     await p.screenshot({ path: "Advisor/tests/desktop.png" });
     await sel("majorB", "빅데이터트랙");
     await click("generate");
+    await click("allTerms");
+    await p.check("#includeVision");
     await p.locator("#preview .stage .label").first().click();
     await p.keyboard.press("Escape");
     await p.locator("#preview .stage input").first().uncheck();
@@ -96,6 +98,8 @@ const { chromium } = require("playwright-core"),
             fail.push(o.value);
           continue;
         }
+        if ($("laterTerms").querySelector("input:not(:checked)"))
+          $("allTerms").click();
         $("applyDraft").click();
         if (
           !plan.rows.length ||

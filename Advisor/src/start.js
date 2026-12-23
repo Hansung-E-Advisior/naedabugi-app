@@ -13,13 +13,13 @@ function startGuide(scenes) {
     revising = false;
     const s = plan.explore || {};
     state = {
-      term: s.term === 1 ? 1 : 0,
+      term: currentTerm(),
       index:
         Number.isInteger(s.index) && s.index >= 0 && s.index < count
           ? s.index
           : 0,
       done: {},
-      notes: [0, 1].map((i) =>
+      notes: terms.map((_, i) =>
         typeof s.notes?.[i] === "string" ? s.notes[i].slice(0, 240) : "",
       ),
     };
@@ -28,6 +28,7 @@ function startGuide(scenes) {
       if (v && [0, 1].includes(v.pick) && [0, 1, 2].includes(v.like))
         state.done[i] = { pick: v.pick, like: v.like };
     }
+    state.notes[state.term] ??= "";
     choice =
       [0, 1].includes(s.pickInProgress) && !state.done[state.index]
         ? s.pickInProgress
@@ -91,7 +92,7 @@ function startGuide(scenes) {
           ref: 252,
           page,
         };
-        if (editing >= 0) {
+        if (dirtyEntry || editing >= 0) {
           window.paintReach?.();
           $("miniStatus").textContent =
             "내 계획에서 수정 중인 활동을 먼저 저장하거나 취소하세요.";
@@ -170,7 +171,7 @@ function startGuide(scenes) {
     el(
       steps,
       "span",
-      term ? "2학기 · 경험해 보기" : "1학기 · 둘러보기",
+      term ? terms[term] + " · 경험해 보기" : "1학기 · 둘러보기",
       "eyebrow",
     );
     el(steps, "h2", "이번 주에 해볼 일");
@@ -276,13 +277,18 @@ function startGuide(scenes) {
     home.dataset.reflect = choice !== null ? "yes" : "no";
     window.paintReach?.();
     window.updateTrackHome?.();
+    $("homeNotices").open = !!(n || plan.rows.length || prof().first);
     $("nextWeek").hidden = !n;
+    $("season").parentElement.querySelector("b").textContent =
+      state.term > 1 ? terms[state.term] + " · 신입생 학기로 변경" : "내 학기";
     [...$("season").children].forEach((b, j) => {
       b.setAttribute("aria-pressed", j === state.term);
       b.onclick = () => {
         state.term = j;
+        setStanding(plan, j);
+        $("begin").selectedIndex = j;
         window.trackHomeTerm?.(j);
-        if (!plan.rows.length && $("edit").hidden) {
+        if ($("edit").hidden) {
           plan.term = j;
           clearEdit();
           render();
@@ -304,7 +310,7 @@ function startGuide(scenes) {
         ? "내가 고른 방법"
         : choice !== null
           ? "이어서 생각해 보기"
-          : "1분 체험 · 한 가지만 해도 돼요",
+          : "1분 체험 · 질문에 답하기",
       "eyebrow",
     );
     el(top, "small", n + " / " + count + "개 기록");
@@ -402,7 +408,7 @@ function startGuide(scenes) {
       action(
         related,
         "이 전공으로 계획 미리 보기 →",
-        () => window.tryMajor(name, true),
+        () => window.tryMajor(name, true, course[0]),
         "outline",
       );
       action(
@@ -464,8 +470,21 @@ function startGuide(scenes) {
           el(
             stage,
             "p",
-            "마음에 든 게 없어도 괜찮아요. 다음 수업에서 가장 덜 지루했던 순간을 하나만 남겨 보세요.",
+            "마음에 든 게 없어도 괜찮아요. 다음 수업에서 조금 더 해보고 싶었던 순간을 하나만 남겨 보세요.",
           );
+          for (const task of [
+            "5분 관찰 · 학교에서 길을 헤맨 곳 한 군데를 지도에 표시하기",
+            "5분 인터뷰 · 친구에게 첫 수업에서 놀란 점 한 가지 묻기",
+          ]) {
+            const card = el(stage, "div", "", "sample");
+            el(card, "b", task);
+            addTask(
+              card,
+              task,
+              "해본 뒤 조금 더 해보고 싶었던 순간을 한 줄 남기기",
+              24,
+            );
+          }
           action(stage, "메모에 한 줄 쓰기", () => {
             $("weekMore").open = true;
             $("firstNote").focus();

@@ -286,13 +286,27 @@ function outreach(months, scenes) {
     const bar = el(parent, "div", "", "tools");
     btn(bar, "내일 다시 보기", () => pause(card, 1));
     btn(bar, "확인했어요", () => pause(card, 0));
-    btn(bar, "캘린더 알림", () => calendar(card));
+    btn(bar, "캘린더 파일 받기", () => calendar(card));
+    el(bar, "small", "받은 .ics를 캘린더에서 열어 추가해야 알림이 울려요.");
     if (card.id.startsWith("month-"))
       btn(bar, "월별 안내 근거", () => readDoc(252, 3));
   }
   let prior = "",
     previous = null;
   function paint() {
+    const resume = $("resumePlan"),
+      latest = plan.rows.at(-1);
+    resume.replaceChildren();
+    resume.hidden = !latest;
+    if (latest) {
+      el(
+        resume,
+        "b",
+        "최근 저장 · " + terms[latest.term] + " · " + latest.task,
+      );
+      btn(resume, "계획에서 확인 →", () => window.seeTerm(latest.term));
+    }
+
     const day = today(),
       all = candidates(day),
       active = all.filter((c) => {
@@ -334,7 +348,13 @@ function outreach(months, scenes) {
       const wrap = i ? el(more, "div", "", "queue") : main;
       const lead = el(wrap, "div", "", i ? "row" : "lead"),
         text = el(lead, "div", "");
-      el(text, "small", c.tag);
+      el(
+        text,
+        "small",
+        (c.id.startsWith("month-")
+          ? "월별 참고 · 개인 마감 아님 | "
+          : "내 설정에 따른 안내 | ") + c.tag,
+      );
       el(text, i ? "h3" : "h2", c.title);
       el(text, "p", c.why);
       const b = btn(lead, c.action, c.run);

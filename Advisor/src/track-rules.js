@@ -257,7 +257,7 @@ function trackRules(policy, pairs) {
   }
   function impact(profile, base = prof(), rows = plan.rows) {
     const majors = [profile.first, profile.second].filter(Boolean);
-    const accepted = rows.filter(
+    const accepted = creditReview(rows).accepted.filter(
       (r) => r.state === "인정" && r.kind === "전공",
     );
     const moved = accepted.filter(
