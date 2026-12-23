@@ -17,6 +17,7 @@
 | --- | --- |
 | src/start.html, src/start.js, data/experiences.json | 신입생 첫 화면, 학기별 지원 활동, 상황별 선택지와 관련 전공 |
 | src/outreach.js, src/outreach.html, data/outreach.json | 우선순위, 다음 날 체험 확인, 월별 안내, 일정 파일 |
+| src/desktop.css, desktop-campus.svg | 너비 941px부터 적용되는 데스크톱 화면과 캠퍼스 삽화 |
 | src/shell.html, shell.css, shell.js, campus.svg | 공통 메뉴, 화면 전환, 뒤로 가기, 오늘 화면의 삽화 |
 | src/book.js | 편람 검증, 연도별 편성, 선수 의존성, 학기 배치 |
 | src/logic.js | 전공 순위, 목표별 활동, 생성 미리보기와 반영 |

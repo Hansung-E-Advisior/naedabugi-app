@@ -1,0 +1,1072 @@
+/* The compact shell keeps the original campus and navigation. */
+.dayCampus {
+  display: none;
+}
+@media screen and (min-width: 941px) {
+  :root {
+    --nav: clamp(195px, 16vw, 248px);
+    --ink: #182945;
+    --green: #2c51bd;
+    --line: #dbe2ee;
+    --ice: #edf3ff;
+    --blue: #3056cb;
+    --muted: #53647e;
+    --paper: #f4f6fb;
+    --shadow: 0 3px 9px #1f336007, 0 10px 30px #1f336004;
+  }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family:
+      Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    letter-spacing: -0.022em;
+    line-height: 1.6;
+    font-size: 16px;
+  }
+  main {
+    margin: 0 0 0 var(--nav);
+    padding: 32px clamp(26px, 3.65vw, 74px) 72px;
+    max-width: 1420px;
+  }
+  @media (min-width: 1670px) {
+    main {
+      margin-left: calc(var(--nav) + (100vw - var(--nav) - 1420px) / 2);
+    }
+  }
+  #sidebar {
+    background: white;
+    border-right: 1px solid var(--line);
+    color: var(--ink);
+    padding: 0 clamp(12px, 1.2vw, 22px) 22px;
+  }
+  #sidebar .brand {
+    padding: 32px 10px 34px;
+    gap: 12px;
+  }
+  #sidebar .brand b {
+    color: #142644;
+    font-size: 23px;
+    font-weight: 850;
+    letter-spacing: -0.055em;
+  }
+  #sidebar .brand small {
+    font: 600 12px/1.3 system-ui;
+    color: #516589;
+    letter-spacing: 0.04em;
+    margin-top: 3px;
+  }
+  .brand path:nth-child(1) {
+    fill: #6b94ff;
+  }
+  .brand path:nth-child(2) {
+    fill: var(--blue);
+  }
+  .brand path:nth-child(3) {
+    stroke: #ff9651;
+  }
+  #sidebar #siteNav button {
+    color: #485a76;
+    font-weight: 600;
+    min-height: 48px;
+    padding: 11px 15px;
+    gap: 14px;
+    letter-spacing: -0.025em;
+    border-radius: 11px;
+  }
+  #sidebar #siteNav button:hover,
+  #sidebar #fileTools button:hover {
+    background: #f1f5ff;
+    color: #203d9d;
+  }
+  #sidebar #siteNav button[aria-current="page"] {
+    background: #e7eeff;
+    color: #244ec6;
+    font-weight: 780;
+  }
+  #sidebar #siteNav button[aria-current="page"] svg {
+    stroke-width: 2.1;
+  }
+  #barNav button:nth-child(3),
+  #barNav button:nth-child(6) {
+    position: relative;
+    margin-top: 24px;
+  }
+  #barNav button:nth-child(3):before,
+  #barNav button:nth-child(6):before {
+    content: "";
+    position: absolute;
+    height: 1px;
+    top: -15px;
+    inset-inline: 12px;
+    background: #e7ebf3;
+  }
+  #sidebar #recordTools {
+    padding: 16px 4px 0;
+    border-top: 1px solid #e6eaf1;
+    color: var(--muted);
+  }
+  #sidebar #recordTools summary {
+    font-size: 14px;
+    padding: 7px;
+  }
+  #sidebar #fileTools {
+    padding: 6px;
+    gap: 7px;
+  }
+  #sidebar #fileTools small {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  #fileTools small:first-of-type {
+    display: none;
+  }
+  #sidebar #fileTools button {
+    color: #344866;
+    background: white;
+    border-color: var(--line);
+    border-radius: 8px;
+    padding: 8px 3px;
+    font-size: 14px;
+  }
+  #sidebar :focus-visible,
+  main :is(button, summary, select, textarea, input, a):focus-visible {
+    outline: 3px solid #254bc4 !important;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px white !important;
+  }
+  #pageTitle {
+    margin-bottom: 24px;
+    min-height: 46px;
+  }
+  #screenTitle {
+    color: #172945;
+    font-size: 31px;
+    letter-spacing: -0.055em;
+    font-weight: 820;
+  }
+  #pageActions button,
+  #pageActions small {
+    color: #465979;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  #pageActions small {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  body[data-screen="today"] #pageActions small:before {
+    content: "";
+    width: 19px;
+    height: 19px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23576c92' stroke-width='1.8' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4m8-4v4'/%3E%3C/svg%3E");
+  }
+  #pageActions button:hover {
+    color: var(--blue);
+    background: #e8efff;
+  }
+  main h2,
+  main h3,
+  main b,
+  main strong {
+    letter-spacing: -0.035em;
+  }
+  main p,
+  main small,
+  #campus p,
+  #campus small {
+    color: var(--muted);
+    line-height: 1.65;
+  }
+  main small,
+  #campus small {
+    font-size: 14px;
+  }
+  #campus h2,
+  #workspace h2 {
+    font-size: 24px;
+    line-height: 1.35;
+    font-weight: 780;
+    color: var(--ink);
+    margin: 0;
+  }
+  #campus h3 {
+    font-size: 20px;
+    color: var(--ink);
+  }
+  #campus [data-view] > p:first-of-type {
+    font-size: 16px;
+    margin: 8px 0 24px;
+    max-width: 70ch;
+  }
+  main :is(button, select, input, textarea) {
+    font-family: inherit;
+    letter-spacing: -0.018em;
+  }
+  main button,
+  #campus button,
+  #startHome button {
+    color: #334768;
+    border-color: #d3ddec;
+    border-radius: 10px;
+    font-weight: 650;
+  }
+  main button:hover:not(:disabled),
+  #campus button:hover:not(:disabled),
+  #startHome button:hover:not(:disabled) {
+    color: #1f47bb;
+    border-color: #94aff8;
+    background-color: #f1f5ff;
+  }
+  main .primary,
+  #campus button.primary,
+  #startHome button.primary,
+  #plannerBody .primary,
+  #campus #ctlNotice,
+  #campus .courseFeedback button:first-of-type {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: white;
+    box-shadow: 0 2px 4px #1f3da31a;
+    padding: 11px 18px;
+  }
+  main button.primary:hover:not(:disabled),
+  #campus button.primary:hover:not(:disabled),
+  #startHome button.primary:hover:not(:disabled) {
+    background: #2043af;
+    color: white;
+  }
+  main a,
+  #campus .label,
+  #startHome .link,
+  #campus summary,
+  main summary {
+    color: #2a50b8;
+    text-underline-offset: 4px;
+  }
+  #campus :is(select, input:not([type="checkbox"])),
+  #plannerBody :is(select, input:not([type="checkbox"])),
+  main textarea {
+    border: 1px solid #ccd6e6;
+    border-radius: 10px;
+    background-color: white;
+    color: #263c5e;
+    min-height: 46px;
+    box-shadow: 0 1px 2px #324b7406;
+    padding-inline: 12px;
+    font-size: 15px;
+  }
+  main input::placeholder {
+    color: #6a7991;
+  }
+  main input[type="checkbox"] {
+    accent-color: var(--blue);
+  }
+  #campus label,
+  #campus .fields label,
+  #campus .advgrid label {
+    color: #394e70;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  #campus .fields,
+  #campus .columns,
+  #campus .advgrid {
+    gap: 16px;
+  }
+  #campus [data-view],
+  #plannerBody section,
+  #homeGrid #experience,
+  #homeGrid #nextWeek,
+  #homeRight #journeyTracks {
+    background: white;
+    border: 1px solid #dfe5f0;
+    border-radius: 19px;
+    box-shadow: var(--shadow);
+  }
+  #campus [data-view] {
+    padding: clamp(22px, 2.25vw, 36px);
+  }
+  #campus .strip,
+  #campus .ruleInfo,
+  #campus #gradNext,
+  #campus #courseShelf,
+  #campus #trackSettings,
+  #campus #fromGuide:not(:empty),
+  #resumePlan:not([hidden]) {
+    color: #203f83;
+    background: #eef3ff;
+    border-radius: 13px;
+    border-color: #d3dff9;
+  }
+  #homeGrid {
+    grid-template-columns: minmax(0, 1.8fr) minmax(310px, 1fr);
+    gap: clamp(18px, 2vw, 32px);
+  }
+  #homeGrid #experience {
+    padding: clamp(20px, 2vw, 32px);
+  }
+  #homeGrid #experience .rail {
+    margin: 0 0 15px;
+  }
+  #homeGrid #experience .rail i {
+    height: 5px;
+    border-radius: 4px;
+    background: #e5eaf4;
+  }
+  #homeGrid #experience .rail i.on {
+    background: #436be3;
+  }
+  #homeGrid #experience > .row > .eyebrow {
+    color: #2853c4;
+    font-size: 15px;
+  }
+  #homeGrid .sceneCover {
+    background: #e6eeff;
+    border-radius: 15px 15px 0 0;
+    padding: 24px 26px 36px;
+    min-height: clamp(153px, 12vw, 200px);
+    display: flex;
+    align-items: center;
+  }
+  #homeGrid .sceneCover h2 {
+    color: #172f64;
+    font-weight: 810;
+    font-size: clamp(24px, 2.1vw, 34px);
+    max-width: 52%;
+    line-height: 1.32;
+    text-wrap: balance;
+  }
+  #campusArt {
+    display: none;
+  }
+  .dayCampus {
+    display: block;
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 64%;
+    z-index: -1;
+  }
+  #homeGrid #experience .sceneCover + .sample {
+    background: #f2f6ff;
+    border: none;
+    color: #30497c;
+    padding: 14px 24px;
+    margin-bottom: 18px;
+    border-radius: 0 0 14px 14px;
+  }
+  #homeGrid #experience .sample {
+    background: #edf3ff;
+    color: #263f74;
+  }
+  #homeGrid #experience .choiceTitle {
+    font-size: 20px;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+  }
+  #homeGrid #experience .answer {
+    color: #223654;
+    background: white;
+    border: 1.5px solid #d9e1ef;
+    font-size: 17px;
+    padding: 13px 16px;
+    min-height: 57px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    border-radius: 12px;
+  }
+  #homeGrid #experience .answer span {
+    background: #edf2ff;
+    color: #2c53c3;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 9px;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    flex: none;
+  }
+  #homeGrid #experience .answer:after {
+    content: "";
+    border: solid #879abc;
+    border-width: 2px 2px 0 0;
+    transform: rotate(45deg);
+    width: 7px;
+    height: 7px;
+    margin: 0 6px 0 auto;
+    flex: none;
+  }
+  #homeGrid #experience .answer:hover {
+    border-color: #5277e3;
+    color: #2144a1;
+    background: #f5f8ff;
+  }
+  #homeGrid #experience .answer:hover span {
+    background: var(--blue);
+    color: white;
+  }
+  #homeGrid #homeRight {
+    gap: 15px;
+  }
+  #homeRight > .row {
+    padding: 2px 0;
+  }
+  #startHome #season {
+    background: #e3e9f4;
+    border-radius: 11px;
+  }
+  #startHome #season button {
+    color: #4c5f80;
+    padding: 9px 12px;
+  }
+  #startHome #season button[aria-pressed="true"] {
+    color: #234fc9;
+    background: white;
+    box-shadow: 0 1px 5px #1029511a;
+  }
+  #homeRight .altStart {
+    font-size: 15px;
+    color: #526583;
+    margin: 10px 0 -5px;
+  }
+  #homeRight #journeyTracks {
+    padding: 24px;
+    border-radius: 16px;
+  }
+  #homeRight #journeyTracks > b:first-child {
+    color: #192f54;
+    font-size: 21px;
+  }
+  #homeRight #journeyTracks small {
+    color: #465c7e;
+  }
+  #homeRight #journeyTracks button {
+    background: #eaf0ff;
+    color: #244cc3;
+    border: 0;
+    margin-top: 14px;
+    padding: 12px 16px;
+  }
+  #homeRight #journeyTracks button:hover {
+    background: #d9e5ff;
+  }
+  #homeRight #homeLinks {
+    margin: 0;
+    gap: 10px;
+  }
+  #homeRight #homeLinks button {
+    background: white;
+    border-color: #dce3ef;
+    color: #2b4d99;
+    padding: 13px 5px;
+  }
+  #homeRight #weekMore,
+  #homeRight #homeNotices {
+    background: white;
+    border: 1px solid #dde4ef;
+    border-radius: 13px;
+    margin: 0;
+    padding: 14px 17px;
+  }
+  #homeRight #weekMore > summary,
+  #homeRight #homeNotices > summary {
+    font-size: 15px;
+    color: #30476d;
+    font-weight: 650;
+  }
+  #homeRight #reach .lead {
+    background: #213d77;
+    padding: 20px;
+  }
+  #homeRight #reach .lead :is(h2, p, small) {
+    color: white;
+  }
+  #homeRight #reach .lead button {
+    background: #ecf2ff;
+    color: #1c3f8c;
+  }
+  #homeRight #reach .tools button {
+    color: #38527c;
+  }
+  #startHome > #miniStatus + details {
+    margin-top: 18px;
+    border-color: #dce4f1;
+  }
+}
+@media screen and (min-width: 941px) {
+  #sidebar #siteNav button {
+    text-decoration: none;
+  }
+  #homeGrid .sceneCover {
+    min-height: clamp(156px, 12.5vw, 213px);
+  }
+  #homeGrid .dayCampus {
+    max-height: 97%;
+    object-fit: contain;
+    object-position: bottom right;
+  }
+  #homeGrid #journeyTracks > b:first-child {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  #journeyTracks > b:first-child:before {
+    content: "";
+    flex: none;
+    width: 39px;
+    height: 39px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23eaf0ff'/%3E%3Cpath d='M20 7v26' stroke='%23203976' stroke-width='2.3'/%3E%3Cpath d='M11 10h17l4 4-4 4H11z' fill='%23466cda'/%3E%3Cpath d='M28 21H11l-4 4 4 4h17z' fill='%23ffad55'/%3E%3C/svg%3E");
+  }
+  #homeRight #journeyTracks button {
+    margin-top: 5px;
+  }
+  #homeRight #journeyTracks small {
+    padding: 12px 0;
+    border-block: 1px solid #e6eaf3;
+  }
+  #homeGrid #homeRight #reach .lead button:hover {
+    color: #132d80;
+  }
+  #homeRight details summary::marker,
+  #refsList summary::marker {
+    color: #647db5;
+  }
+  #homeRight #homeLinks button:hover {
+    border-color: #93abed;
+    background: #f8faff;
+  }
+  #campus #trackSettings {
+    padding: 21px 24px;
+  }
+  #campus #trackIntro {
+    max-width: 85ch;
+  }
+  #campus #extraTitle,
+  #campus #trackOffers .pinGrid b,
+  #campus #trackCareer b,
+  #campus #trackPins b,
+  #campus #matchingPairs b,
+  #preview .stage > strong,
+  #campus #ranks strong {
+    color: #274a9e;
+  }
+  #campus #trackPick {
+    margin-top: 25px;
+    border-top: 1px solid #e2e8f2;
+  }
+  #campus #trackOffers:not(:empty) {
+    margin-top: 22px;
+  }
+  #campus #trackOffers > b:first-child {
+    font-size: 18px;
+  }
+  #campus .pinGrid > div,
+  #campus #ranks > div {
+    background: #f7f9ff;
+    border: 1px solid #dce5f8;
+    padding: 20px;
+    border-radius: 14px;
+  }
+  #campus .pinGrid > div:hover,
+  #campus #ranks > div:hover {
+    border-color: #95ace9;
+  }
+  #campus .pinGrid button,
+  #campus #ranks .actions button {
+    color: #2447a9;
+    background: white;
+    border-color: #cbdaf8;
+  }
+  #campus #trackActions,
+  #campus #trackSteps {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  #campus label:has(> #pinContext) {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    color: var(--muted);
+    margin: 12px 0;
+  }
+  #campus input[type="checkbox"],
+  #campus #advisor input[type="checkbox"] {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    accent-color: var(--blue);
+    margin: 0;
+  }
+  #campus #advisor label.opt {
+    padding: 11px;
+    align-items: flex-start;
+    border-radius: 8px;
+  }
+  #campus #advisor label.opt input {
+    margin-top: 4px;
+  }
+  #campus #advisor label.opt:has(:checked) {
+    background: #f1f5ff;
+  }
+  #campus #advisor > .actions:first-of-type,
+  #campus #fromGuide:not(:empty) {
+    display: inline-flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0 10px 16px 0;
+    background: none;
+    padding: 0;
+  }
+  #campus #fromGuide button {
+    margin: 0;
+    min-height: 42px;
+  }
+  #campus #advisor > .columns {
+    margin: 4px 0 15px;
+  }
+  #campus #signals {
+    gap: 9px;
+    margin: 14px 0 20px;
+  }
+  #campus #signals button,
+  #campus #courseIdeas button,
+  #campus #refTopics button {
+    border-radius: 24px;
+    font-size: 15px;
+    padding: 8px 15px;
+    line-height: 1.4;
+    background: white;
+    color: #394e6b;
+    border: 1px solid #d3ddeb;
+  }
+  #campus #signals button:hover,
+  #campus #courseIdeas button:hover,
+  #campus #refTopics button:hover {
+    background: #f1f5ff;
+    color: #254fbe;
+    border-color: #829eea;
+  }
+  #campus #signals [aria-pressed="true"],
+  #campus #signals [aria-pressed="true"]:hover {
+    color: #1e45af;
+    background: #e9efff;
+    border-color: #4971df;
+    box-shadow: inset 0 0 0 1px #4971df;
+  }
+  #campus #signals [aria-pressed="true"]:before {
+    content: "✓";
+    margin-right: 5px;
+    font-weight: 800;
+  }
+  #campus #advisor > details {
+    padding: 12px 0;
+    margin: 0 0 12px;
+  }
+  #campus #planMaker {
+    margin-top: 30px;
+    padding: 24px;
+    background: #f5f8fe;
+    border: 1px solid #e1e8f7;
+    border-radius: 15px;
+  }
+  #campus #planMaker h3 {
+    margin: 0;
+  }
+  #campus #ranks:empty,
+  #campus #matchingPairs:empty {
+    display: none;
+  }
+  #campus #rankNote:not(:empty) {
+    padding: 18px;
+    margin-top: 18px;
+  }
+  #campus #rankNote button {
+    margin: 5px;
+  }
+  #campus #preview .stage {
+    padding: 20px 0;
+  }
+  #campus #preview .stage > strong {
+    font-size: 18px;
+    display: block;
+    margin-bottom: 12px;
+  }
+  #campus #preview .stage .brief {
+    margin-top: 16px;
+  }
+  #campus #preview .stage label {
+    margin: 6px 0;
+  }
+  #campus #courseIdeas {
+    gap: 8px;
+    margin: 18px 0;
+  }
+  #campus #courseIdeas > b {
+    flex-basis: 100%;
+    font-size: 15px;
+  }
+  #campus #courseIdeas small {
+    margin-inline: 10px 2px;
+  }
+  #campus #courseShelf {
+    padding: 13px 16px;
+  }
+  #campus #matches .result {
+    padding: 21px 12px;
+    gap: 14px;
+    border-color: #e0e6ef;
+    align-items: center;
+  }
+  #campus #matches .result:hover {
+    background: #f9fbff;
+  }
+  #campus #matches .result b {
+    font-size: 20px;
+    margin: 4px 0;
+  }
+  #campus #matches .result strong {
+    font-size: 14px;
+    color: #3057b6;
+  }
+  #campus #matches .result > div:first-child {
+    min-width: 0;
+  }
+  #campus #matches .result small {
+    font-size: 15px;
+  }
+  #campus #matches .result a,
+  #campus #matches .label {
+    font-size: 14px;
+    color: #3256b1;
+  }
+  #campus #matches .result .addCourseRow {
+    background: #eaf0ff;
+    color: #244dc1;
+    border: 1px solid #cad8ff;
+    padding: 10px 17px;
+    font-size: 15px;
+  }
+  #campus #matches .result .addCourseRow:hover:not(:disabled) {
+    color: white;
+    background: var(--blue);
+  }
+  #campus #matches .result .addCourseRow:disabled {
+    background: #eef3f9;
+    color: #425676;
+    opacity: 1;
+    border-color: transparent;
+  }
+  #campus #matches .courseFeedback {
+    background: #eaf5ef;
+    border-color: #238264;
+  }
+  #campus #matches .courseFeedback.needsCheck {
+    background: #fff4dc;
+    border-color: #be6e0a;
+  }
+  #campus #overview {
+    padding: 24px;
+  }
+  #plannerBody > .common {
+    background: #213d7c;
+    color: white;
+    border: none;
+    padding: 22px 26px;
+    margin: 20px 0 18px;
+  }
+  #plannerBody > .common b {
+    font-size: 19px;
+  }
+  #plannerBody > .common small {
+    color: #dce8ff;
+  }
+  #plannerBody > .common progress,
+  #progressList progress {
+    appearance: none;
+    height: 9px;
+    width: 100%;
+    border: none;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #e5ebf6;
+    accent-color: #436edd;
+  }
+  #plannerBody > .common progress {
+    margin: 14px 0 10px;
+  }
+  #plannerBody > .common progress::-webkit-progress-bar {
+    background: #49639b;
+  }
+  #plannerBody > .common progress::-webkit-progress-value {
+    background: #8de4d8;
+  }
+  #progressList progress::-webkit-progress-bar {
+    background: #e8eef8;
+  }
+  #progressList progress::-webkit-progress-value {
+    background: #436edd;
+  }
+  #plannerBody #terms {
+    gap: 9px;
+    margin-bottom: 18px;
+  }
+  #plannerBody #terms button {
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    color: #435576;
+    box-shadow: none;
+    font-size: 15px;
+    background: white;
+    padding: 13px 4px;
+  }
+  #plannerBody #terms button span {
+    font-size: 13px;
+    color: #586a87;
+    font-weight: 500;
+  }
+  #plannerBody #terms button[aria-pressed="true"] {
+    color: #2248ac;
+    background: #e9f0ff;
+    border-color: var(--blue);
+    box-shadow: inset 0 0 0 1px var(--blue);
+  }
+  #plannerBody #terms button[aria-pressed="true"] span {
+    color: #2a50b4;
+  }
+  #plannerBody #terms button:hover {
+    border-color: #5879d0;
+  }
+  #plannerBody #activities > p {
+    background: #f8faff;
+    border: 1px dashed #c3d2ed;
+    text-align: center;
+    padding: 30px 16px;
+  }
+  #plannerBody #activities .activity {
+    border-radius: 12px;
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    margin-top: 12px;
+  }
+  #plannerBody #activities .activity:focus {
+    background: #f2f6ff;
+    outline-color: #3b62ca;
+  }
+  #plannerBody #activities .activity b {
+    font-size: 19px;
+  }
+  #plannerBody #activities .markDone {
+    background: #ecf2ff;
+    color: #244cb2;
+    border-color: #c6d6f9;
+  }
+  #campus #gradNext {
+    padding: 18px 20px;
+    margin: 22px 0;
+  }
+  #campus #progressList .meter {
+    display: grid;
+    grid-template-columns:
+      minmax(105px, 1.2fr) minmax(86px, 1fr) minmax(120px, 2fr)
+      minmax(108px, 1fr);
+    padding: 17px 12px;
+    align-items: center;
+    gap: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+  #campus #progressList .meter small {
+    color: #2750ad;
+    font-weight: 650;
+    font-size: 15px;
+    text-align: right;
+  }
+  #campus #progressList .meter span {
+    color: #566985;
+    font-size: 15px;
+  }
+  #campus #progressList .meter:hover {
+    background: #f9fbff;
+  }
+  #campus #progressList .strip {
+    margin: 22px 0 12px;
+    padding: 14px 17px;
+  }
+  #campus #policy {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+  }
+  #campus #refTopics {
+    gap: 9px;
+    margin: 17px 0 24px;
+  }
+  #campus #refsList {
+    border-top: 1px solid var(--line);
+  }
+  #campus #refsList details {
+    padding: 0;
+    margin: 0;
+    border: none;
+    border-bottom: 1px solid #e1e7f1;
+  }
+  #campus #refsList details[open] {
+    padding: 0 18px 16px;
+    background: #f6f9ff;
+  }
+  #campus #refsList details[open] summary {
+    padding-inline: 0;
+    color: #224cb6;
+  }
+  #campus #refsList summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 58px;
+    padding: 13px 12px;
+    font-weight: 640;
+    color: #2d415e;
+    list-style: none;
+  }
+  #refsList summary::-webkit-details-marker {
+    display: none;
+  }
+  #refsList summary:hover {
+    background: #f5f8ff;
+  }
+  #refsList summary:before {
+    content: "";
+    width: 20px;
+    height: 22px;
+    flex: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%234d70c6' stroke-width='1.7' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='M5 2h9l5 5v15H5zM14 2v6h5M9 12h7m-7 4h5'/%3E%3C/svg%3E")
+      center no-repeat;
+  }
+  #refsList summary:after {
+    content: "";
+    margin: 0 6px 0 auto;
+    width: 7px;
+    height: 7px;
+    flex: none;
+    transform: rotate(45deg);
+    border: solid #6b80a8;
+    border-width: 0 2px 2px 0;
+  }
+  #refsList [open] summary:after {
+    transform: rotate(225deg);
+  }
+  #reader {
+    border: 1px solid #cad5eb;
+    border-radius: 20px;
+    box-shadow: 0 25px 80px #112a5440;
+    padding: 26px;
+  }
+  #reader::backdrop {
+    background: #11244875;
+  }
+  #reader pre {
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.85;
+    white-space: pre-wrap;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    main button,
+    #sidebar #siteNav button {
+      transition:
+        color 0.14s,
+        background-color 0.14s,
+        border-color 0.14s,
+        box-shadow 0.14s;
+    }
+  }
+}
+@media screen and (min-width: 941px) {
+  #campus #matchingPairs .pinGrid > div {
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #campus #matchingPairs .pinGrid > div p {
+    margin: 2px 0 8px;
+    font-size: 15px;
+  }
+  #campus #matchingPairs .pinGrid > div > button:last-child {
+    margin-top: auto;
+  }
+  #campus #preview .draftIntro {
+    background: #eff4ff;
+    color: #25488f;
+  }
+  #campus #preview .stage:nth-child(even) {
+    background: white;
+  }
+  #campus #preview .stage .opt:has(input:checked) {
+    border-left: 3px solid #6485e1;
+  }
+  #campus #preview .opt:has(input:not(:checked)) span {
+    text-decoration: none;
+  }
+  #campus #preview label.opt:has(input:not(:checked)) {
+    color: #364b6f;
+  }
+  #campus #preview label.opt:hover {
+    background: #f4f7fe;
+  }
+  #campus #preview #laterTerms {
+    padding: 20px;
+    background: #f7f9ff;
+  }
+  #campus #preview #laterTerms .stage {
+    padding-inline: 15px;
+    background: white;
+  }
+  #campus #preview #laterTerms summary {
+    margin-bottom: 6px;
+  }
+  #campus #preview #laterTerms:not([open]) summary {
+    margin: 0;
+  }
+  #campus #trackSteps .primary,
+  #campus #trackActions .primary {
+    color: white;
+  }
+  #campus .primary:disabled,
+  #campus button.primary:disabled {
+    background: #e5eaf3;
+    color: #4e5c75;
+    opacity: 1;
+    border-color: #e5eaf3;
+    box-shadow: none;
+  }
+}
+@media screen and (min-width: 941px) and (max-height: 790px) {
+  main {
+    padding-top: 20px;
+  }
+  #pageTitle {
+    margin-bottom: 16px;
+  }
+  #homeGrid #experience {
+    padding-block: 20px;
+  }
+  #homeGrid .sceneCover {
+    min-height: 143px;
+  }
+  #homeGrid #experience .sceneCover + .sample {
+    margin-bottom: 14px;
+    padding-block: 11px;
+  }
+  #homeGrid #experience .answer {
+    margin-block: 8px;
+    padding-block: 11px;
+  }
+  #homeGrid #experience > .row:last-child {
+    margin-top: 12px;
+  }
+}
