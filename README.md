@@ -1,10 +1,12 @@
 # 내다부기 · 기존 본체
 
-[GitHub Codespaces에서 열기](https://codespaces.new/Hansung-E-Advisior/naedabugi-app) · [실행본 받기](https://github.com/Hansung-E-Advisior/naedabugi-app/releases/latest)
+**[▶ 내다부기 바로 실행](https://hansung-e-advisior.github.io/naedabugi-app/)** · [테스트 연결 지도 열기](https://hansung-e-advisior.github.io/naedabugi-map/) · [실행본 받기](https://github.com/Hansung-E-Advisior/naedabugi-app/releases/latest)
 
 진로를 아직 정하지 않은 한성대 신입생이 1분 체험에서 출발해 트랙을 비교하고, 수업과 학기 계획을 정리하는 웹앱입니다.
 
-## 실행 파일
+[공모전 기획안과 초기 시연 ZIP](https://github.com/Hansung-E-Advisior/naedabugi-app/releases/download/v1.0.0/naedabugi-proposal.zip)
+
+## 오프라인 실행
 
 [본체 ZIP 다운로드](https://github.com/Hansung-E-Advisior/naedabugi-app/releases/download/v1.0.0/naedabugi-app.zip) 후 압축을 모두 풀고 `roadmap.html`을 여세요. 원문 자료를 보려면 같은 폴더의 `sources`도 유지하세요.
 
@@ -20,10 +22,8 @@
 
 [연결 지도 실험판](https://github.com/Hansung-E-Advisior/naedabugi-map)은 별도 저장소에서 관리합니다.
 
-## 브라우저에서 개발용 미리보기
+## 개발 및 배포
 
-Codespaces를 사용할 수 있는 계정에서는 위 링크에서 환경을 시작하면 미리보기 서버가 실행됩니다. 화면이 열리지 않으면 **Ports** 탭에서 8080번을 여세요. 이용 가능 여부와 사용량은 GitHub 계정 및 조직 설정에 따릅니다.
+[테스트 메모](NOTES.md) · [Codespaces에서 소스 열기](https://codespaces.new/Hansung-E-Advisior/naedabugi-app)
 
-로컬에서는 이 저장소의 최상위 폴더에서 `python3 serve.py`를 실행하고 [미리보기](http://localhost:8080/)를 열 수 있습니다.
-
-[분리 전 통합 보관본](https://github.com/Hansung-E-Advisior/naedabugi/tree/57b2b6f33b16e69a84f4a240ed4c1201f752cd0c)
+로컬에서는 저장소 루트에서 `python3 serve.py`를 실행한 뒤 터미널에 표시되는 주소를 여세요. GitHub Pages는 `gh-pages` 브랜치의 루트에서 실행됩니다. `main` 수정 후 공개 사이트를 갱신하려면 빌드한 실행 파일을 `gh-pages`에 별도로 반영하세요.
