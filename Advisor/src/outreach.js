@@ -337,7 +337,25 @@ function outreach(months, scenes) {
         );
       if (row.preparation) {
         const { first, second, reason } = row.preparation;
-        el(body, "p", "준비용 · " + reason);
+        const changed = Object.keys(TR.P.foundation).filter(
+          (code) =>
+            String(reason).includes(code) &&
+            plan.trackContext?.[code] === "B0 이상",
+        );
+        el(
+          body,
+          "small",
+          "담을 당시 조합 · " + [first, second].filter(Boolean).join(" + "),
+        );
+        el(
+          body,
+          "p",
+          changed.length
+            ? "당시 B0 미달 → 현재 " +
+                changed.join(", ") +
+                " B0 이상 · 최신 성적으로 다시 비교해 보세요."
+            : "준비용 · " + reason,
+        );
         btn(body, "트랙 조건 다시 확인", () => {
           window.exitGuide();
           lab.review(first, second, true, row.preparation);

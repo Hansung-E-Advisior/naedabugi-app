@@ -506,6 +506,10 @@ function createTrackLab(R) {
       .filter(Boolean)
       .join(" · ");
   }
+  window.syncPins = () => {
+    pins = plan.trackPins.slice();
+    pinned();
+  };
   function pinned() {
     const box = $("trackPins");
     box.replaceChildren();
@@ -767,10 +771,9 @@ function createTrackLab(R) {
   ]))
     $(k).onchange = () => {
       candidate = null;
-      if (failedGrades.has(k) && $(k).value !== "B0 이상") {
+      const pendingGrade = failedGrades.has(k) && $(k).value !== "B0 이상";
+      if (pendingGrade) {
         $(k).value = "B0 미만";
-        $("trackStatus").textContent =
-          "기록한 미달 조건이 남아 있어요. 성적을 확인한 뒤 B0 이상으로 변경하세요.";
       }
       if (!["first", "second"].includes(k)) offerPage = 0;
       if (k === "entryUnit" && $("trackMode").value === "choose") {
@@ -791,6 +794,12 @@ function createTrackLab(R) {
       if (k === "labRoute" && [2, 3, 4].includes($("labRoute").selectedIndex))
         b.value = "";
       paint();
+      if (pendingGrade)
+        el(
+          $("trackCheck"),
+          "p",
+          "이전에 기록한 미달 조건을 유지했어요. 재수강 중이라면 성적 확정 후 변경하세요.",
+        );
     };
   $("trackCommit").onclick = apply;
   $("trackReset").onclick = () => reset(true);
@@ -867,8 +876,11 @@ function createTrackLab(R) {
     if (preparation) {
       const saved = preparation.snapshot || {};
       for (const k of [...keys, "labYear", "labAdmit", "labRoute"]) {
-        if (P.foundation[k] && plan.trackContext?.[k] === "B0 미만") {
-          $(k).value = "B0 미만";
+        if (
+          P.foundation[k] &&
+          ["B0 이상", "B0 미만"].includes(plan.trackContext?.[k])
+        ) {
+          $(k).value = plan.trackContext[k];
           continue;
         }
         const value =

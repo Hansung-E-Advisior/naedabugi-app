@@ -75,6 +75,14 @@ for (const s of [A, B]) {
   s.add(new Option(s === A ? "전공 선택" : "선택 안 함", ""));
   programs.forEach((t) => s.add(new Option(t.n, t.n)));
 }
+function interestTerm() {
+  return canon(job.value)
+    .replace(
+      /(을|를|이|가)?(하고싶어요|배우고싶어요|좋아해요|좋아요|관심있어요|에관심있어요)[.!?]*$/,
+      "",
+    )
+    .replace(/^컴퓨터공학(부|과)?$/, "컴공");
+}
 function keywords() {
   const words = new Map();
   const add = (s, w = 1) => {
@@ -84,7 +92,7 @@ function keywords() {
   interests().forEach((label) =>
     groups[label].split(" ").forEach((s) => add(s)),
   );
-  const raw = canon(job.value);
+  const raw = interestTerm();
   const related = new Map([
     ["코딩", ["프로그래밍", "소프트웨어", "웹개발"]],
     ["컴공", ["컴퓨터", "소프트웨어", "프로그래밍"]],
@@ -198,6 +206,17 @@ function hint() {
   box.replaceChildren();
   for (const o of B.options) o.disabled = !!o.value && o.value === A.value;
   const t = byName(A.value);
+  const missingFirst = !t && !!B.value;
+  $("generate").disabled = missingFirst;
+  if (missingFirst) {
+    el(box, "b", "제2전공 후보 · " + B.value);
+    el(box, "p", "제1전공을 고르면 두 분야를 함께 배우는 계획을 볼 수 있어요.");
+    btn(box, "제1전공 고르기", () => {
+      const target = cards.querySelector(".actions button") || A;
+      target.focus();
+      target.scrollIntoView({ block: "center" });
+    });
+  }
   if (!t) return;
   const estimate = lab.forAdvisor(A.value, B.value);
   const info = TR.pair(A.value, B.value);
@@ -320,7 +339,7 @@ $("rankNow").onclick = () => {
     btn(note, "아직 모르겠어요", () => $("toStart").click());
   }
   const broad = ["코딩", "컴공", "그림", "그리기", "개발자"].includes(
-    canon(job.value),
+    interestTerm(),
   );
   if (broad) {
     const art = /그림|그리기/.test(job.value);
@@ -341,7 +360,7 @@ $("rankNow").onclick = () => {
         });
       const word = art
         ? "디자인"
-        : canon(job.value) === "코딩"
+        : interestTerm() === "코딩"
           ? "코딩"
           : "컴퓨터프로그래밍";
       btn(note, word + " 수업 보기", () => {
@@ -353,6 +372,7 @@ $("rankNow").onclick = () => {
   }
   function drawCard(t) {
     const card = el(cards, "div", "");
+    card.tabIndex = -1;
     el(card, "strong", "일치 점수 " + t.score + "점");
     el(card, "b", t.n);
     el(card, "small", t.col);
@@ -393,6 +413,12 @@ $("rankNow").onclick = () => {
       () => {
         if (cards.children.length === 3) {
           results.slice(3).forEach(drawCard);
+          const firstNew = cards.children[3];
+          firstNew.focus({ preventScroll: true });
+          firstNew.scrollIntoView({ block: "start" });
+          btn(cards.lastElementChild, "추가 후보 접기", () =>
+            more.click(),
+          ).className = "label";
           more.textContent = "처음 3개만 보기";
           more.setAttribute("aria-expanded", "true");
           note.firstChild.textContent =
@@ -403,6 +429,8 @@ $("rankNow").onclick = () => {
           while (cards.children.length > 3) cards.lastElementChild.remove();
           more.textContent = "일치한 전공 " + results.length + "개 모두 보기";
           more.setAttribute("aria-expanded", "false");
+          more.focus();
+          more.scrollIntoView({ block: "center" });
           note.firstChild.textContent =
             "일치한 " +
             results.length +
@@ -1131,12 +1159,37 @@ $("generate").onclick = () => {
   preview.focus({ preventScroll: true });
   preview.scrollIntoView({ block: "start" });
 };
-let last, lastProfile;
+let last, lastProfile, leaving;
+window.leaveAdvisor = () => {
+  leaving = {
+    stamp: snapshot(),
+    top: window.scrollY,
+    standing: currentTerm(),
+    context: JSON.stringify(plan.trackContext),
+  };
+};
+
 return () => {
   if (last === plan && lastProfile === JSON.stringify(prof())) {
-    reset();
+    if (
+      leaving &&
+      (leaving.stamp !== snapshot() ||
+        leaving.context !== JSON.stringify(plan.trackContext))
+    ) {
+      if (leaving.standing !== currentTerm())
+        start.selectedIndex = currentTerm();
+      invalidate();
+      if (cards.children.length) $("rankNow").click();
+      el(
+        note,
+        "p",
+        "학기나 기록이 바뀌었어요. 현재 조건으로 계획을 다시 미리 보세요.",
+      );
+    } else if (leaving) window.advisorScroll = leaving.top;
+    leaving = null;
     return;
   }
+  leaving = null;
   suggested = "";
   lastProfile = JSON.stringify(prof());
   last = plan;

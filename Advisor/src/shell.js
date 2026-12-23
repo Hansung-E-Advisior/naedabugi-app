@@ -96,7 +96,8 @@
         );
       } catch {}
     }
-    window.scrollTo(0, 0);
+    window.scrollTo(0, i === 5 ? window.advisorScroll || 0 : 0);
+    window.advisorScroll = 0;
     if (was !== -2) $("screenTitle").focus({ preventScroll: true });
   }
   function sync() {

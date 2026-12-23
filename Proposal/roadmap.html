@@ -1466,23 +1466,69 @@ main #startHome {
   margin: 5px 7px 0 0;
 }
 
-#refsList .refQuestions, #refsList .refLinks {
-  display:grid;
-  grid-template-columns: repeat(auto-fit,minmax(min(270px,100%),1fr));
-  gap:10px;
-  padding:16px 0;
+#refsList .refQuestions,
+#refsList .refLinks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+  gap: 10px;
+  padding: 16px 0;
 }
-#refsList .refQuestions button,#refsList .refLinks button {
-  white-space:normal;
-  overflow-wrap:anywhere;
-  text-align:left;
-  height:auto;
-  padding:12px 16px;
+#refsList .refQuestions button,
+#refsList .refLinks button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  height: auto;
+  padding: 12px 16px;
 }
-#refsList .refQuestions button {background:#eef4ff;color:#1f49a5;font-weight:700}
-#refsList .label {display:inline-block;margin:6px 14px 6px 0}
-#refsList .strip {margin:16px 0;padding:18px}
-#refsList .strip button {margin:4px}
+#refsList .refQuestions button {
+  background: #eef4ff;
+  color: #1f49a5;
+  font-weight: 700;
+}
+#refsList .label {
+  display: inline-block;
+  margin: 6px 14px 6px 0;
+}
+#refsList .strip {
+  margin: 16px 0;
+  padding: 18px;
+}
+#refsList .strip button {
+  margin: 4px;
+}
+
+#experience .skipAlternative {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+#experience .skipAlternative > :is(b, p) {
+  flex-basis: 100%;
+  margin: 0;
+}
+#ranks > div:focus-visible {
+  outline: 3px solid #2451cb;
+  outline-offset: 3px;
+}
+#ranks > div {
+  scroll-margin-top: 24px;
+}
+#courseIdeas details {
+  flex-basis: 100%;
+}
+#courseIdeas summary {
+  cursor: pointer;
+  color: #2348a3;
+  font-weight: 600;
+}
+#courseIdeas .refLinks {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+  justify-items: start;
+}
 
 /* The compact shell keeps the original campus and navigation. */
 .dayCampus {
@@ -2675,6 +2721,24 @@ function pointIssues(rows, profile) {
   }
   return issues;
 }
+function originalCourse(row) {
+  if (row.courseName) return row.courseName;
+  if (!row.sourceKey) return "";
+  try {
+    const data = JSON.parse(row.sourceKey);
+    return Array.isArray(data) && typeof data[0] === "string" ? data[0] : "";
+  } catch {
+    return "";
+  }
+}
+function referenceWarning(row) {
+  if (units(row.kind) !== "학점") return false;
+  const text = row.cohort || (row.ref === 145 ? row.memo : "");
+  const match = text?.match(/(\d{2})(?:~(\d{2}))?학번/);
+  if (!match) return row.referenceOnly;
+  const year = +(plan.profile?.year || "2026").slice(-2);
+  return year < +match[1] || year > +(match[2] || match[1]);
+}
 function creditReview(rows, profile = plan.profile) {
   const issues = pointIssues(rows, profile);
   const pending = [],
@@ -2694,17 +2758,25 @@ function creditReview(rows, profile = plan.profile) {
     }
     if (units(row.kind) === "학점") {
       const code = row.code?.trim().toUpperCase(),
-        name = row.task.normalize("NFC").toLowerCase().replace(/\s/g, "");
+        aliases = [row.task, originalCourse(row)]
+          .filter(Boolean)
+          .map((s) =>
+            String(s).normalize("NFC").toLowerCase().replace(/\s/g, ""),
+          );
       if (
         row.independent !== true &&
-        (code ? codes.has(code) || manual.has(name) : names.has(name))
+        (code
+          ? codes.has(code) || aliases.some((n) => manual.has(n))
+          : aliases.some((n) => names.has(n)))
       ) {
         pending.push(row);
         continue;
       }
       if (code) codes.add(code);
-      else manual.add(name);
-      names.add(name);
+      for (const n of aliases) {
+        names.add(n);
+        if (!code) manual.add(n);
+      }
     }
     accepted.push(row);
   }
@@ -2744,7 +2816,111 @@ function valid(v) {
   );
 }
 // Keep the last persisted snapshot separate from live, editable rows.
-let savedBase = null;
+let savedBase = null,
+  editOrigin = null;
+const sameValue = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+function describeChange(value) {
+  if (value == null) return "없음";
+  if (value.first)
+    return [
+      value.first,
+      value.second,
+      value.route,
+      value.conditions || "조건 미저장",
+    ].join(" · ");
+  return String(value);
+}
+function mergeField(base, local, remote, label) {
+  if (sameValue(local, base)) return remote;
+  if (sameValue(remote, base) || sameValue(local, remote)) return local;
+  return confirm(
+    label +
+      "이 다른 탭에서도 변경됐어요.\n확인 · 이 탭 " +
+      describeChange(local) +
+      "\n취소 · 다른 탭 " +
+      describeChange(remote),
+  )
+    ? local
+    : remote;
+}
+function mergeExploration(base = {}, mine = {}, other = {}) {
+  const result = { ...other, ...mine, done: {}, notes: [] };
+  for (const k of ["index", "pickInProgress", "term"])
+    result[k] = mergeField(
+      base[k] ?? (k === "pickInProgress" ? null : 0),
+      mine[k] ?? base[k] ?? (k === "pickInProgress" ? null : 0),
+      other[k] ?? base[k] ?? (k === "pickInProgress" ? null : 0),
+      "체험 위치",
+    );
+  const label = (v) =>
+    v
+      ? (v.pick ? "B" : "A") +
+        " · " +
+        ["더 해보고 싶어요", "아직 모르겠어요", "다른 걸 해볼래요"][v.like]
+      : "답변 없음";
+  for (const k of new Set([
+    ...Object.keys(mine.done || {}),
+    ...Object.keys(other.done || {}),
+  ])) {
+    const prev = base.done?.[k],
+      a = mine.done?.[k],
+      b = other.done?.[k];
+    const selected = mergeField(
+      label(prev),
+      label(a),
+      label(b),
+      +k + 1 + "번째 체험 답변",
+    );
+    const answer = selected === label(a) ? a : b;
+    if (answer) result.done[k] = answer;
+  }
+  result.notes = terms.map((term, i) =>
+    mergeField(
+      base.notes?.[i] || "",
+      mine.notes?.[i] || "",
+      other.notes?.[i] || "",
+      term + " 메모",
+    ),
+  );
+  result.skipped = [
+    ...new Set([...(mine.skipped || []), ...(other.skipped || [])]),
+  ].filter(
+    (i) =>
+      !result.done[i] &&
+      (!base.skipped?.includes(i) ||
+        (mine.skipped?.includes(i) && other.skipped?.includes(i))),
+  );
+  return result;
+}
+function mergePins(base = [], mine = [], other = []) {
+  const keyed = (list) =>
+    new Map(list.map((t) => [[t.first, t.second, t.route].join(" / "), t]));
+  const prior = keyed(base),
+    here = keyed(mine),
+    there = keyed(other),
+    out = [];
+  for (const k of new Set([...there.keys(), ...here.keys()])) {
+    const pin = mergeField(
+      prior.get(k),
+      here.get(k),
+      there.get(k),
+      "비교 조합 " + k,
+    );
+    if (!pin) continue;
+    if (out.length < 3) {
+      out.push(pin);
+      continue;
+    }
+    const choice = prompt(
+      "비교함은 세 조합까지 담을 수 있어요. " +
+        k +
+        "을 담으려면 교체할 번호를 입력하세요. 취소하면 기존 조합을 유지해요.\n" +
+        out.map((x, i) => i + 1 + ". " + x.first + " + " + x.second).join("\n"),
+    );
+    if (/^[123]$/.test(choice)) out[Number(choice) - 1] = pin;
+  }
+  return out;
+}
 function recordId() {
   return (
     crypto.randomUUID?.() ||
@@ -2792,6 +2968,11 @@ function reconcile(remote) {
   }
   plan.rows = [...here.values()];
   if (indexRow) editing = plan.rows.findIndex((r) => r.id === indexRow.id);
+  if (editOrigin && editing < 0) {
+    $("draftStatus").textContent =
+      "다른 탭에서 삭제됐어요. 작성 중인 내용을 새 활동으로 복사하거나 취소할 수 있어요.";
+    $("commit").textContent = "새 활동으로 복사";
+  }
   // Treat the track pair as a unit, but merge independent student fields separately.
   if (remote.profile && !eq(remote.profile, base.profile)) {
     const prior = base.profile || blank,
@@ -2823,12 +3004,24 @@ function reconcile(remote) {
     plan.profile = merged;
     window.trackResetAfterUpdate?.();
   }
+  if (!eq(base.explore, remote.explore)) {
+    plan.explore = eq(plan.explore, base.explore)
+      ? remote.explore
+      : mergeExploration(base.explore, plan.explore, remote.explore);
+  }
+  if (!eq(base.trackPins, remote.trackPins)) {
+    plan.trackPins = mergePins(
+      base.trackPins,
+      plan.trackPins,
+      remote.trackPins,
+    );
+    window.syncPins?.();
+  }
   for (const k of [
     "advisor",
     "trackContext",
     "vision",
-    "explore",
-    "trackPins",
+
     "formerTracks",
     "outreach",
   ]) {
@@ -2972,6 +3165,7 @@ window.addEventListener("beforeunload", (e) => {
   }
 });
 function clearEdit() {
+  editOrigin = null;
   dirtyEntry = false;
   $("draftStatus").textContent = "활동 추가 또는 수정 저장을 눌러야 기록돼요.";
   $("edit").hidden = true;
@@ -2984,7 +3178,7 @@ function clearEdit() {
 }
 function summary(r) {
   return (
-    (r.referenceOnly ? "학번 확인 필요 · 참고용 · " : "") +
+    (referenceWarning(r) ? "학번 확인 필요 · 참고용 · " : "") +
     (r.major ? r.major + " · " : "") +
     r.kind +
     " · " +
@@ -3117,6 +3311,7 @@ function render() {
       clearEdit();
       $("edit").hidden = false;
       editing = i;
+      editOrigin = structuredClone(r);
       $("assignment").value = r.major || "";
       $("area").value = r.area || "미지정";
       for (let k of ["kind", "task", "state", "memo", "amount"])
@@ -3213,6 +3408,75 @@ $("entry").onsubmit = (e) => {
     r.major = $("assignment").value;
     r.area = $("area").value;
   }
+  if (editOrigin) {
+    // Refresh the saved record, keeping the original form snapshot until the user decides.
+    save();
+    const latest = plan.rows.findIndex((x) => x.id === editOrigin.id);
+    editing = latest;
+    if (latest < 0) {
+      if (
+        !confirm(
+          "다른 탭에서 이 활동을 삭제했어요. 새 활동으로 복사할까요? 취소하면 초안은 계속 남아요.",
+        )
+      )
+        return;
+    } else {
+      const latestRow = plan.rows[latest];
+      // Keep units, amount and assignment together to avoid mixing points with credits.
+      const groups = [
+        ["제목", ["task"]],
+        ["메모", ["memo"]],
+        ["학기", ["term"]],
+        ["진행 상태", ["state"]],
+        ["유형과 이수 내역", ["kind", "amount", "major", "area", "bulk"]],
+      ];
+      const describe = (x, k) =>
+        k === "term"
+          ? terms[x.term]
+          : k === "area"
+            ? x.area || "미지정"
+            : k === "bulk"
+              ? x.bulk
+                ? "일괄 인정"
+                : ""
+              : (x[k] ?? "");
+      const conflicts = [];
+      for (const [label, fields] of groups) {
+        const values = (x) => fields.map((k) => describe(x, k));
+        const old = values(editOrigin),
+          current = values(latestRow),
+          draft = values(r);
+        if (sameValue(current, old) || sameValue(current, draft)) continue;
+        const takeOther = () => {
+          for (const k of fields) {
+            if (latestRow[k] === undefined) delete r[k];
+            else r[k] = latestRow[k];
+          }
+        };
+        if (sameValue(draft, old)) takeOther();
+        else
+          conflicts.push({
+            takeOther,
+            text:
+              label +
+              " · 이 탭 " +
+              draft.join(" ") +
+              " / 다른 탭 " +
+              current.join(" "),
+          });
+      }
+      if (
+        conflicts.length &&
+        !confirm(
+          "같은 활동이 다른 탭에서 변경됐어요.\n" +
+            conflicts.map((x) => x.text).join("\n") +
+            "\n확인하면 이 탭의 변경, 취소하면 다른 탭의 변경을 적용합니다.",
+        )
+      ) {
+        for (const conflict of conflicts) conflict.takeOther();
+      }
+    }
+  }
   if (editing >= 0) {
     let prev = plan.rows[editing];
     r.id = prev.id;
@@ -3228,7 +3492,17 @@ $("entry").onsubmit = (e) => {
       if (prev.pointChecked) r.pointChecked = true;
       if (prev.zeroChecked) r.zeroChecked = true;
     }
-    if (prev.task === r.task || (prev.sourceKey && prev.kind === r.kind)) {
+    const changeType =
+      (units(prev.kind) === "학점") !== (units(r.kind) === "학점");
+    if (
+      changeType &&
+      prev.sourceKey &&
+      !confirm(
+        "활동 유형을 바꾸면 수업 원문 연결이 해제돼요. 원래 수업은 다시 담을 수 있어요. 변경할까요?",
+      )
+    )
+      return;
+    if (!changeType && (prev.task === r.task || prev.sourceKey)) {
       if (
         prev.independent &&
         prev.task === r.task &&
@@ -3243,6 +3517,8 @@ $("entry").onsubmit = (e) => {
         "page",
         "suggestedOn",
         "planBase",
+        "courseName",
+        "cohort",
         "referenceOnly",
         "sourceKey",
         "sourceTime",
@@ -3495,6 +3771,7 @@ function chooseCourseTerm(i) {
   $("cterm").selectedIndex = i;
 }
 function go(i) {
+  if (i !== 5 && !panels[5].hidden) window.leaveAdvisor?.();
   panels.forEach((x, n) => {
     x.hidden = i !== n;
   });
@@ -3749,6 +4026,9 @@ function search() {
   let q = canon($("cq").value),
     m = $("cmajor").value,
     t = $("ctype").selectedIndex;
+  const subject = Object.entries(TR.P.foundation).find(
+    ([code]) => canon(code) === q,
+  );
   const term = $("cterm").selectedIndex,
     targetOnly = $("targetOnly").selectedIndex,
     starter =
@@ -3769,11 +4049,21 @@ function search() {
         (m === "my"
           ? [prof().first, prof().second].map(canon).includes(canon(c[1]))
           : canon(m) === canon(c[1]))) &&
-      canon(c[0] + c[1] + c[7] + c[8]).includes(q),
+      (canon(c[0] + c[1] + c[7] + c[8]).includes(q) ||
+        (subject && canon(c[0]) === canon(subject[1]))),
   );
-  const unknownCount = targetOnly
-    ? results.filter((c) => !book.info(c).slots.length).length
-    : 0;
+  const unknown = targetOnly
+    ? results.filter((c) => !book.info(c).slots.length)
+    : [];
+  const unknownCount = unknown.length;
+  const difficulty = (c) =>
+    /캡스톤|종합설계|졸업작품|포트폴리오/.test(c[0])
+      ? 2
+      : /기초|입문|개론|원론|이해/.test(c[0])
+        ? 0
+        : 1;
+  const noviceRank = (c) =>
+    difficulty(c) * 2 + (canon(c[0]).includes(q) ? 0 : 1);
   if (targetOnly)
     results = results.filter((c) => book.info(c).slots.includes(term));
   const preferred = [prof().first, prof().second].filter(Boolean);
@@ -3795,7 +4085,15 @@ function search() {
   }
   results.sort(
     (a, b) =>
-      rank(a) - rank(b) || priority(a) - priority(b) || fromRow(a) - fromRow(b),
+      Number(otherCohort(a)) - Number(otherCohort(b)) ||
+      (subject
+        ? Number(canon(b[7]).includes(q)) - Number(canon(a[7]).includes(q))
+        : 0) ||
+      Number(canon(b[0]) === q) - Number(canon(a[0]) === q) ||
+      (q && term < 2 ? noviceRank(a) - noviceRank(b) : 0) ||
+      rank(a) - rank(b) ||
+      priority(a) - priority(b) ||
+      fromRow(a) - fromRow(b),
   );
   if (starter) {
     const sample = [],
@@ -3827,6 +4125,20 @@ function search() {
   }
   const shortcuts = $("courseIdeas");
   shortcuts.replaceChildren();
+  if (subject)
+    el(
+      shortcuts,
+      "strong",
+      "트랙 조건 · " +
+        subject.join(" / ") +
+        " · 같은 이름의 다른 자료도 함께 표시해요.",
+    );
+  if (q && term < 2 && results.length)
+    el(
+      shortcuts,
+      "small",
+      "1학년 · 과목명에 기초·입문 등이 있는 수업부터 표시해요. 실제 대상 학년은 강의계획서에서 확인하세요.",
+    );
   const related = {
     글쓰기: "사고와 표현",
     컴프: "컴퓨터프로그래밍",
@@ -3855,6 +4167,23 @@ function search() {
         unknownCount +
         "건이 숨겨졌어요. 미개설이라는 뜻은 아니에요.",
     );
+    const peek = el(shortcuts, "details", "");
+    el(peek, "summary", "권장 학기 미확인 수업 미리 보기");
+    const list = el(peek, "div", "", "refLinks");
+    for (const c of unknown
+      .sort((x, y) => noviceRank(x) - noviceRank(y))
+      .slice(0, 5)) {
+      refBtn(
+        list,
+        c[3],
+        c[4] || 1,
+        (difficulty(c) === 0 ? "입문 후보 · " : "") +
+          c[0] +
+          " · " +
+          c[1] +
+          " 원문",
+      );
+    }
     btn(shortcuts, "권장 시기만 해제", () => {
       $("targetOnly").selectedIndex = 0;
       search();
@@ -3967,6 +4296,17 @@ function appendResults() {
     let item = el($("matches"), "div", "", "result"),
       info = el(item, "div", "");
     const a = book.info(c);
+    const searched = canon($("cq").value);
+    if (Object.keys(TR.P.foundation).some((k) => canon(k) === searched))
+      el(
+        info,
+        "small",
+        canon(c[7]).includes(searched)
+          ? "과목 코드 일치"
+          : "과목명 일치 · 코드 확인 필요",
+      );
+    if (/캡스톤|종합설계|졸업작품|포트폴리오/.test(c[0]))
+      el(info, "small", "프로젝트 · 대상 학년 확인");
     if (fromRow(c) === 5)
       el(
         info,
@@ -4059,17 +4399,13 @@ function appendResults() {
         } else btn(feedback, "계획에서 보기", () => window.seeActivity(added));
         btn(feedback, "방금 담기 취소", () => {
           const index = plan.rows.indexOf(added);
-          if (
-            index < 0 ||
-            added.state !== "계획" ||
-            dirtyEntry ||
-            editing >= 0
-          ) {
+          if (index < 0 || added.state !== "계획" || editing === index) {
             feedback.textContent =
               "기록이 바뀌었어요. 학기 계획에서 확인하세요.";
             return;
           }
           plan.rows.splice(index, 1);
+          if (editing > index) editing--;
           save();
           render();
           updateAdded();
@@ -4099,9 +4435,10 @@ function updateAdded() {
       code = c[7].split(" ")[0];
     const row = rows.find(
       (r) =>
-        r.sourceKey === JSON.stringify(c.slice(0, 5)) ||
-        canon(r.task) === canon(c[0]) ||
-        (code && code === r.code),
+        units(r.kind) === "학점" &&
+        (r.sourceKey === JSON.stringify(c.slice(0, 5)) ||
+          canon(r.task) === canon(c[0]) ||
+          (code && code === r.code)),
     );
     const exact =
       row &&
@@ -4208,6 +4545,7 @@ function enroll(c) {
     plan.rows.some(
       (r) =>
         r.term === term &&
+        units(r.kind) === "학점" &&
         (r.sourceKey === sourceKey ||
           canon(r.task) === canon(c[0]) ||
           (code && r.code === code)),
@@ -4248,6 +4586,8 @@ function enroll(c) {
             : "미지정",
     code,
     sourceKey,
+    courseName: c[0],
+    cohort: fromRow(c) === 5 ? c[8] : "",
     referenceOnly,
     sourceTime: book.exact(term),
     ref: c[3],
@@ -4282,14 +4622,15 @@ function schoolLink(parent, label, url = "https://www.hansung.ac.kr/") {
   link.target = "_blank";
   link.rel = "noopener noreferrer";
 }
+const refQuestions = [
+  ["트랙이 뭔가요?", "트랙"],
+  ["수강신청은 어떻게 하나요?", "수강신청 방법"],
+  ["전공을 바꾸려면?", "전공 변경"],
+  ["졸업하려면 몇 학점이 필요한가요?", "졸업요건"],
+];
 function refHome(box) {
   const quick = el(box, "div", "", "refQuestions");
-  for (const [title, q] of [
-    ["트랙이 뭔가요?", "트랙"],
-    ["수강신청은 어떻게 하나요?", "수강신청 방법"],
-    ["전공을 바꾸려면?", "트랙 변경"],
-    ["졸업하려면 몇 학점이 필요한가요?", "졸업요건"],
-  ])
+  for (const [title, q] of refQuestions)
     btn(quick, title, () => queryReference(q));
   el(box, "h3", "전체 자료 · 주제별로 보기");
   const groups = new Map();
@@ -4319,11 +4660,37 @@ function refHome(box) {
   }
 }
 function searchRefs() {
-  const q = canon($("rq").value),
+  const input = canon($("rq").value).replace(/[?？!]+$/, "");
+  const shortcut = refQuestions.find(
+    ([label]) => canon(label).replace(/[?？!]+$/, "") === input,
+  );
+  const q = shortcut
+      ? canon(shortcut[1])
+      : /^(트랙이뭐야|트랙이란|트랙이뭔가요)$/.test(input)
+        ? "트랙"
+        : input === "수강신청하는법"
+          ? "수강신청방법"
+          : input === "전과조건"
+            ? "전과"
+            : input,
     id = $("refChoice").value;
   let box = $("refsList");
   box.replaceChildren();
   if (!id && !q) return refHome(box);
+  if (!id && q === "전공변경") {
+    const intro = el(box, "div", "", "strip");
+    el(intro, "b", "무엇을 바꾸고 싶나요?");
+    el(
+      intro,
+      "p",
+      "입학한 학부나 학과를 옮기려면 전과를, 이수 중인 트랙을 바꾸려면 트랙 변경을 확인하세요.",
+    );
+    btn(intro, "학부·학과 옮기기 · 전과", () => queryReference("전과"));
+    btn(intro, "이수 트랙 바꾸기 · 트랙 변경", () =>
+      queryReference("트랙 변경"),
+    );
+    return;
+  }
   if (!id && q === "트랙") {
     const intro = el(box, "div", "", "strip");
     el(intro, "b", "트랙은 전공으로 공부할 분야예요.");
@@ -4541,6 +4908,19 @@ function graduate() {
   function meter(label, value, total, unit = "학점") {
     let x = el(box, "div", "", "meter");
     el(x, "b", label);
+    const waiting =
+      unit === "점" ? sum(pending.filter((r) => r.kind === "비교과")) : 0;
+    if (waiting) {
+      el(x, "span", "확인 대기 " + waiting + "점 · 반영 " + value + "점");
+      if (total) {
+        const progress = el(x, "progress", "");
+        progress.max = total;
+        progress.value = value;
+        progress.setAttribute("aria-label", label + " 확인한 점수");
+      }
+      el(x, "small", "활동별 인정 점수를 먼저 확인하세요.");
+      return;
+    }
     el(
       x,
       "span",
@@ -5670,6 +6050,10 @@ function createTrackLab(R) {
       .filter(Boolean)
       .join(" · ");
   }
+  window.syncPins = () => {
+    pins = plan.trackPins.slice();
+    pinned();
+  };
   function pinned() {
     const box = $("trackPins");
     box.replaceChildren();
@@ -5931,10 +6315,9 @@ function createTrackLab(R) {
   ]))
     $(k).onchange = () => {
       candidate = null;
-      if (failedGrades.has(k) && $(k).value !== "B0 이상") {
+      const pendingGrade = failedGrades.has(k) && $(k).value !== "B0 이상";
+      if (pendingGrade) {
         $(k).value = "B0 미만";
-        $("trackStatus").textContent =
-          "기록한 미달 조건이 남아 있어요. 성적을 확인한 뒤 B0 이상으로 변경하세요.";
       }
       if (!["first", "second"].includes(k)) offerPage = 0;
       if (k === "entryUnit" && $("trackMode").value === "choose") {
@@ -5955,6 +6338,12 @@ function createTrackLab(R) {
       if (k === "labRoute" && [2, 3, 4].includes($("labRoute").selectedIndex))
         b.value = "";
       paint();
+      if (pendingGrade)
+        el(
+          $("trackCheck"),
+          "p",
+          "이전에 기록한 미달 조건을 유지했어요. 재수강 중이라면 성적 확정 후 변경하세요.",
+        );
     };
   $("trackCommit").onclick = apply;
   $("trackReset").onclick = () => reset(true);
@@ -6031,8 +6420,11 @@ function createTrackLab(R) {
     if (preparation) {
       const saved = preparation.snapshot || {};
       for (const k of [...keys, "labYear", "labAdmit", "labRoute"]) {
-        if (P.foundation[k] && plan.trackContext?.[k] === "B0 미만") {
-          $(k).value = "B0 미만";
+        if (
+          P.foundation[k] &&
+          ["B0 이상", "B0 미만"].includes(plan.trackContext?.[k])
+        ) {
+          $(k).value = plan.trackContext[k];
           continue;
         }
         const value =
@@ -6569,6 +6961,14 @@ for (const s of [A, B]) {
   s.add(new Option(s === A ? "전공 선택" : "선택 안 함", ""));
   programs.forEach((t) => s.add(new Option(t.n, t.n)));
 }
+function interestTerm() {
+  return canon(job.value)
+    .replace(
+      /(을|를|이|가)?(하고싶어요|배우고싶어요|좋아해요|좋아요|관심있어요|에관심있어요)[.!?]*$/,
+      "",
+    )
+    .replace(/^컴퓨터공학(부|과)?$/, "컴공");
+}
 function keywords() {
   const words = new Map();
   const add = (s, w = 1) => {
@@ -6578,7 +6978,7 @@ function keywords() {
   interests().forEach((label) =>
     groups[label].split(" ").forEach((s) => add(s)),
   );
-  const raw = canon(job.value);
+  const raw = interestTerm();
   const related = new Map([
     ["코딩", ["프로그래밍", "소프트웨어", "웹개발"]],
     ["컴공", ["컴퓨터", "소프트웨어", "프로그래밍"]],
@@ -6692,6 +7092,17 @@ function hint() {
   box.replaceChildren();
   for (const o of B.options) o.disabled = !!o.value && o.value === A.value;
   const t = byName(A.value);
+  const missingFirst = !t && !!B.value;
+  $("generate").disabled = missingFirst;
+  if (missingFirst) {
+    el(box, "b", "제2전공 후보 · " + B.value);
+    el(box, "p", "제1전공을 고르면 두 분야를 함께 배우는 계획을 볼 수 있어요.");
+    btn(box, "제1전공 고르기", () => {
+      const target = cards.querySelector(".actions button") || A;
+      target.focus();
+      target.scrollIntoView({ block: "center" });
+    });
+  }
   if (!t) return;
   const estimate = lab.forAdvisor(A.value, B.value);
   const info = TR.pair(A.value, B.value);
@@ -6814,7 +7225,7 @@ $("rankNow").onclick = () => {
     btn(note, "아직 모르겠어요", () => $("toStart").click());
   }
   const broad = ["코딩", "컴공", "그림", "그리기", "개발자"].includes(
-    canon(job.value),
+    interestTerm(),
   );
   if (broad) {
     const art = /그림|그리기/.test(job.value);
@@ -6835,7 +7246,7 @@ $("rankNow").onclick = () => {
         });
       const word = art
         ? "디자인"
-        : canon(job.value) === "코딩"
+        : interestTerm() === "코딩"
           ? "코딩"
           : "컴퓨터프로그래밍";
       btn(note, word + " 수업 보기", () => {
@@ -6847,6 +7258,7 @@ $("rankNow").onclick = () => {
   }
   function drawCard(t) {
     const card = el(cards, "div", "");
+    card.tabIndex = -1;
     el(card, "strong", "일치 점수 " + t.score + "점");
     el(card, "b", t.n);
     el(card, "small", t.col);
@@ -6887,6 +7299,12 @@ $("rankNow").onclick = () => {
       () => {
         if (cards.children.length === 3) {
           results.slice(3).forEach(drawCard);
+          const firstNew = cards.children[3];
+          firstNew.focus({ preventScroll: true });
+          firstNew.scrollIntoView({ block: "start" });
+          btn(cards.lastElementChild, "추가 후보 접기", () =>
+            more.click(),
+          ).className = "label";
           more.textContent = "처음 3개만 보기";
           more.setAttribute("aria-expanded", "true");
           note.firstChild.textContent =
@@ -6897,6 +7315,8 @@ $("rankNow").onclick = () => {
           while (cards.children.length > 3) cards.lastElementChild.remove();
           more.textContent = "일치한 전공 " + results.length + "개 모두 보기";
           more.setAttribute("aria-expanded", "false");
+          more.focus();
+          more.scrollIntoView({ block: "center" });
           note.firstChild.textContent =
             "일치한 " +
             results.length +
@@ -7625,12 +8045,37 @@ $("generate").onclick = () => {
   preview.focus({ preventScroll: true });
   preview.scrollIntoView({ block: "start" });
 };
-let last, lastProfile;
+let last, lastProfile, leaving;
+window.leaveAdvisor = () => {
+  leaving = {
+    stamp: snapshot(),
+    top: window.scrollY,
+    standing: currentTerm(),
+    context: JSON.stringify(plan.trackContext),
+  };
+};
+
 return () => {
   if (last === plan && lastProfile === JSON.stringify(prof())) {
-    reset();
+    if (
+      leaving &&
+      (leaving.stamp !== snapshot() ||
+        leaving.context !== JSON.stringify(plan.trackContext))
+    ) {
+      if (leaving.standing !== currentTerm())
+        start.selectedIndex = currentTerm();
+      invalidate();
+      if (cards.children.length) $("rankNow").click();
+      el(
+        note,
+        "p",
+        "학기나 기록이 바뀌었어요. 현재 조건으로 계획을 다시 미리 보세요.",
+      );
+    } else if (leaving) window.advisorScroll = leaving.top;
+    leaving = null;
     return;
   }
+  leaving = null;
   suggested = "";
   lastProfile = JSON.stringify(prof());
   last = plan;
@@ -7715,6 +8160,7 @@ function startGuide(scenes) {
     $("miniStatus").textContent = $("status").textContent;
   }
   function view(beginner) {
+    if (beginner && location.hash === "#explore") window.leaveAdvisor?.();
     home.hidden = !beginner;
     $("advanced").hidden = beginner;
 
@@ -7822,11 +8268,14 @@ function startGuide(scenes) {
     stage.focus();
     stage.scrollIntoView({ block: "nearest" });
   }
+  function exploredAll() {
+    return scenes.every((_, j) => state.done[j] || state.skipped.includes(j));
+  }
   function next() {
     revising = false;
     for (let j = 1; j < count; j++) {
       const i = (state.index + j) % count;
-      if (!state.done[i]) return jump(i);
+      if (!state.done[i] && !state.skipped.includes(i)) return jump(i);
     }
     if (!state.done[state.index]) {
       if (stage.querySelector(".finishTip")) return;
@@ -8020,7 +8469,7 @@ function startGuide(scenes) {
           label,
           () => {
             revising = false;
-            state.skipped = [];
+            state.skipped = state.skipped.filter((k) => k !== i);
             state.done[i] = { pick: choice, like: k };
             choice = null;
             persist();
@@ -8080,35 +8529,72 @@ function startGuide(scenes) {
         action(row, "둘 다 모르겠어요 · 다른 상황 보기 →", () => {
           if (!state.skipped.includes(i)) state.skipped.push(i);
           persist();
+          if (exploredAll()) {
+            draw();
+            stage.focus();
+            return;
+          }
           next();
         });
-      if (!revising && state.skipped.length >= 2) {
+      if (!revising && (state.skipped.length >= 2 || exploredAll())) {
         const option = el(stage, "div", "", "sample skipAlternative");
-        el(option, "b", "답을 고르기 어렵다면 5분만 관찰해 보세요");
-        el(
-          option,
-          "p",
-          "학교에서 길을 헤맨 곳 한 군데를 지도에 표시해 보세요. 건너뛴 답은 추천에 쓰지 않아요.",
+        const observe =
+          "5분 관찰 · 학교에서 길을 헤맨 곳 한 군데를 지도에 표시하기";
+        const completed = plan.rows.find(
+          (r) =>
+            r.term === state.term &&
+            r.task === observe &&
+            ["완료", "인정"].includes(r.state),
         );
-        addTask(
-          option,
-          "5분 관찰 · 학교에서 길을 헤맨 곳 한 군데를 지도에 표시하기",
-          "다음에 바꾸고 싶은 안내를 한 줄 남기기",
-          24,
-        );
+        if (completed) {
+          el(option, "b", "5분 관찰을 마쳤어요");
+          el(
+            option,
+            "p",
+            "길을 찾는 데 가장 도움이 된 표시를 떠올려 보세요. 다음에는 어떤 안내를 바꾸고 싶나요?",
+          );
+          action(option, "완료 기록 보기", () => window.seeActivity(completed));
+        } else {
+          el(option, "b", "답을 고르기 어렵다면 5분만 관찰해 보세요");
+          el(
+            option,
+            "p",
+            "학교에서 길을 헤맨 곳 한 군데를 지도에 표시해 보세요. 건너뛴 답은 추천에 쓰지 않아요.",
+          );
+          addTask(
+            option,
+            observe,
+            "다음에 바꾸고 싶은 안내를 한 줄 남기기",
+            24,
+          );
+        }
         action(option, "상담 방법 보기", () => readDoc(252, 24));
-        if (state.skipped.length >= count) {
+        if (exploredAll()) {
           stage.replaceChildren();
           el(stage, "h2", "다섯 가지 상황을 모두 살펴봤어요");
           el(
             stage,
             "p",
-            "지금은 고르지 않아도 괜찮아요. 관찰하거나 상담부터 시작해 보세요.",
+            n
+              ? "답한 체험 " +
+                  n +
+                  "개 · " +
+                  Object.entries(state.done)
+                    .map(([j, v]) => scenes[j].choices[v.pick][2])
+                    .join(", ")
+              : completed
+                ? "다음 체험을 시작하거나 상담에서 느낀 점을 이야기해 보세요."
+                : "지금은 고르지 않아도 괜찮아요. 관찰하거나 상담부터 시작해 보세요.",
           );
           stage.append(option);
           action(stage, "체험 다시 시작", () => {
             state.skipped = [];
-            jump(0);
+            jump(
+              Math.max(
+                0,
+                scenes.findIndex((_, j) => !state.done[j]),
+              ),
+            );
           });
           stage.setAttribute("aria-label", "체험 마무리");
         } else stage.insertBefore(option, cover);
@@ -8643,7 +9129,25 @@ function outreach(months, scenes) {
         );
       if (row.preparation) {
         const { first, second, reason } = row.preparation;
-        el(body, "p", "준비용 · " + reason);
+        const changed = Object.keys(TR.P.foundation).filter(
+          (code) =>
+            String(reason).includes(code) &&
+            plan.trackContext?.[code] === "B0 이상",
+        );
+        el(
+          body,
+          "small",
+          "담을 당시 조합 · " + [first, second].filter(Boolean).join(" + "),
+        );
+        el(
+          body,
+          "p",
+          changed.length
+            ? "당시 B0 미달 → 현재 " +
+                changed.join(", ") +
+                " B0 이상 · 최신 성적으로 다시 비교해 보세요."
+            : "준비용 · " + reason,
+        );
         btn(body, "트랙 조건 다시 확인", () => {
           window.exitGuide();
           lab.review(first, second, true, row.preparation);
@@ -8928,7 +9432,8 @@ const lab=createTrackLab(TR);
         );
       } catch {}
     }
-    window.scrollTo(0, 0);
+    window.scrollTo(0, i === 5 ? window.advisorScroll || 0 : 0);
+    window.advisorScroll = 0;
     if (was !== -2) $("screenTitle").focus({ preventScroll: true });
   }
   function sync() {

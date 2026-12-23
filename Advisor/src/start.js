@@ -45,6 +45,7 @@ function startGuide(scenes) {
     $("miniStatus").textContent = $("status").textContent;
   }
   function view(beginner) {
+    if (beginner && location.hash === "#explore") window.leaveAdvisor?.();
     home.hidden = !beginner;
     $("advanced").hidden = beginner;
 
@@ -152,11 +153,14 @@ function startGuide(scenes) {
     stage.focus();
     stage.scrollIntoView({ block: "nearest" });
   }
+  function exploredAll() {
+    return scenes.every((_, j) => state.done[j] || state.skipped.includes(j));
+  }
   function next() {
     revising = false;
     for (let j = 1; j < count; j++) {
       const i = (state.index + j) % count;
-      if (!state.done[i]) return jump(i);
+      if (!state.done[i] && !state.skipped.includes(i)) return jump(i);
     }
     if (!state.done[state.index]) {
       if (stage.querySelector(".finishTip")) return;
@@ -350,7 +354,7 @@ function startGuide(scenes) {
           label,
           () => {
             revising = false;
-            state.skipped = [];
+            state.skipped = state.skipped.filter((k) => k !== i);
             state.done[i] = { pick: choice, like: k };
             choice = null;
             persist();
@@ -410,35 +414,72 @@ function startGuide(scenes) {
         action(row, "둘 다 모르겠어요 · 다른 상황 보기 →", () => {
           if (!state.skipped.includes(i)) state.skipped.push(i);
           persist();
+          if (exploredAll()) {
+            draw();
+            stage.focus();
+            return;
+          }
           next();
         });
-      if (!revising && state.skipped.length >= 2) {
+      if (!revising && (state.skipped.length >= 2 || exploredAll())) {
         const option = el(stage, "div", "", "sample skipAlternative");
-        el(option, "b", "답을 고르기 어렵다면 5분만 관찰해 보세요");
-        el(
-          option,
-          "p",
-          "학교에서 길을 헤맨 곳 한 군데를 지도에 표시해 보세요. 건너뛴 답은 추천에 쓰지 않아요.",
+        const observe =
+          "5분 관찰 · 학교에서 길을 헤맨 곳 한 군데를 지도에 표시하기";
+        const completed = plan.rows.find(
+          (r) =>
+            r.term === state.term &&
+            r.task === observe &&
+            ["완료", "인정"].includes(r.state),
         );
-        addTask(
-          option,
-          "5분 관찰 · 학교에서 길을 헤맨 곳 한 군데를 지도에 표시하기",
-          "다음에 바꾸고 싶은 안내를 한 줄 남기기",
-          24,
-        );
+        if (completed) {
+          el(option, "b", "5분 관찰을 마쳤어요");
+          el(
+            option,
+            "p",
+            "길을 찾는 데 가장 도움이 된 표시를 떠올려 보세요. 다음에는 어떤 안내를 바꾸고 싶나요?",
+          );
+          action(option, "완료 기록 보기", () => window.seeActivity(completed));
+        } else {
+          el(option, "b", "답을 고르기 어렵다면 5분만 관찰해 보세요");
+          el(
+            option,
+            "p",
+            "학교에서 길을 헤맨 곳 한 군데를 지도에 표시해 보세요. 건너뛴 답은 추천에 쓰지 않아요.",
+          );
+          addTask(
+            option,
+            observe,
+            "다음에 바꾸고 싶은 안내를 한 줄 남기기",
+            24,
+          );
+        }
         action(option, "상담 방법 보기", () => readDoc(252, 24));
-        if (state.skipped.length >= count) {
+        if (exploredAll()) {
           stage.replaceChildren();
           el(stage, "h2", "다섯 가지 상황을 모두 살펴봤어요");
           el(
             stage,
             "p",
-            "지금은 고르지 않아도 괜찮아요. 관찰하거나 상담부터 시작해 보세요.",
+            n
+              ? "답한 체험 " +
+                  n +
+                  "개 · " +
+                  Object.entries(state.done)
+                    .map(([j, v]) => scenes[j].choices[v.pick][2])
+                    .join(", ")
+              : completed
+                ? "다음 체험을 시작하거나 상담에서 느낀 점을 이야기해 보세요."
+                : "지금은 고르지 않아도 괜찮아요. 관찰하거나 상담부터 시작해 보세요.",
           );
           stage.append(option);
           action(stage, "체험 다시 시작", () => {
             state.skipped = [];
-            jump(0);
+            jump(
+              Math.max(
+                0,
+                scenes.findIndex((_, j) => !state.done[j]),
+              ),
+            );
           });
           stage.setAttribute("aria-label", "체험 마무리");
         } else stage.insertBefore(option, cover);

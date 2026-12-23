@@ -99,6 +99,24 @@ function pointIssues(rows, profile) {
   }
   return issues;
 }
+function originalCourse(row) {
+  if (row.courseName) return row.courseName;
+  if (!row.sourceKey) return "";
+  try {
+    const data = JSON.parse(row.sourceKey);
+    return Array.isArray(data) && typeof data[0] === "string" ? data[0] : "";
+  } catch {
+    return "";
+  }
+}
+function referenceWarning(row) {
+  if (units(row.kind) !== "학점") return false;
+  const text = row.cohort || (row.ref === 145 ? row.memo : "");
+  const match = text?.match(/(\d{2})(?:~(\d{2}))?학번/);
+  if (!match) return row.referenceOnly;
+  const year = +(plan.profile?.year || "2026").slice(-2);
+  return year < +match[1] || year > +(match[2] || match[1]);
+}
 function creditReview(rows, profile = plan.profile) {
   const issues = pointIssues(rows, profile);
   const pending = [],
@@ -118,17 +136,25 @@ function creditReview(rows, profile = plan.profile) {
     }
     if (units(row.kind) === "학점") {
       const code = row.code?.trim().toUpperCase(),
-        name = row.task.normalize("NFC").toLowerCase().replace(/\s/g, "");
+        aliases = [row.task, originalCourse(row)]
+          .filter(Boolean)
+          .map((s) =>
+            String(s).normalize("NFC").toLowerCase().replace(/\s/g, ""),
+          );
       if (
         row.independent !== true &&
-        (code ? codes.has(code) || manual.has(name) : names.has(name))
+        (code
+          ? codes.has(code) || aliases.some((n) => manual.has(n))
+          : aliases.some((n) => names.has(n)))
       ) {
         pending.push(row);
         continue;
       }
       if (code) codes.add(code);
-      else manual.add(name);
-      names.add(name);
+      for (const n of aliases) {
+        names.add(n);
+        if (!code) manual.add(n);
+      }
     }
     accepted.push(row);
   }
@@ -168,7 +194,111 @@ function valid(v) {
   );
 }
 // Keep the last persisted snapshot separate from live, editable rows.
-let savedBase = null;
+let savedBase = null,
+  editOrigin = null;
+const sameValue = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+function describeChange(value) {
+  if (value == null) return "없음";
+  if (value.first)
+    return [
+      value.first,
+      value.second,
+      value.route,
+      value.conditions || "조건 미저장",
+    ].join(" · ");
+  return String(value);
+}
+function mergeField(base, local, remote, label) {
+  if (sameValue(local, base)) return remote;
+  if (sameValue(remote, base) || sameValue(local, remote)) return local;
+  return confirm(
+    label +
+      "이 다른 탭에서도 변경됐어요.\n확인 · 이 탭 " +
+      describeChange(local) +
+      "\n취소 · 다른 탭 " +
+      describeChange(remote),
+  )
+    ? local
+    : remote;
+}
+function mergeExploration(base = {}, mine = {}, other = {}) {
+  const result = { ...other, ...mine, done: {}, notes: [] };
+  for (const k of ["index", "pickInProgress", "term"])
+    result[k] = mergeField(
+      base[k] ?? (k === "pickInProgress" ? null : 0),
+      mine[k] ?? base[k] ?? (k === "pickInProgress" ? null : 0),
+      other[k] ?? base[k] ?? (k === "pickInProgress" ? null : 0),
+      "체험 위치",
+    );
+  const label = (v) =>
+    v
+      ? (v.pick ? "B" : "A") +
+        " · " +
+        ["더 해보고 싶어요", "아직 모르겠어요", "다른 걸 해볼래요"][v.like]
+      : "답변 없음";
+  for (const k of new Set([
+    ...Object.keys(mine.done || {}),
+    ...Object.keys(other.done || {}),
+  ])) {
+    const prev = base.done?.[k],
+      a = mine.done?.[k],
+      b = other.done?.[k];
+    const selected = mergeField(
+      label(prev),
+      label(a),
+      label(b),
+      +k + 1 + "번째 체험 답변",
+    );
+    const answer = selected === label(a) ? a : b;
+    if (answer) result.done[k] = answer;
+  }
+  result.notes = terms.map((term, i) =>
+    mergeField(
+      base.notes?.[i] || "",
+      mine.notes?.[i] || "",
+      other.notes?.[i] || "",
+      term + " 메모",
+    ),
+  );
+  result.skipped = [
+    ...new Set([...(mine.skipped || []), ...(other.skipped || [])]),
+  ].filter(
+    (i) =>
+      !result.done[i] &&
+      (!base.skipped?.includes(i) ||
+        (mine.skipped?.includes(i) && other.skipped?.includes(i))),
+  );
+  return result;
+}
+function mergePins(base = [], mine = [], other = []) {
+  const keyed = (list) =>
+    new Map(list.map((t) => [[t.first, t.second, t.route].join(" / "), t]));
+  const prior = keyed(base),
+    here = keyed(mine),
+    there = keyed(other),
+    out = [];
+  for (const k of new Set([...there.keys(), ...here.keys()])) {
+    const pin = mergeField(
+      prior.get(k),
+      here.get(k),
+      there.get(k),
+      "비교 조합 " + k,
+    );
+    if (!pin) continue;
+    if (out.length < 3) {
+      out.push(pin);
+      continue;
+    }
+    const choice = prompt(
+      "비교함은 세 조합까지 담을 수 있어요. " +
+        k +
+        "을 담으려면 교체할 번호를 입력하세요. 취소하면 기존 조합을 유지해요.\n" +
+        out.map((x, i) => i + 1 + ". " + x.first + " + " + x.second).join("\n"),
+    );
+    if (/^[123]$/.test(choice)) out[Number(choice) - 1] = pin;
+  }
+  return out;
+}
 function recordId() {
   return (
     crypto.randomUUID?.() ||
@@ -216,6 +346,11 @@ function reconcile(remote) {
   }
   plan.rows = [...here.values()];
   if (indexRow) editing = plan.rows.findIndex((r) => r.id === indexRow.id);
+  if (editOrigin && editing < 0) {
+    $("draftStatus").textContent =
+      "다른 탭에서 삭제됐어요. 작성 중인 내용을 새 활동으로 복사하거나 취소할 수 있어요.";
+    $("commit").textContent = "새 활동으로 복사";
+  }
   // Treat the track pair as a unit, but merge independent student fields separately.
   if (remote.profile && !eq(remote.profile, base.profile)) {
     const prior = base.profile || blank,
@@ -247,12 +382,24 @@ function reconcile(remote) {
     plan.profile = merged;
     window.trackResetAfterUpdate?.();
   }
+  if (!eq(base.explore, remote.explore)) {
+    plan.explore = eq(plan.explore, base.explore)
+      ? remote.explore
+      : mergeExploration(base.explore, plan.explore, remote.explore);
+  }
+  if (!eq(base.trackPins, remote.trackPins)) {
+    plan.trackPins = mergePins(
+      base.trackPins,
+      plan.trackPins,
+      remote.trackPins,
+    );
+    window.syncPins?.();
+  }
   for (const k of [
     "advisor",
     "trackContext",
     "vision",
-    "explore",
-    "trackPins",
+
     "formerTracks",
     "outreach",
   ]) {
@@ -396,6 +543,7 @@ window.addEventListener("beforeunload", (e) => {
   }
 });
 function clearEdit() {
+  editOrigin = null;
   dirtyEntry = false;
   $("draftStatus").textContent = "활동 추가 또는 수정 저장을 눌러야 기록돼요.";
   $("edit").hidden = true;
@@ -408,7 +556,7 @@ function clearEdit() {
 }
 function summary(r) {
   return (
-    (r.referenceOnly ? "학번 확인 필요 · 참고용 · " : "") +
+    (referenceWarning(r) ? "학번 확인 필요 · 참고용 · " : "") +
     (r.major ? r.major + " · " : "") +
     r.kind +
     " · " +
@@ -541,6 +689,7 @@ function render() {
       clearEdit();
       $("edit").hidden = false;
       editing = i;
+      editOrigin = structuredClone(r);
       $("assignment").value = r.major || "";
       $("area").value = r.area || "미지정";
       for (let k of ["kind", "task", "state", "memo", "amount"])
@@ -637,6 +786,75 @@ $("entry").onsubmit = (e) => {
     r.major = $("assignment").value;
     r.area = $("area").value;
   }
+  if (editOrigin) {
+    // Refresh the saved record, keeping the original form snapshot until the user decides.
+    save();
+    const latest = plan.rows.findIndex((x) => x.id === editOrigin.id);
+    editing = latest;
+    if (latest < 0) {
+      if (
+        !confirm(
+          "다른 탭에서 이 활동을 삭제했어요. 새 활동으로 복사할까요? 취소하면 초안은 계속 남아요.",
+        )
+      )
+        return;
+    } else {
+      const latestRow = plan.rows[latest];
+      // Keep units, amount and assignment together to avoid mixing points with credits.
+      const groups = [
+        ["제목", ["task"]],
+        ["메모", ["memo"]],
+        ["학기", ["term"]],
+        ["진행 상태", ["state"]],
+        ["유형과 이수 내역", ["kind", "amount", "major", "area", "bulk"]],
+      ];
+      const describe = (x, k) =>
+        k === "term"
+          ? terms[x.term]
+          : k === "area"
+            ? x.area || "미지정"
+            : k === "bulk"
+              ? x.bulk
+                ? "일괄 인정"
+                : ""
+              : (x[k] ?? "");
+      const conflicts = [];
+      for (const [label, fields] of groups) {
+        const values = (x) => fields.map((k) => describe(x, k));
+        const old = values(editOrigin),
+          current = values(latestRow),
+          draft = values(r);
+        if (sameValue(current, old) || sameValue(current, draft)) continue;
+        const takeOther = () => {
+          for (const k of fields) {
+            if (latestRow[k] === undefined) delete r[k];
+            else r[k] = latestRow[k];
+          }
+        };
+        if (sameValue(draft, old)) takeOther();
+        else
+          conflicts.push({
+            takeOther,
+            text:
+              label +
+              " · 이 탭 " +
+              draft.join(" ") +
+              " / 다른 탭 " +
+              current.join(" "),
+          });
+      }
+      if (
+        conflicts.length &&
+        !confirm(
+          "같은 활동이 다른 탭에서 변경됐어요.\n" +
+            conflicts.map((x) => x.text).join("\n") +
+            "\n확인하면 이 탭의 변경, 취소하면 다른 탭의 변경을 적용합니다.",
+        )
+      ) {
+        for (const conflict of conflicts) conflict.takeOther();
+      }
+    }
+  }
   if (editing >= 0) {
     let prev = plan.rows[editing];
     r.id = prev.id;
@@ -652,7 +870,17 @@ $("entry").onsubmit = (e) => {
       if (prev.pointChecked) r.pointChecked = true;
       if (prev.zeroChecked) r.zeroChecked = true;
     }
-    if (prev.task === r.task || (prev.sourceKey && prev.kind === r.kind)) {
+    const changeType =
+      (units(prev.kind) === "학점") !== (units(r.kind) === "학점");
+    if (
+      changeType &&
+      prev.sourceKey &&
+      !confirm(
+        "활동 유형을 바꾸면 수업 원문 연결이 해제돼요. 원래 수업은 다시 담을 수 있어요. 변경할까요?",
+      )
+    )
+      return;
+    if (!changeType && (prev.task === r.task || prev.sourceKey)) {
       if (
         prev.independent &&
         prev.task === r.task &&
@@ -667,6 +895,8 @@ $("entry").onsubmit = (e) => {
         "page",
         "suggestedOn",
         "planBase",
+        "courseName",
+        "cohort",
         "referenceOnly",
         "sourceKey",
         "sourceTime",
