@@ -51,7 +51,7 @@ const { pathToFileURL } = require("node:url");
     await toggle("#matchingPairs");
     assert(await p.isVisible("#matchingPairs .pinGrid"));
     await nav(1);
-    await toggle(".courseOptions");
+    await toggle("#courseFilters");
     await toggle(".courseAbout");
     await nav(3);
     await toggle(".graduationGuide");

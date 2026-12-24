@@ -93,7 +93,7 @@ function trackRules(policy, pairs) {
     if (a === P.startup)
       errors.push("창업트랙은 제2트랙으로만 선택할 수 있어요.");
     if (b === P.special)
-      errors.push("자기설계전공은 상상력인재학부의 제1전공으로만 검토해요.");
+      errors.push("자기설계전공은 상상력인재학부의 제1트랙으로만 검토해요.");
     if (a === P.special) {
       if (u && u !== P.free)
         errors.push("자기설계전공은 상상력인재학부에 한정돼요.");

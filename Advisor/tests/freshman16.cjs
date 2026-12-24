@@ -145,7 +145,7 @@ const { chromium } = require("playwright-core"),
     await rank("개발자");
     await p.locator("#ranks .actions button").nth(1).click();
     const second = await val("majorB");
-    await hit("제1전공 고르기");
+    await hit("제1트랙 고르기");
     await p.keyboard.press("Enter");
     assert.equal(await val("majorB"), second);
     assert(await val("majorA"));

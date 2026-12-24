@@ -115,7 +115,7 @@ const { chromium } = require("playwright-core"),
     await has("progressList", /400점 확인 대기/);
     await init();
     await nav(1);
-    await fill("cq", "사고와 표현");
+    await fill("cq", "상상력 이노베이터");
     await has("matches", /다른 학번 참고용/);
     yes();
     await c("matches .addCourseRow");

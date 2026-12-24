@@ -4,6 +4,43 @@ const canon = (s) =>
     .normalize("NFC")
     .toLowerCase()
     .replace(/[\s·ㆍ․]/g, "");
+// Search ignores spaces, but a short word must not be assembled from two words
+// ("다문화 가족" is not "화가") or read out of an unrelated one ("의사결정").
+function matchAt(text, k, strict = true) {
+  if (!k) return -1;
+  const src = String(text);
+  let out = "",
+    gap = false;
+  const from = [],
+    gaps = [];
+  for (let i = 0; i < src.length; i++) {
+    if (/[\s·ㆍ․]/.test(src[i])) {
+      gap = true;
+      continue;
+    }
+    out += src[i].toLowerCase();
+    from.push(i);
+    gaps.push(gap);
+    gap = false;
+  }
+  for (let i = out.indexOf(k); i >= 0; i = out.indexOf(k, i + 1)) {
+    if (strict) {
+      const crosses = gaps.slice(i + 1, i + k.length).some(Boolean),
+        starts = !i || gaps[i] || !/[가-힣a-z0-9]/.test(out[i - 1]);
+      if (k.length < 3 && crosses && !starts) continue;
+      if (
+        k === "의사" &&
+        (out[i - 1] === "문" ||
+          /^의사(결정|소통|표현|전달)/.test(out.slice(i)))
+      )
+        continue;
+      if (k === "통계" && out[i - 1] === "교") continue;
+    }
+    return from[i];
+  }
+  return -1;
+}
+const wordHit = (text, k) => matchAt(text, k) >= 0;
 const findTrack = (n) => tracks.find((t) => canon(t[0]) === canon(n)),
   majorNames = tracks.map((t) => t[0]);
 const attrs = ["first", "second", "year", "admit", "route"],
@@ -338,10 +375,27 @@ function rawSemesters(c) {
   if (t.includes("1/2") || t.includes("1,2")) return [1, 2];
   return [1, 2].filter((n) => t.includes(n + "학기") || t.endsWith("-" + n));
 }
+// 2026 guidebook p.9 lists the same four required subjects as the 24학번 table.
+// p.171 says most are enrolled automatically for freshmen.
+function requiredCourses(...majors) {
+  const v = prof();
+  if (v.year !== "2026" || v.admit !== "신입학") return [];
+  const names = [plan.trackContext?.entryUnit, v.first, v.second, ...majors];
+  if (names.some((n) => n && (TR.global(n) || TR.plus(n)))) return [];
+  return catalog.filter((c) => c[2] === "교양필수" && c[8] === "24학번");
+}
+const autoEnrolled = (c) => !c[0].includes("이마기난스");
+const requiredMemo = (c) =>
+  "2026 가이드북 교양필수 · " +
+  (autoEnrolled(c)
+    ? "대부분 자동으로 신청돼요. 신청 내역을 확인하세요"
+    : "듣는 학기를 학교에서 확인하세요") +
+  " · 학점은 성적표로 확인";
+const unitOf = (n) => (findTrack(n)?.[2] ? TR.unit(n) : "");
 let showAllCourses = false,
   courseGroups = new Map();
 function otherCohort(c) {
-  if (fromRow(c) !== 5) return false;
+  if (fromRow(c) !== 5 || requiredCourses().includes(c)) return false;
   const range = c[8].match(/(\d{2})(?:~(\d{2}))?학번/);
   const year = +prof().year.slice(-2);
   return !!range && (year < +range[1] || year > +(range[2] || range[1]));
@@ -354,6 +408,8 @@ function search() {
   const subject = Object.entries(TR.P.foundation).find(
     ([code]) => canon(code) === q,
   );
+  const required = /^(1학년)?(교양필수|교필)$/.test(q),
+    words = q === "코딩" ? [q, "프로그래밍"] : [q];
   const term = $("cterm").selectedIndex,
     targetOnly = $("targetOnly").selectedIndex,
     starter =
@@ -374,7 +430,9 @@ function search() {
         (m === "my"
           ? [prof().first, prof().second].map(canon).includes(canon(c[1]))
           : canon(m) === canon(c[1]))) &&
-      (canon(c[0] + c[1] + c[7] + c[8]).includes(q) ||
+      ((required
+        ? c[2] === "교양필수"
+        : words.some((w) => canon(c[0] + c[1] + c[7] + c[8]).includes(w))) ||
         (subject && canon(c[0]) === canon(subject[1]))),
   );
   const unknown = targetOnly
@@ -388,7 +446,9 @@ function search() {
         ? 0
         : 1;
   const noviceRank = (c) =>
-    difficulty(c) * 2 + (canon(c[0]).includes(q) ? 0 : 1);
+    difficulty(c) * 2 + (words.some((w) => canon(c[0]).includes(w)) ? 0 : 1);
+  const firstCoding = (c) =>
+    Number(words.length > 1 && term < 2 && fromRow(c) === 8);
   if (targetOnly)
     results = results.filter((c) => book.info(c).slots.includes(term));
   const preferred = [prof().first, prof().second].filter(Boolean);
@@ -417,6 +477,7 @@ function search() {
         ? Number(canon(b[7]).includes(q)) - Number(canon(a[7]).includes(q))
         : 0) ||
       Number(canon(b[0]) === q) - Number(canon(a[0]) === q) ||
+      firstCoding(b) - firstCoding(a) ||
       (q && term < 2 ? noviceRank(a) - noviceRank(b) : 0) ||
       rank(a) - rank(b) ||
       priority(a) - priority(b) ||
@@ -424,9 +485,16 @@ function search() {
   );
   if (starter) {
     const sample = [],
-      seen = new Set();
+      seen = new Set(),
+      home = new Set(
+        [plan.trackContext?.entryUnit, ...preferred.map(unitOf)].filter(
+          Boolean,
+        ),
+      ),
+      mine = (c) => !home.size || home.has(unitOf(c[1]));
     for (const c of results) {
       if (
+        !mine(c) ||
         !book.info(c).slots.includes(term) ||
         seen.has(canon(c[0])) ||
         !book.allowed(c, term)
@@ -436,8 +504,10 @@ function search() {
       seen.add(canon(c[0]));
       if (sample.length === 4) break;
     }
+    const required = term < 2 ? requiredCourses() : [];
     const general = results
       .filter((c) => {
+        if (required.length) return required.includes(c);
         const match = c[8].match(/(\d{2})(?:~(\d{2}))?학번/);
         const yr = +prof().year.slice(-2);
         return (
@@ -447,8 +517,14 @@ function search() {
           yr <= +(match[2] || match[1])
         );
       })
-      .slice(0, 2);
-    results = sample.concat(general);
+      .slice(0, required.length || 2);
+    // Before a department is known, only the shared first-year subjects are certain.
+    results = home.size ? sample.concat(general) : general.concat(sample);
+    if (!results.length)
+      results = catalog
+        .filter((c) => [1, 8].includes(fromRow(c)) && mine(c))
+        .sort((a, b) => priority(a) - priority(b) || noviceRank(a) - noviceRank(b))
+        .slice(0, 4);
   }
   const shortcuts = $("courseIdeas");
   shortcuts.replaceChildren();
@@ -471,12 +547,10 @@ function search() {
   const related = {
     글쓰기: "사고와 표현",
     컴프: "컴퓨터프로그래밍",
-    교필: "교양필수",
   }[q];
   if (typeof related === "string") {
     btn(shortcuts, "관련 과목 찾기 · " + related, () => {
-      $("cq").value = related === "교양필수" ? "" : related;
-      if (related === "교양필수") $("cmajor").value = "교양";
+      $("cq").value = related;
       search();
     });
   }
@@ -524,22 +598,12 @@ function search() {
       search();
     });
   if (starter) {
-    const choices = el(shortcuts, "details", "", "courseOptions");
-    el(choices, "summary", "교양·전체 자료");
-    if (!results.some((c) => fromRow(c) === 5))
+    if (!results.some((c) => fromRow(c) === 5) && term < 2)
       el(
-        choices,
+        shortcuts,
         "small",
         prof().year + "학번 교양 기준 미확인 · 타 학번 자료는 참고용",
       );
-    btn(choices, "학번별 교양 자료", () => {
-      $("cmajor").value = "교양";
-      search();
-    });
-    btn(choices, "전체 자료 보기", () => {
-      showAllCourses = true;
-      search();
-    });
   } else
     btn(shortcuts, "내 학기 예시", () => {
       $("clearQuery").click();
@@ -548,14 +612,12 @@ function search() {
     });
   const examples = [...new Set([...preferred, ...interested])].slice(0, 4);
   if (!m && !q && !t) {
-    el(
-      shortcuts,
-      "small",
-      examples.length ? "내 전공과 관심 활동에서 이어서 찾기" : "",
-    );
-    for (const label of examples.length
-      ? examples
-      : ["기초", "디자인", "데이터", "영어", "경영"]) {
+    if (examples.length) el(shortcuts, "small", "이어서 찾기");
+    btn(shortcuts, "1학년 교양필수", () => {
+      $("cq").value = "교양필수";
+      search();
+    });
+    for (const label of examples.length ? examples : ["기초"]) {
       btn(shortcuts, label, () => {
         if (examples.length) $("cmajor").value = label;
         else $("cq").value = label;
@@ -573,6 +635,7 @@ function search() {
   results = Array.from(groups.values(), (g) => g[0]);
   offset = 0;
   $("matches").replaceChildren();
+  paintFilters();
   $("found").textContent = results.length
     ? (starter ? "추천 예시 " : "검색 결과 ") +
       results.length.toLocaleString("ko-KR") +
@@ -600,7 +663,24 @@ function search() {
     });
   appendResults();
 }
+function paintFilters() {
+  const on = ["cmajor", "ctype", "offered", "targetOnly"]
+    .map((id) => $(id))
+    .filter((s) => s.selectedIndex > 0)
+    .map((s) => s.selectedOptions[0].textContent);
+  $("filterLabel").textContent = on.length
+    ? "필터 · " + on.join(", ")
+    : "필터";
+}
 function courseKey(c) {
+  // One subject listed for several tracks is one card. Projects, coded sections,
+  // and yearly general-education tables stay separate.
+  if (
+    [1, 2, 8].includes(fromRow(c)) &&
+    findTrack(c[1])?.[2] &&
+    !/캡스톤|종합설계|졸업작품|포트폴리오/.test(c[0])
+  )
+    return "name:" + canon(c[0]) + "|" + c[7].split(" ")[0];
   // Only collapse identical coded sections. Section suffixes and different sources remain accessible.
   return c[7]
     ? JSON.stringify([
@@ -616,6 +696,9 @@ function courseKey(c) {
 function appendResults() {
   const term = $("cterm").selectedIndex;
   for (let c of results.slice(offset, offset + 15)) {
+    const group = courseGroups.get(courseKey(c)) || [c],
+      owners = [...new Set(group.map((x) => x[1]))],
+      saved = [prof().first, prof().second].filter(Boolean);
     let item = el($("matches"), "div", "", "result"),
       info = el(item, "div", "");
     info.prepend(visuals.art(visuals.subject(c[0] + " " + c[1])));
@@ -632,26 +715,44 @@ function appendResults() {
       );
     if (/캡스톤|종합설계|졸업작품|포트폴리오/.test(c[0]))
       el(info, "small", "프로젝트 · 대상 학년 확인");
+    const required = requiredCourses().includes(c);
     if (fromRow(c) === 5)
       el(
         info,
         "strong",
-        c[8] +
-          (otherCohort(c)
-            ? " 자료 · 다른 학번 참고용"
-            : " 자료 · 내 학번 적용 여부 확인"),
+        required
+          ? "2026 가이드북 교양필수"
+          : c[8] +
+              (otherCohort(c)
+                ? " 자료 · 다른 학번 참고용"
+                : " 자료 · 내 학번 적용 여부 확인"),
       );
+    if (!required)
+      el(
+        info,
+        "strong",
+        fromRow(c) === 2
+          ? "교수진 예시 · 개설 근거 아님"
+          : a.times.includes(book.exact(term))
+            ? "편성 확인"
+            : c[2],
+      );
+    el(info, "b", c[0]);
+    let owner = null;
     el(
       info,
-      "strong",
-      fromRow(c) === 2
-        ? "교수진 예시 · 개설 근거 아님"
-        : a.times.includes(book.exact(term))
-          ? "편성 확인"
-          : c[2],
+      "small",
+      c[1] +
+        (owners.length > 1 ? " 외 " + (owners.length - 1) + "개 전공" : "") +
+        (c[6] ? " · " + c[6] + "학점" : "") +
+        (required ? " (이전 학번 표)" : ""),
     );
-    el(info, "b", c[0]);
-    el(info, "small", c[1] + (c[6] ? " · " + c[6] + "학점" : ""));
+    if (owners.length > 1 && !owners.some((n) => saved.includes(n))) {
+      const label = el(info, "label", "인정받을 전공", "courseOwner");
+      owner = el(label, "select", "");
+      owner.add(new Option("나중에 정하기", ""));
+      owners.forEach((n) => owner.add(new Option(n, n)));
+    }
     el(
       info,
       "small",
@@ -687,7 +788,7 @@ function appendResults() {
       else el(about, "small", summary);
     }
     if (book.info(c).ref === 252) refBtn(about, 252, 147, "가이드북 선수 근거");
-    refBtn(item, c[3], c[4] || 1, c[4] ? "원문 " + c[4] + "쪽" : "원문");
+    refBtn(about, c[3], c[4] || 1, c[4] ? "원문 " + c[4] + "쪽" : "원문");
     const moreSources = courseGroups.get(courseKey(c))?.slice(1);
     if (moreSources?.length) {
       const details = el(info, "details", "");
@@ -700,7 +801,10 @@ function appendResults() {
         refBtn(details, other[3], other[4] || 1, courseLabel(other));
     }
     const add = btn(item, "계획에 추가", () => {
-      const added = enroll(c);
+      const added = enroll(
+        (owner?.value && group.find((x) => x[1] === owner.value)) || c,
+        owner && !owner.value,
+      );
       if (added === null) return;
       $("ctlNotice").hidden = !added;
       updateAdded();
@@ -745,6 +849,7 @@ function appendResults() {
     });
     add.classList.add("addCourseRow");
     add._course = c;
+    add._group = group;
   }
   updateAdded();
   offset += 15;
@@ -765,9 +870,17 @@ function updateAdded() {
     );
     const exact =
       row &&
-      (row.sourceKey
-        ? row.sourceKey === JSON.stringify(c.slice(0, 5))
-        : row.major === c[1] && row.ref === c[3] && row.page === (c[4] || 1));
+      ((row.kind === "교양" &&
+        canon(row.task) === canon(c[0]) &&
+        requiredCourses().includes(c)) ||
+        (row.sourceKey
+          ? b._group.some(
+              (x) => row.sourceKey === JSON.stringify(x.slice(0, 5)),
+            )
+          : b._group.length > 1 ||
+            (row.major === c[1] &&
+              row.ref === c[3] &&
+              row.page === (c[4] || 1))));
     b.parentElement.querySelector(".sameSource")?.remove();
     if (row && !exact) {
       const info = b.parentElement.firstElementChild;
@@ -782,7 +895,7 @@ function updateAdded() {
       btn(group, "기존 기록에서 귀속 확인", () => window.seeActivity(row));
     }
     b.textContent = exact
-      ? "✓ 이 자료로 담음"
+      ? "✓ 담음"
       : row
         ? "동일 과목 확인 필요"
         : otherCohort(c)
@@ -813,7 +926,8 @@ $("clearQuery").onclick = () => {
       0;
   search();
 };
-function enroll(c) {
+function enroll(c, undecided = false) {
+  const required = requiredCourses().includes(c);
   let term = $("cterm").selectedIndex;
   const sourceKey = JSON.stringify(c.slice(0, 5));
   const referenceOnly = otherCohort(c);
@@ -888,9 +1002,9 @@ function enroll(c) {
           : "전공",
     task: c[0],
     state: "계획",
-    memo: courseMemo(c, term),
+    memo: required ? requiredMemo(c) : courseMemo(c, term),
     amount: c[6],
-    major: track,
+    major: undecided ? "" : track,
     area:
       c[2] === "전공기초"
         ? "기초"
@@ -902,11 +1016,11 @@ function enroll(c) {
     code,
     sourceKey,
     courseName: c[0],
-    cohort: fromRow(c) === 5 ? c[8] : "",
+    cohort: fromRow(c) === 5 && !required ? c[8] : "",
     referenceOnly,
     sourceTime: book.exact(term),
-    ref: c[3],
-    page: c[4] || 1,
+    ref: required ? 252 : c[3],
+    page: required ? (autoEnrolled(c) ? 171 : 9) : c[4] || 1,
   };
   r.courseMemo = r.memo;
   r.facultyExample = c[2] === "교수진 교과 예시";
@@ -977,6 +1091,15 @@ function refHome(box) {
       });
   }
 }
+// "언제" questions look for the same topic's schedule.
+function askWhen(raw) {
+  const m = raw.match(
+    /^(.+?)(?:은|는|이|가)?언제(?:부터|까지)?(?:인가요|예요|에요|야|해|해요|하나요|돼|돼요|되나요|정해|정해요|정하나요|골라|골라요|신청해|신청해요|신청하나요)?$/,
+  );
+  if (!m) return "";
+  if (/트랙/.test(m[1])) return /변경/.test(m[1]) ? "트랙변경" : "트랙신청";
+  return m[1] === "수강신청" ? "수강신청일정" : m[1];
+}
 function searchRefs() {
   const raw = canon($("rq").value).replace(/[?？!.]+$/, "");
   const seasonal = raw.startsWith("계절학기");
@@ -991,6 +1114,7 @@ function searchRefs() {
       ["수강정정", "수강신청정정"],
       ["트랙변경하고싶어요", "트랙변경"],
     ]).get(raw) ||
+    askWhen(raw) ||
     raw.replace(/^(계절학기|정규학기)(?=재수강|수강신청정정)/, "");
   const shortcut = refQuestions.find(
     ([label]) => canon(label).replace(/[?？!]+$/, "") === input,
@@ -1005,6 +1129,9 @@ function searchRefs() {
             ? "전과"
             : input,
     id = $("refChoice").value;
+  const meaning = raw.match(
+    /^(비교과(?:포인트)?|학점)(?:이|가|은|는|이란|란)?(?:뭐야|뭐예요|뭔가요|무엇인가요|뭐임|뭐)?$/,
+  );
   let box = $("refsList");
   box.replaceChildren();
   $("refTopics").hidden = !id && !q;
@@ -1037,6 +1164,29 @@ function searchRefs() {
       rel: "noopener",
     });
     btn(box, "장학금 안내 보기", () => queryReference("장학금"));
+    return;
+  }
+  if (!id && meaning && raw !== "비교과포인트") {
+    const intro = el(box, "div", "", "strip");
+    if (meaning[1] === "학점") {
+      el(intro, "b", "학점은 수업을 마치면 쌓이는 공부량이에요.");
+      el(
+        intro,
+        "p",
+        "보통 한 학기에 최대 18학점까지 신청하고, 졸업에 필요한 학점을 채워요.",
+      );
+      refBtn(intro, 252, 171, "2026 가이드북 171쪽");
+      btn(intro, "내 졸업 학점 보기", () => go(3));
+    } else {
+      el(intro, "b", "비교과는 정규 수업 밖에서 하는 활동이에요.");
+      el(
+        intro,
+        "p",
+        "특강이나 멘토링에 참여하면 비교과 포인트를 받고, 졸업 요건에 쓰여요.",
+      );
+      btn(intro, "비교과 포인트 자료", () => queryReference("비교과 포인트"));
+      btn(intro, "내 졸업 점수 보기", () => go(3));
+    }
     return;
   }
   if (!id && q === "수강포기") {
@@ -1100,7 +1250,7 @@ function searchRefs() {
     btn(intro, "트랙 변경 알아보기", () => queryReference("트랙 변경"));
     return;
   }
-  if (!id && /^(장학금|장학)$/.test(q)) {
+  if (!id && /장학/.test(q)) {
     const intro = el(box, "div", "", "strip");
     el(intro, "b", "장학금 · 내게 맞는 공지 찾기");
     el(
@@ -1109,7 +1259,8 @@ function searchRefs() {
       "학교 공지사항에서 ‘장학’을 선택하고 신입생 신청 가능 여부, 신청 기간과 제출 서류를 확인하세요.",
     );
     schoolLink(intro, "학교 공지사항 열기", refs[142][1]);
-    el(box, "h3", "특정 대상과 제도에 관한 자료");
+    if (/^(장학금|장학)$/.test(q))
+      el(box, "h3", "특정 대상과 제도에 관한 자료");
   }
   const track = /트랙(신청|선택|변경)/.test(q);
   if (track && !id && q.includes("변경")) {
@@ -1224,7 +1375,7 @@ function searchRefs() {
         );
     }
     for (let [n, t, k] of found) {
-      let pos = q ? t.indexOf($("rq").value) : -1;
+      let pos = q ? matchAt(t, q, false) : -1;
       if (
         i === "142" &&
         /^(장학|장학금)$/.test(q) &&
@@ -1373,9 +1524,15 @@ function graduate() {
       );
     } else el(x, "small", "개별 확인");
   }
-  if (!accepted.length && plan.rows.length) {
+  const finished = plan.rows.find(
+    (r) => r.state === "완료" && units(r.kind) === "학점",
+  );
+  if (finished)
+    btn(box, finished.task + " 학점 입력", () =>
+      window.recordCredit(finished),
+    ).className = "creditNext";
+  else if (!accepted.length && plan.rows.length)
     btn(box, "담아 둔 활동 확인", () => go(0));
-  }
   if (yr > 2026 || a === 6) {
     text(
       "기준 미확인 · 소속 학부에 내 학번의 졸업학점과 전공별 필수 이수 기준을 문의하세요.",

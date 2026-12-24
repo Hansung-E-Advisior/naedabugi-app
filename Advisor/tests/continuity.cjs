@@ -251,6 +251,7 @@ const { chromium } = require("playwright-core"),
       );
     }
     await fill("cq", "AI");
+    if (!(await p.$eval("#courseFilters", (e) => e.open))) await p.click("#courseFilters summary");
     await sel("targetOnly", { index: 1 });
     await c("courseIdeas details summary");
     await has("courseIdeas", /원문/);
@@ -287,7 +288,7 @@ const { chromium } = require("playwright-core"),
     await rank("개발자");
     await p.locator("#ranks .actions button").nth(1).click();
     assert(await p.isDisabled("#generate"));
-    await hit("제1전공 고르기");
+    await hit("제1트랙 고르기");
     await p.locator("#ranks .actions button").nth(2).click();
     assert(!(await p.isDisabled("#generate")));
     await init();

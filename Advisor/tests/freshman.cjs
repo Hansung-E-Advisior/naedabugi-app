@@ -53,8 +53,10 @@ const { chromium } = require("playwright-core"),
     assert.equal(await p.inputValue("#task"), "전혀없는과목");
     await click("cancel");
     await nav("수업 찾기");
+    if (!(await p.$eval("#courseFilters", (e) => e.open))) await p.click("#courseFilters summary");
     await click("clearQuery");
     await p.fill("#cq", "컴퓨터프로그래밍");
+    if (!(await p.$eval("#courseFilters", (e) => e.open))) await p.click("#courseFilters summary");
     await p.selectOption("#ctype", { index: 8 });
     await p.locator("#matches .addCourseRow").first().click();
     assert(await p.locator("#matches .addCourseRow").first().isDisabled());
@@ -65,7 +67,8 @@ const { chromium } = require("playwright-core"),
     assert.equal((await rows())[0].state, "계획");
     await nav("오늘");
     await p.getByText("이 전공으로 계획 미리 보기 →").click();
-    await click("applyDraft");
+    await p.check("#saveMajor");
+    await click("saveFirst");
     assert.equal(await p.evaluate(() => prof().first), "빅데이터트랙");
     await p.locator(".receipt button").click();
     assert.equal(await p.evaluate(() => prof().first), "");

@@ -33,7 +33,8 @@ const { chromium } = require("playwright-core"),
     assert.equal(await p.inputValue("#majorA"), "시각디자인트랙");
     assert.equal(await p.evaluate(() => prof().first), "");
     await click("generate");
-    await click("applyDraft");
+    await p.check("#saveMajor");
+    await click("saveFirst");
     await check("plan");
     assert.equal(await p.evaluate(() => prof().first), "시각디자인트랙");
     await nav("졸업 점검");

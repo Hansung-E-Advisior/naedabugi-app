@@ -30,6 +30,7 @@ const { chromium } = require("playwright-core"),
       /학부 권장/,
     );
     await p.fill("#cq", "데이터");
+    if (!(await p.$eval("#courseFilters", (e) => e.open))) await p.click("#courseFilters summary");
     await p.selectOption("#targetOnly", { index: 1 });
     assert(
       await p.evaluate(() =>

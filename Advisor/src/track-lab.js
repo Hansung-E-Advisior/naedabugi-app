@@ -125,6 +125,7 @@ function createTrackLab(R) {
     return selected;
   }
   let browse = false,
+    manual = false,
     offerPage = 0;
   function jumpTo(id) {
     const e = $(id);
@@ -157,7 +158,6 @@ function createTrackLab(R) {
       }),
     );
     if (unknown && !activity.size && !browse) {
-      btn(box, "일상 속 선택으로 찾기", () => $("toStart").click());
       btn(box, "조합 예시부터 보기", showExamples);
       return;
     }
@@ -635,6 +635,8 @@ function createTrackLab(R) {
       if (id === "second")
         el(diagram, "i", "").setAttribute("aria-hidden", "true");
       const item = btn(diagram, "", () => {
+        manual = true;
+        $("trackPick").hidden = R.plus($("entryUnit").value);
         $(id).focus();
         $(id).scrollIntoView({ block: "center" });
       });
@@ -663,7 +665,16 @@ function createTrackLab(R) {
       (c.trackMode === "change" ? " · 변경 검토" : "");
     $("practiceTracks").hidden = !!c.entryUnit || !!v.first;
     $("noUnit").hidden = !!c.entryUnit || browse || !!v.first;
-    $("trackPick").hidden = R.plus(c.entryUnit);
+    $("trackPick").hidden =
+      R.plus(c.entryUnit) ||
+      !(
+        c.entryUnit ||
+        v.first ||
+        v.second ||
+        browse ||
+        manual ||
+        pins.length
+      );
     $("trackIntro").hidden = R.plus(c.entryUnit);
     $("pickTitle").textContent = v.first ? label(v) : "직접 고르기";
     for (const id of [

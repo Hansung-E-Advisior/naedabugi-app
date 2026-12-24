@@ -725,6 +725,10 @@ function render() {
   );
   $("terms").classList.toggle("hasRecords", rows.length > 0);
   $("termKey").hidden = !rows.length;
+  $("filter").hidden = !rows.length;
+  $("choose").hidden = !rows.length && !plan.profile?.first;
+  $("addCourse").classList.toggle("primary", !!rows.length);
+  $("advisorStart").classList.toggle("primary", !rows.length);
   terms.forEach((t, i) => {
     let arr = rows.filter((r) => r.term === i),
       b = btn($("terms"), t, () => {
@@ -741,6 +745,7 @@ function render() {
         $("terms").children[i].focus();
       });
     b.setAttribute("aria-pressed", plan.term === i);
+    b.classList.toggle("later", i > 3 && !arr.length && plan.term !== i);
     if (rows.length) visuals.term(b, arr, maxActivities, done);
     el(
       b,
@@ -748,6 +753,7 @@ function render() {
       arr.length ? arr.filter(done).length + " / " + arr.length + " 완료" : "",
     );
   });
+  $("laterYears").hidden = !$("terms").querySelector(".later");
   $("semester").textContent = terms[plan.term];
   let box = $("activities");
   box.replaceChildren();
@@ -890,6 +896,11 @@ function render() {
   $("hint").textContent = "가상 활동 3건이 2학년 1학기 계획에 추가됩니다.";
 }
 $("filter").onchange = render;
+$("laterYears").onclick = () => {
+  const open = $("terms").classList.toggle("allYears");
+  $("laterYears").setAttribute("aria-expanded", String(open));
+  $("laterYears").textContent = open ? "3·4학년 접기" : "3·4학년 보기";
+};
 $("cancel").onclick = clearEdit;
 $("entry").onsubmit = (e) => {
   e.preventDefault();

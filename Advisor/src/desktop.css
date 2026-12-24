@@ -798,10 +798,10 @@
     margin: 14px 0 10px;
   }
   #plannerBody > .common progress::-webkit-progress-bar {
-    background: #49639b;
+    background: #dfe7f6;
   }
   #plannerBody > .common progress::-webkit-progress-value {
-    background: #8de4d8;
+    background: #315bcc;
   }
   #progressList progress::-webkit-progress-bar {
     background: #e8eef8;
@@ -1086,7 +1086,7 @@
 }
 #practiceDialog {
   width: min(660px, 88vw);
-  max-height: 84vh;
+  max-height: 94vh;
   padding: 26px 30px;
   border: 0;
   border-radius: 22px;

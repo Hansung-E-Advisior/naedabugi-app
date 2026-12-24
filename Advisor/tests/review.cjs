@@ -172,8 +172,8 @@ const { chromium } = require("playwright-core"),
     assert.equal(await val("majorA"), "");
     await sel("majorA", "SW융합학과");
     await c("generate");
-    await has("applyDraft", /활동만/);
-    await c("applyDraft");
+    assert.equal(await p.locator("#saveMajor").count(), 0);
+    await c("saveFirst");
     assert(!(await p.isVisible("#changeTrack")));
     await init();
     await nav(5);
@@ -189,11 +189,16 @@ const { chromium } = require("playwright-core"),
     await nav(5);
     await rank("웹 개발자");
     await c("generate");
+    if (!(await p.$eval("#laterTerms", (e) => e.open))) await p.click("#laterTerms summary");
     await c("allTerms");
+    if (!(await p.$eval("#laterTerms", (e) => e.open))) await p.click("#laterTerms summary");
     await c("allTerms");
-    await has("applyDraft", /전공만 저장/);
+    await p.check("#saveMajor");
+    await has("saveFirst", /전공만 저장/);
+    if (!(await p.$eval("#laterTerms", (e) => e.open))) await p.click("#laterTerms summary");
     await c("allTerms");
-    await c("applyDraft");
+    await p.check("#saveMajor");
+    await c("saveFirst");
     await c("toStart");
     await has("resumePlan b", /건 저장.*이번 학기 할 일.*1학년 1학기/);
     console.log("07, 09–12, 28 OK");
@@ -201,13 +206,17 @@ const { chromium } = require("playwright-core"),
     await nav(1);
     assert(!/24학번/.test(await p.innerText("#matches")));
     await fill("cq", "데이터");
+    if (!(await p.$eval("#courseFilters", (e) => e.open))) await p.click("#courseFilters summary");
     await sel("offered", { index: 1 });
     assert.match(
       await p.locator("#matches .result").first().innerText(),
       /교육과정 1학년/,
     );
+    if (!(await p.$eval("#courseFilters", (e) => e.open))) await p.click("#courseFilters summary");
     await c("clearQuery");
+    if (!(await p.$eval("#courseFilters", (e) => e.open))) await p.click("#courseFilters summary");
     await sel("cmajor", "교양");
+    if (!(await p.$eval("#courseFilters", (e) => e.open))) await p.click("#courseFilters summary");
     await sel("targetOnly", { index: 1 });
     await has("courseIdeas", /미표기/);
     await fill("cq", "사고와 표현");
@@ -215,14 +224,15 @@ const { chromium } = require("playwright-core"),
     assert.equal(await val("kind"), "교양");
     await c("cancel");
     await nav(1);
+    if (!(await p.$eval("#courseFilters", (e) => e.open))) await p.click("#courseFilters summary");
     await c("clearQuery");
     await fill("cq", "컴퓨터프로그래밍");
     await c("matches .addCourseRow");
     assert.equal(
-      await p.getByText("✓ 이 자료로 담음", { exact: true }).count(),
+      await p.getByText("✓ 담음", { exact: true }).count(),
       1,
     );
-    await has("matches", /귀속 확인/);
+    assert(!/동일 과목 확인 필요/.test(await p.innerText("#matches")));
     await c("ctlNotice");
     await p.getByText("수정 · 이동", { exact: true }).click();
     await sel("term", { index: 2 });
@@ -235,6 +245,7 @@ const { chromium } = require("playwright-core"),
     await c("toStart");
     await c("season button:last-child");
     await nav(0);
+    await c("laterYears");
     await p.locator("#terms button").nth(4).click();
     await c("addCourse");
     await fill("cq", "데이터");

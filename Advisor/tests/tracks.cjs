@@ -95,7 +95,7 @@ const { chromium } = require("playwright-core"),
     await sel("CTE0002", "B0 미만");
     assert(await p.isDisabled("#trackCommit"));
     await click("pairToPlan");
-    assert(await p.isDisabled("#applyDraft"));
+    assert(await p.isDisabled("#saveMajor"));
     await p.click('#barNav button[data-screen-index="2"]');
     await sel("CTE0002", "B0 이상");
     await p.check("#pinContext");

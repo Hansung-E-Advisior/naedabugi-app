@@ -109,6 +109,15 @@
     $("gradLabel").textContent = accepted
       ? "인정 내역 " + accepted + "건을 반영했어요."
       : "아래는 졸업 목표예요.";
+    const finished = plan.rows.filter(
+      (r) => r.state === "완료" && units(r.kind) === "학점",
+    ).length;
+    if (finished)
+      $("gradLabel").textContent =
+        "완료 " +
+        finished +
+        "건 · 학점을 입력하면 반영돼요." +
+        (accepted ? " 인정 " + accepted + "건은 반영했어요." : "");
     if (review.pending.length)
       $("gradLabel").textContent =
         "인정 반영 " +
@@ -174,6 +183,14 @@
       $("amount").focus();
       $("amount").select();
     }
+  };
+  // Completed work counts only after the transcript credit is recorded.
+  window.recordCredit = (row) => {
+    window.editCredit(row);
+    if (editing < 0 || plan.rows[editing] !== row) return;
+    $("state").value = "인정";
+    $("amount").focus();
+    $("amount").select();
   };
   window.seeActivity = (row) => {
     if (!plan.rows.includes(row)) return;

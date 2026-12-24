@@ -171,9 +171,8 @@ const { chromium } = require("playwright-core"),
     await c("experience .answer");
     await c("experience .answer");
     await hit("이 전공으로 계획 미리 보기 →");
-    await has("saveFirst", /교과 0건 · 비교과 1건/);
-    await inside("preview", "기초 수업 찾기");
-    assert.equal(await val("cq"), "기초");
+    await has("saveFirst", /1학년 1학기에 \d+건 담기/);
+    await has("preview", /사고와 표현/);
     await init();
     await setup();
     await sel("CTE0002", "B0 이상");
@@ -189,6 +188,7 @@ const { chromium } = require("playwright-core"),
     await nav(1);
     await fill("cq", "프로그래밍");
     assert(!(await text("matches")).startsWith("교수진 예시"));
+    if (!(await p.$eval("#courseFilters", (e) => e.open))) await p.click("#courseFilters summary");
     await sel("ctype", { index: 2 });
     await c("matches .addCourseRow");
     await nav(0);

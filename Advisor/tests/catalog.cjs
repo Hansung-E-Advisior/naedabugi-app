@@ -19,12 +19,16 @@ const { chromium } = require("playwright-core"),
       [6, 29],
       [7, 121],
     ]) {
+      if (!(await p.$eval("#courseFilters", (e) => e.open))) await p.click("#courseFilters summary");
       await p.selectOption("#ctype", { index: i });
       a.equal(await p.evaluate(() => results.length), n);
     }
+    if (!(await p.$eval("#courseFilters", (e) => e.open))) await p.click("#courseFilters summary");
     await p.selectOption("#ctype", { index: 3 });
+    if (!(await p.$eval("#courseFilters", (e) => e.open))) await p.click("#courseFilters summary");
     await p.selectOption("#offered", { index: 1 });
     a.equal(await p.evaluate(() => results.length), 116);
+    if (!(await p.$eval("#courseFilters", (e) => e.open))) await p.click("#courseFilters summary");
     await p.selectOption("#offered", { index: 2 });
     await p.fill("#cq", "V020038");
     a.equal(await p.evaluate(() => results.length), 4);
@@ -36,6 +40,7 @@ const { chromium } = require("playwright-core"),
     await p.locator("#matches .addCourseRow").first().click();
     a.equal(await p.locator(".activity").count(), 1);
     await p.click("#barNav button[data-screen-index='2']");
+    await p.click("#trackDiagram button");
     await p.selectOption("#first", "웹공학트랙");
     a(await p.locator("#second option[value=웹공학트랙]").isDisabled());
     a.equal(await p.inputValue("#second"), "");

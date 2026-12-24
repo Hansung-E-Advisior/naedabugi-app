@@ -17,20 +17,24 @@ const assert = require("node:assert/strict"),
       await p.evaluate(() => localStorage.removeItem("hsu-road-v1"));
       await p.reload();
       await click("advisorStart");
+      await click("openPlan");
     };
     await fresh();
     await choose("뷰티디자인학과");
     await click("generate");
+    if (!(await p.$eval("#laterTerms", (e) => e.open))) await p.click("#laterTerms summary");
     await click("allTerms");
     const pre = p
       .locator("#preview label")
       .filter({ hasText: "전공　뷰티필드스터디2" })
       .locator("input");
     await pre.uncheck();
-    await click("applyDraft");
+    if (await p.locator("#saveMajor").count()) await p.check("#saveMajor");
+    await click("saveFirst");
     assert.equal((await rows()).length, 0);
     await pre.check();
-    await click("applyDraft");
+    if (await p.locator("#saveMajor").count()) await p.check("#saveMajor");
+    await click("saveFirst");
     const a = await rows();
     assert.equal(a.find((x) => x.task.startsWith("뷰티필드스터디2")).term, 5);
     assert.equal(a.find((x) => x.task === "뷰티캡스톤디자인").term, 6);
@@ -40,8 +44,10 @@ const assert = require("node:assert/strict"),
     await p.fill("#baseYear", "2023");
     await p.selectOption("#bookPolicy", "strict");
     await click("generate");
+    if (!(await p.$eval("#laterTerms", (e) => e.open))) await p.click("#laterTerms summary");
     await click("allTerms");
-    await click("applyDraft");
+    if (await p.locator("#saveMajor").count()) await p.check("#saveMajor");
+    await click("saveFirst");
     const actual = (await rows()).filter((r) => r.kind === "전공");
     assert(
       actual.some(
@@ -53,8 +59,10 @@ const assert = require("node:assert/strict"),
     await fresh();
     await choose("웹공학트랙");
     await click("generate");
+    if (!(await p.$eval("#laterTerms", (e) => e.open))) await p.click("#laterTerms summary");
     await click("allTerms");
-    await click("applyDraft");
+    if (await p.locator("#saveMajor").count()) await p.check("#saveMajor");
+    await click("saveFirst");
     const w = await rows();
     for (const [n, i] of [
       ["웹 프로그래밍", 3],
@@ -93,8 +101,10 @@ const assert = require("node:assert/strict"),
     );
     await p.selectOption("#bookPolicy", "strict");
     await click("generate");
+    if (!(await p.$eval("#laterTerms", (e) => e.open))) await p.click("#laterTerms summary");
     await click("allTerms");
-    await click("applyDraft");
+    if (await p.locator("#saveMajor").count()) await p.check("#saveMajor");
+    await click("saveFirst");
     const z = (await rows()).filter((r) => r.kind === "전공");
     assert(z.every((r) => r.term < 2));
     assert.equal(z.find((r) => r.task === "테스트심화").term, 1);

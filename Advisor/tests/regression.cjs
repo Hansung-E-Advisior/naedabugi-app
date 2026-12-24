@@ -24,12 +24,14 @@ const { chromium } = require("playwright-core"),
     await p.screenshot({ path: "Advisor/tests/desktop.png" });
     await sel("majorB", "빅데이터트랙");
     await click("generate");
+    if (!(await p.$eval("#laterTerms", (e) => e.open))) await p.click("#laterTerms summary");
     await click("allTerms");
     await p.check("#includeVision");
     await p.locator("#preview .stage .label").first().click();
     await p.keyboard.press("Escape");
     await p.locator("#preview .stage input").first().uncheck();
-    await click("applyDraft");
+    await p.check("#saveMajor");
+    await click("saveFirst");
     let s = await state();
     assert.equal(s.profile.second, "빅데이터트랙");
     assert(s.vision.includes("웹 개발자"));
@@ -40,7 +42,8 @@ const { chromium } = require("playwright-core"),
     assert.equal(await p.inputValue("#job"), "웹 개발자");
     await click("generate");
     assert.equal(await p.locator("#preview .stage input").count(), 1);
-    await click("applyDraft");
+    await p.check("#saveMajor");
+    await click("saveFirst");
     await click("advisorStart");
     await click("generate");
     assert.equal(await p.locator("#preview .stage input").count(), 0);
@@ -63,7 +66,8 @@ const { chromium } = require("playwright-core"),
     assert.equal(await p.innerText("#ranks b:first-of-type"), "웹공학트랙");
     await p.selectOption("#begin", { index: 4 });
     await click("generate");
-    await click("applyDraft");
+    await p.check("#saveMajor");
+    await click("saveFirst");
     s = await state();
     assert(
       s.rows.slice(1).every((r) => r.term >= 4 && r.task !== s.rows[0].task),
@@ -82,7 +86,7 @@ const { chromium } = require("playwright-core"),
         $("majorA").value = o.value;
         $("majorA").onchange();
         $("generate").click();
-        if ($("applyDraft").disabled) {
+        if ($("saveMajor")?.disabled) {
           if (
             ![
               "창업트랙",
@@ -100,7 +104,8 @@ const { chromium } = require("playwright-core"),
         }
         if ($("laterTerms").querySelector("input:not(:checked)"))
           $("allTerms").click();
-        $("applyDraft").click();
+        $("saveMajor")?.click();
+        $("saveFirst").click();
         if (
           !plan.rows.length ||
           !validExtra(plan) ||
@@ -115,8 +120,9 @@ const { chromium } = require("playwright-core"),
     console.log("62 ok");
     await p.setViewportSize({ width: 375, height: 814 });
     await click("advisorStart");
-    await sel("scope", "컴퓨터공학부");
     await p.fill("#job", "데이터 분석가");
+    await click("rankNow");
+    await sel("scope", "컴퓨터공학부");
     await click("rankNow");
     console.log(await p.locator("#ranks b").allInnerTexts());
     await p.locator("#ranks .actions button").first().click();

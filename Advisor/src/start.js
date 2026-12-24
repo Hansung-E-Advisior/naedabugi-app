@@ -554,28 +554,19 @@ function startGuide(scenes) {
         action(talk, "1:1 상담 방법 보기", () => readDoc(252, 24));
       }
       if (d.like === 1 && exampleCourse) {
-        el(
-          stage,
-          "p",
-          "수업을 먼저 보고 생각해도 돼요. 방금 골랐던 ‘" +
-            topic +
-            "’와 관련된 예시예요.",
-        );
-        action(
-          stage,
-          "「" + exampleCourse[0] + "」 수업 살펴보기",
-          () => window.seeCourse(name, exampleCourse[0], state.term),
-          "outline",
-        );
+        el(stage, "p", "다른 상황을 해보거나 관련 수업부터 봐도 돼요.");
       }
+      const other = document.createElement("details");
+      other.className = "talkHelp";
+      el(other, "summary", "다른 방법");
       if (left) {
         const upcoming = Array.from(
           { length: count },
           (_, k) => (i + 1 + k) % count,
         ).find((k) => !state.done[k]);
-        el(stage, "p", "다른 상황에서 끌리는 일을 찾아볼 수도 있어요.");
-        el(stage, "div", "다음 상황\n" + scenes[upcoming].title, "sample");
-        action(stage, "같은 상황에서 다른 방법 보기", () => {
+        if (d.like !== 1)
+          el(stage, "p", "다음 상황 · " + scenes[upcoming].title);
+        action(other, "같은 상황에서 다른 방법 보기", () => {
           choice = 1 - d.pick;
           draw();
         });
@@ -613,12 +604,12 @@ function startGuide(scenes) {
           });
         }
       }
-      const talk = el(stage, "details", "", "talkHelp");
-      el(talk, "summary", "선생님과 이야기해 보고 싶어요");
+      stage.append(other);
+      const talk = other;
       el(
         talk,
         "p",
-        "“" +
+        "교수님이나 상담 선생님께 · “" +
           topic +
           "을 생각해 봤는데, 저한테 맞는지 모르겠어요. 직접 경험하려면 어디에서 시작할까요?”",
       );
@@ -631,6 +622,10 @@ function startGuide(scenes) {
       next,
       d.like ? "primary" : "link",
     );
+    if (d.like === 1 && exampleCourse)
+      action(nav, "「" + exampleCourse[0] + "」 수업 살펴보기", () =>
+        window.seeCourse(name, exampleCourse[0], state.term),
+      );
     action(nav, "내 답 바꾸기", () => {
       revising = true;
       draw();

@@ -299,3 +299,65 @@
 #experience .sample .nbArt {
   width: min(26%, 125px);
 }
+
+/* First views show one next step. Everything else stays one click away. */
+#plannerBody #terms:not(.allYears) .later,
+#advisor:not(.ranked) #scopeField,
+#advisor #rankNote:empty,
+#advisor #planMaker[hidden],
+#advisor #openPlan[hidden],
+#advisor #rankHelp[hidden],
+#plannerBody #laterYears[hidden],
+#advisor:has(.practiceStart) #fromGuide > .label,
+#preview .opt[hidden] {
+  display: none !important;
+}
+#advisor #openPlan {
+  margin-left: 14px;
+}
+#plannerBody #laterYears {
+  margin: 8px 0 16px;
+}
+#progressList .creditNext {
+  margin: 4px 0 14px;
+}
+#courseFilters {
+  margin: 10px 0;
+}
+#campus #courseFilters .fields {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+#campus #advisor:not(.ranked) .columns {
+  grid-template-columns: minmax(0, 1fr);
+}
+#campus .saveBox {
+  border-top: 1px solid #d8e2f0;
+  margin-top: 16px;
+  padding-top: 12px;
+}
+.saveBox > p:empty {
+  display: none;
+}
+.courseOwner {
+  display: block;
+  max-width: 280px;
+  margin: 6px 0;
+}
+@media (max-height: 790px) {
+  #practiceDialog {
+    padding-block: 18px;
+  }
+  #practiceDialog h2 {
+    margin: 10px 0 6px;
+  }
+}
+@media (min-width: 941px) {
+  #campus [data-view]:has(#cq) > .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 860px) {
+  #campus #rankNow {
+    margin-top: 14px;
+  }
+}
