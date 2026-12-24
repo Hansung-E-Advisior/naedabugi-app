@@ -896,11 +896,16 @@ function render() {
             : "선택한 활동을 삭제할까요?",
         )
       ) {
+        const place = [...$("activities").querySelectorAll(".activity")].indexOf(
+          block,
+        );
         plan.rows.splice(index, 1);
         if (editing === index) clearEdit();
         else if (editing > index) editing--;
         save();
         render();
+        const left = $("activities").querySelectorAll(".activity");
+        (left[Math.min(place, left.length - 1)] || $("semester")).focus();
       }
     });
   });

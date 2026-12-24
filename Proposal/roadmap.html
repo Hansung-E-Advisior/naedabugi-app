@@ -1,8 +1,8 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>내다부기 | 한성대 신입생 학기 계획</title><meta name="theme-color" content="#f7f9fe">
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>내다부기 | 한성대 신입생 학기 계획</title><meta name="theme-color" media="(min-width: 941px)" content="#f7f9fc"><meta name="theme-color" media="(max-width: 940px)" content="#102f45">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f5f7;color:#122e45;font:16px/1.55 "Apple SD Gothic Neo",system-ui;word-break:keep-all}main,header>div{width:min(94%,1090px);margin:auto}header{background:#112f48;color:white}header>div,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header>div{padding:14px 0}header b{font-size:22px}header span{color:#a5e6d9}h1{font-size:30px;margin:22px 0 0;letter-spacing:-1px}h2{margin:4px 0 10px;font-size:21px}p{margin:4px 0 12px}small{font-size:14px;color:#48637b}section,article{border:1px solid #d0dee6;background:white;border-radius:15px;padding:18px;margin:12px 0}article{margin:0}button,select,input{font:inherit;color:inherit;border:1px solid #bacdd8;background:white;border-radius:9px;padding:8px 13px}input{width:86px}button{cursor:pointer;font-weight:600}button:hover{border-color:#138474;background:#e3f5f0}button:focus-visible{outline:3px solid #f4a12a}button[aria-pressed=true],.primary{background:#0a675e;color:white;border-color:#0a675e}button.primary:hover{background:#124e4b}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.chosen{border:2px solid #148074;padding:17px}.common{background:#dff2ee;border:none;color:#0a514e}.warning{background:#fff0d9;border-color:#edc385;color:#7c4305}.pill{font-size:14px;padding:4px 10px;border-radius:8px;background:#e9eff5}.course{font-size:18px;font-weight:600;margin:12px 0 3px}.msg{font-weight:bold;margin-bottom:6px}a{color:#075487}footer{font-size:14px;color:#53697e;margin:18px 0}label{display:flex;align-items:center;gap:8px}#report{display:none} @media(max-width:700px){.grid{grid-template-columns:1fr}h1{font-size:24px}.row{gap:8px}}@media print{header,main{display:none}#report{display:block;padding:1cm;white-space:pre-wrap}}
 </style>
-<a class="skip" href="#campus">학사 자료로 바로가기</a><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden">
+<a class="skip" href="#campus">본문으로 바로가기</a><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden">
 <defs>
 <g id="nb-pin">
  <path fill="#ff774f" d="M0 16C-8 6-16-3-16-12a16 16 0 1 1 32 0C16-3 8 6 0 16Z"/>
@@ -132,10 +132,10 @@
 <header id=sidebar>
 <div class=brand><svg width="36" height="38" viewBox="0 0 40 40" aria-hidden=true><path d="M3 5Q14 4 18 12V35Q12 28 3 29Z" fill="#64d9bc"/><path d="M37 5Q26 4 22 12V35Q28 28 37 29Z" fill="#fff"/><path d="M20 7V2" stroke="#ffc15f" stroke-width="4"/></svg><b>내다부기<small>e-Advisor</small></b></div>
 <nav aria-label="주요 메뉴" id=siteNav>
-<button id=toStart>오늘</button>
+<a id=toStart href="#today">오늘</a>
 <div id=barNav></div>
 </nav>
-<details id=recordTools><summary>저장·복구와 인쇄</summary><div id=fileTools><small>내 기록</small><button id=backup>백업 저장</button><button id=restore>불러오기</button><input type=file id=file accept=".json" hidden><button id=planPrint>계획 인쇄</button><small id=status role=status></small></div></details>
+<details id=recordTools><summary>저장·복구와 인쇄</summary><div id=fileTools><small>내 기록</small><button id=backup>백업 저장</button><button id=restore>불러오기</button><input type=file id=file name=file accept=".json" hidden><button id=planPrint>계획 인쇄</button><small id=status role=status></small></div></details>
 <span hidden id=headTag></span>
 </header>
 
@@ -175,15 +175,15 @@
 <small role=status id=reachToast></small>
 <details id=reachOptions><summary id=reachSummary>내 알림과 설정</summary>
 <div id=reachMore></div>
-<div class=pref><label><input id=followPlan type=checkbox>수강 계획 점검</label><label><input id=followExplore type=checkbox>진로 탐색 제안</label><label><input id=followSchool type=checkbox>학사 일정 안내</label></div>
+<div class=pref><label><input id=followPlan name=followPlan type=checkbox>수강 계획 점검</label><label><input id=followExplore name=followExplore type=checkbox>진로 탐색 제안</label><label><input id=followSchool name=followSchool type=checkbox>학사 일정 안내</label></div>
 <small>이 기기에 저장한 기록으로 안내해요. 앱을 열거나 기록이 바뀌면 갱신돼요. 앱 밖에서 알림을 받으려면 캘린더에 일정을 추가하세요.</small>
 <div class=pref><button id=restoreReach>미룬 안내와 확인한 안내 다시 보기</button></div>
 </details>
 <dialog id=reachCalendar aria-labelledby=remTitle>
 <h2 id=remTitle>캘린더 알림 만들기</h2>
 <p id=remText></p>
-<label>다시 볼 날짜와 시간<input id=remDate type=datetime-local required></label>
-<div class=pref><label><input type=checkbox id=remRepeat>매주 한 번씩 총 4회</label></div>
+<label>다시 볼 날짜와 시간<input id=remDate name=remDate type=datetime-local required></label>
+<div class=pref><label><input type=checkbox id=remRepeat name=remRepeat>매주 한 번씩 총 4회</label></div>
 <small>선택한 시간에 알림을 요청하는 일정 파일을 만들어요. 파일을 캘린더에 추가하고 기기 알림을 켜 주세요. 이후 앱의 변경 사항은 반영되지 않아요. 메모와 학번은 포함하지 않아요.</small>
 <div class=pref><button id=remDownload class=primary>일정 파일 받기</button><button id=remCancel>닫기</button></div></dialog>
 </aside>
@@ -314,8 +314,8 @@
 body{font-family:"Apple SD Gothic Neo",system-ui,sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 #campus{margin:12px 0 20px;border-block:1px solid var(--line);background:white}
 #barNav{display:flex;flex-wrap:wrap;background:var(--ink);padding:0 10px}
-#barNav button{padding:14px 17px;color:#e0ecf2;border:0;border-radius:0;border-bottom:4px solid transparent;background:transparent}
-#barNav button:is(:hover,[aria-pressed=true]){border-color:#77dfc9;background:#21455c;color:white}
+#barNav a{padding:14px 17px;color:#e0ecf2;border:0;border-radius:0;border-bottom:4px solid transparent;background:transparent}
+#barNav a:is(:hover,[aria-current=page]){border-color:#77dfc9;background:#21455c;color:white}
 #campus [data-view]{padding:20px}
 #campus label,#assignment label{display:grid;gap:4px;min-width:0;font-size:14px;font-weight:600}
 #campus :is(select,input),#assignment select{min-width:0;width:100%;font-size:16px;background:white;font-weight:400}
@@ -341,14 +341,14 @@ body{font-family:"Apple SD Gothic Neo",system-ui,sans-serif;overflow-wrap:anywhe
 #road :is(button,input,select,textarea,summary,a):focus-visible{outline:3px solid #ce7200;outline-offset:2px}
 button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
 .skip{position:fixed;top:-100px;background:white;padding:10px;z-index:4}.skip:focus{top:4px}
-@media(max-width:700px){#campus .columns{grid-template-columns:minmax(0,1fr);gap:10px}#barNav{padding:0}#barNav button{flex:1 1 30%;font-size:14px;padding:10px 3px}#campus [data-view]{padding:13px}.fields{grid-template-columns:minmax(0,1fr)}#campus .meter{grid-template-columns:1fr 1fr}#campus .meter progress{grid-column:1/-1;max-width:none}}
+@media(max-width:700px){#campus .columns{grid-template-columns:minmax(0,1fr);gap:10px}#barNav{padding:0}#barNav a{flex:1 1 30%;font-size:14px;padding:10px 3px}#campus [data-view]{padding:13px}.fields{grid-template-columns:minmax(0,1fr)}#campus .meter{grid-template-columns:1fr 1fr}#campus .meter progress{grid-column:1/-1;max-width:none}}
 </style>
 <div id=campus>
 
 <div data-view="계획" id=overview><div class=row><div><b id=pairTitle></b><small id=counts></small></div><div class=actions><button id=planIntro>1분 체험</button><button class=primary id=advisorStart>계획 추천받기</button> <button id=choose>전공 선택하기</button><button id=changeTrack hidden>이수 중인 트랙 변경 검토</button></div><div id=ruleAlert role=status></div></div></div>
 <div data-view="교과목" hidden>
 <p class=sourceNote>계획에 담은 뒤 실제 개설과 수강신청은 학교에서 확인하세요.</p>
-<div class=fields><label>과목명 · 과목코드<input id=cq type=search autocomplete="off" placeholder="예) 데이터마이닝, 교양필수"></label><label>담을 학기<select id=cterm></select></label></div><details id=courseFilters><summary id=filterLabel>필터</summary><div class=fields><label>전공별 보기<select id=cmajor></select></label><label>자료 종류<select id=ctype><option>전체 자료</option><option>가이드 필수·기초</option><option>교수진 교과 예시</option><option>캡스톤 분반</option><option>연계전공</option><option>교양필수</option><option>융합교육과정</option><option>Micro Degree</option><option>편람·학부 교육과정</option></select></label><label>개설·권장 학기<select id=offered><option>전체 학기</option><option>1학기</option><option>2학기</option><option>학기 미표기</option></select></label><label>권장 시기<select id=targetOnly><option>모든 학년</option><option>담을 학기와 일치</option></select></label></div><button id=clearQuery>전체 보기</button></details>
+<div class=fields><label>과목명 · 과목코드<input id=cq name=cq type=search autocomplete="off" placeholder="예) 데이터마이닝, 교양필수…"></label><label>담을 학기<select id=cterm name=cterm></select></label></div><details id=courseFilters><summary id=filterLabel>필터</summary><div class=fields><label>전공별 보기<select id=cmajor name=cmajor></select></label><label>자료 종류<select id=ctype name=ctype><option>전체 자료</option><option>가이드 필수·기초</option><option>교수진 교과 예시</option><option>캡스톤 분반</option><option>연계전공</option><option>교양필수</option><option>융합교육과정</option><option>Micro Degree</option><option>편람·학부 교육과정</option></select></label><label>개설·권장 학기<select id=offered name=offered><option>전체 학기</option><option>1학기</option><option>2학기</option><option>학기 미표기</option></select></label><label>권장 시기<select id=targetOnly name=targetOnly><option>모든 학년</option><option>담을 학기와 일치</option></select></label></div><button id=clearQuery>전체 보기</button></details>
 <div id=courseIdeas class=actions></div><div class=row><span id=found role=status></span><button id=ctlNotice hidden>담은 학기 보기 →</button></div><div id=matches></div><button id=more>다음 15개 보기</button>
 </div>
 <div data-view="전공 비교" hidden>
@@ -357,27 +357,27 @@ button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
 <div id=trackSaved class=strip></div>
 <div id=trackSettings>
 <div class=row><h3>입학 정보</h3><button id=noUnit>학부를 몰라요</button></div>
-<div class=fields><label>입학한 학부·학과<select id=entryUnit></select></label><label>지금 다니는 학기<select id=standing></select></label></div>
-<label id=globalConfirm hidden><input type=checkbox id=globalEligible> 글로벌인재대학 소속 외국인 학생으로 신청 대상임을 확인했습니다.</label><details id=trackExtra><summary id=extraTitle></summary><div class=fields><label>주간·야간<select id=shift><option value="">아직 모름</option><option>주간</option><option>야간</option></select></label><label>지금 할 일<select id=trackMode><option value=choose>처음 선택하기</option><option value=change>기존 트랙 변경 검토</option></select></label>
-<label>입학 연도<select id=labYear></select></label><label>입학 유형<select id=labAdmit></select></label><label>전공 이수 방식<select id=labRoute></select></label></div>
+<div class=fields><label>입학한 학부·학과<select id=entryUnit name=entryUnit></select></label><label>지금 다니는 학기<select id=standing name=standing></select></label></div>
+<label id=globalConfirm hidden><input type=checkbox id=globalEligible name=globalEligible> 글로벌인재대학 소속 외국인 학생으로 신청 대상임을 확인했습니다.</label><details id=trackExtra><summary id=extraTitle></summary><div class=fields><label>주간·야간<select id=shift name=shift><option value="">아직 모름</option><option>주간</option><option>야간</option></select></label><label>지금 할 일<select id=trackMode name=trackMode><option value=choose>처음 선택하기</option><option value=change>기존 트랙 변경 검토</option></select></label>
+<label>입학 연도<select id=labYear name=labYear></select></label><label>입학 유형<select id=labAdmit name=labAdmit></select></label><label>전공 이수 방식<select id=labRoute name=labRoute></select></label></div>
 <small>융합전공Ⅰ은 두 트랙에서 각각 39학점을 이수하는 방식이에요. 학과나 입학 유형에 따라 기준이 달라요.</small></details>
 <p id=unitHint></p></div>
 <button id=practiceTracks>공대생 체험</button><div id=trackOffers></div><div id=trackPick>
 <div class=row><h3 id=pickTitle tabindex=-1>직접 고르기</h3><button id=backOffers>다른 조합 보기</button></div>
 <div id=trackSteps class=actions><button id=fastPreview class=primary>이번 학기 계획 미리 보기</button><button id=seeConditions>선택 조건 확인</button><button id=seeCareer>수업과 진로 보기</button></div>
-<div class=fields><label>제1트랙 · 주로 배울 분야<select id=first></select></label><label>제2트랙 · 함께 배울 분야<select id=second></select></label></div>
+<div class=fields><label>제1트랙 · 주로 배울 분야<select id=first name=first></select></label><label>제2트랙 · 함께 배울 분야<select id=second name=second></select></label></div>
 <div id=pairMsg role=status></div><details id=morePairs><summary>함께 배울 다른 분야 보기</summary><div id=pairSuggestions></div></details>
 <h3 id=conditionTitle tabindex=-1>이 조합을 신청하려면?</h3><p id=gradeHelp>아직 수업을 듣지 않았다면 성적은 비워 두세요. 아래 과목을 먼저 확인하고, 조건을 못 채울 때를 대비해 다른 트랙도 생각해 두세요.</p>
 <div class=fields id=gradeFields>
-<label>컴퓨터프로그래밍 · CTE0001<select id=CTE0001></select></label>
-<label>웹프로그래밍기초 · CTE0002<select id=CTE0002></select></label>
-<label>창의융합전공설계<select id=selfGrade><option value="">미확인</option><option>이수 중</option><option>이수 완료</option><option>미이수</option></select></label>
-<label>대신 고를 트랙 (선택)<select id=fallbackTrack></select></label>
+<label>컴퓨터프로그래밍 · CTE0001<select id=CTE0001 name=CTE0001></select></label>
+<label>웹프로그래밍기초 · CTE0002<select id=CTE0002 name=CTE0002></select></label>
+<label>창의융합전공설계<select id=selfGrade name=selfGrade><option value="">미확인</option><option>이수 중</option><option>이수 완료</option><option>미이수</option></select></label>
+<label>대신 고를 트랙 (선택)<select id=fallbackTrack name=fallbackTrack></select></label>
 </div>
 <div id=trackCheck aria-live=polite></div>
 <div id=trackCareer tabindex=-1></div>
 <div id=trackImpact></div>
-<p id=saveHint>‘내 계획에 반영’하면 이 브라우저에 조합과 입력한 조건이 저장돼요. 학교 트랙 신청은 따로 해야 해요.</p><label><input type=checkbox id=pinContext> 비교함에 소속·학기·입력 성적도 함께 저장 (이 브라우저와 백업 파일)</label><div class=actions id=trackActions><button id=trackCommit class=primary>내 계획에 반영</button><button id=pairToPlan>이 조합으로 학기 계획 미리 보기 →</button><button id=pinTrack>비교함에 담기</button></div>
+<p id=saveHint>‘내 계획에 반영’하면 이 브라우저에 조합과 입력한 조건이 저장돼요. 학교 트랙 신청은 따로 해야 해요.</p><label><input type=checkbox id=pinContext name=pinContext> 비교함에 소속·학기·입력 성적도 함께 저장 (이 브라우저와 백업 파일)</label><div class=actions id=trackActions><button id=trackCommit class=primary>내 계획에 반영</button><button id=pairToPlan>이 조합으로 학기 계획 미리 보기 →</button><button id=pinTrack>비교함에 담기</button></div>
 <p id=trackStatus role=status></p><div id=trackPins></div>
 <details><summary>적용한 학교 기준과 예외</summary><div id=trackSources></div><p>2027학년도 1학기 선택 공지와 2026 트랙가이드북 기준입니다. 학사 개편, 추가 선발, 개인별 학점 인정 여부는 학교에 확인하세요. 주야 교차 선택과 실제 수업의 교차 수강은 별개예요.</p></details>
 </div>
@@ -386,12 +386,12 @@ button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
 </div>
 <div data-view="졸업 점검" hidden>
 <p class=sourceNote>‘인정’ 기록만 합산한 예상치예요. 졸업 여부는 학교에서 확인하세요.</p>
-<div class=fields><label>학번 기준 연도<select id=year></select></label><label>입학 유형<select id=admit><option>신입학</option><option>일반편입 3학년</option><option>학사편입 3학년</option><option>외국인편입 2학년</option><option>외국인편입 3학년</option><option>외국인편입 4학년</option><option>기타 · 별도 기준</option></select></label><label>이수 과정<select id=route><option>융합전공Ⅰ</option><option>융합전공Ⅱ</option><option>심화전공</option><option>창의융합대학 심화</option><option>단일 트랙 · 편입</option><option>기타 · 직접 확인</option></select></label><label>누적 평점 (선택)<input id=gpa type=number min=0 max=4.5 step=0.01 placeholder="미입력…" autocomplete="off"></label></div>
+<div class=fields><label>학번 기준 연도<select id=year name=year></select></label><label>입학 유형<select id=admit name=admit><option>신입학</option><option>일반편입 3학년</option><option>학사편입 3학년</option><option>외국인편입 2학년</option><option>외국인편입 3학년</option><option>외국인편입 4학년</option><option>기타 · 별도 기준</option></select></label><label>이수 과정<select id=route name=route><option>융합전공Ⅰ</option><option>융합전공Ⅱ</option><option>심화전공</option><option>창의융합대학 심화</option><option>단일 트랙 · 편입</option><option>기타 · 직접 확인</option></select></label><label>누적 평점 (선택)<input id=gpa name=gpa type=number min=0 max=4.5 step=0.01 placeholder="미입력…" autocomplete="off"></label></div>
 <div id=gradNext class=row><span id=gradLabel></span><div class=actions><button data-go=2>트랙 설계</button><button id=addCredit class=primary>이수 내역 기록</button></div></div><div id=progressList aria-live=polite></div><details><summary>졸업 기준 원문 보기</summary><div id=policy></div></details>
 </div>
 <div data-view="근거 자료" hidden>
 <p class=sourceNote>2026. 12. 21. 수집 기준 · 최신 규정은 학교 원문을 확인하세요.</p>
-<div class=fields><label>문서 제목 · 본문<input id=rq type=search placeholder="예) 트랙 선택, 장학금, 졸업" autocomplete="off"></label><label>자료 선택<select id=refChoice></select></label></div><div class=actions id=refTopics></div><div id=refsList></div><small class=archiveLink><a href="../HSP-Library/index.html">작업 폴더의 전체 자료실</a> ↗</small>
+<div class=fields><label>문서 제목 · 본문<input id=rq name=rq type=search placeholder="예) 트랙 선택, 장학금, 졸업…" autocomplete="off"></label><label>자료 선택<select id=refChoice name=refChoice></select></label></div><div class=actions id=refTopics></div><div id=refsList></div><small class=archiveLink><a href="../HSP-Library/index.html">작업 폴더의 전체 자료실</a> ↗</small>
 </div>
 <style>
 .actions,#signals{display:flex;flex-wrap:wrap;gap:7px}
@@ -412,7 +412,7 @@ button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
 @media(max-width:740px){#campus .advgrid{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div data-view="맞춤 추천" id=advisor hidden>
-<div class=columns><label>무엇에 관심이 있나요?<input id=job maxlength=48 placeholder="예) 그림, 웹 개발자"></label><label id=scopeField>학부<select id=scope><option value="">전체 학부·학과</option></select></label></div>
+<div class=columns><label>무엇에 관심이 있나요?<input id=job name=job maxlength=48 placeholder="예) 그림, 웹 개발자…" autocomplete="off"></label><label id=scopeField>학부<select id=scope name=scope><option value="">전체 학부·학과</option></select></label></div>
 <div id=signals aria-label="관심 분야"></div>
 <details id=rankHelp><summary>추천 기준</summary>2026 트랙가이드북의 전공 62개를 비교합니다. 직무와 관심 분야를 관련 검색어로 확장합니다. 웹 개발의 경우 웹공학·웹서버·클라우드 등을 사용합니다. 키워드마다 전공명 5점, 졸업 후 진로 4점, 교과목 3점, 역량 2점 중 가장 높은 항목 하나를 합산합니다. 희망 직무와 직접 일치한 단어는 두 배로 계산합니다. 완료·인정한 전공 과목은 과목당 3점씩 최대 9점입니다. 동점은 가이드북 순서로 표시합니다. 점수는 탐색용이며 선발 가능성을 뜻하지 않습니다. 제1트랙은 입학 모집단위, 제2트랙은 신청 자격과 제한을 따로 확인하세요.</details>
 <button id=rankNow class=primary>전공 찾기</button><div id=fromGuide></div><button id=openPlan class=label>트랙을 이미 골랐어요</button>
@@ -420,17 +420,17 @@ button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
 <div id=planMaker><details id=bookPanel><summary>수강편람 · 개설 학기와 선수과목 설정</summary>
 <p>2026학년도 융합교과와 1·2학기 캡스톤 편성표, 컴퓨터공학부 이수 과정, 트랙가이드북을 사용합니다. 새 편람은 이 브라우저에 파일로 등록합니다.</p>
 <div class=actions><a target="_blank" rel=noopener href="https://info.hansung.ac.kr/jsp_21/student/kyomu/siganpyo_aui.jsp?viewMode=oc">학교 시간표 조회 ↗</a><a target="_blank" rel=noopener href="sources/cse.png">컴퓨터공학부 이수 과정 ↗</a><button id=guideRule>필수 선수 근거</button></div>
-<div class=columns><label>1학년 1학기에 대응하는 연도<input type=number id=baseYear min=2010 max=2099></label><label>배치 범위<select id=bookPolicy><option value=all>교육과정과 추정 학기 포함</option><option value=strict>해당 연도·학기 편성 기록만</option></select></label></div>
+<div class=columns><label>1학년 1학기에 대응하는 연도<input type=number id=baseYear name=baseYear min=2010 max=2099></label><label>배치 범위<select id=bookPolicy name=bookPolicy><option value=all>교육과정과 추정 학기 포함</option><option value=strict>해당 연도·학기 편성 기록만</option></select></label></div>
 <small>입학 연도 기준으로 계산합니다. 휴학·편입 시 첫해를 조정하세요. 연속된 두 학기를 한 학년으로 봅니다. 이 설정은 과목 검색과 자동 생성에 적용됩니다.</small>
 <p>학교 자료를 아래 양식의 UTF-8 CSV로 정리해 불러오세요. 여러 필수 선수과목은 | 로 구분합니다. 같은 전공과 과목은 파일의 학기 목록을 우선합니다. 새 파일은 이전에 불러온 목록을 교체합니다.</p>
 <div class=actions><a href="data/offerings.csv" download>CSV 양식 받기</a><button id=clearBook>기본 자료로 복원</button></div>
-<label>개설 목록 불러오기<input type=file id=bookFile accept=".csv,text/csv"></label>
+<label>개설 목록 불러오기<input type=file id=bookFile name=bookFile accept=".csv,text/csv"></label>
 <div role=status id=bookStatus class=strip></div>
 </details>
 
 <div class=row><h3 aria-level=2>전공별 학기 계획 미리 보기</h3><button id=pairRules class=label>전공 선택 기준 보기 ↗</button></div>
 
-<div class=advgrid><label>제1트랙 후보<select id=majorA></select></label><label>제2트랙 후보<select id=majorB></select></label><label>계획 시작<select id=begin></select></label></div>
+<div class=advgrid><label>제1트랙 후보<select id=majorA name=majorA></select></label><label>제2트랙 후보<select id=majorB name=majorB></select></label><label>계획 시작<select id=begin name=begin></select></label></div>
 <div id=pairHint></div>
 <button class=primary id=generate>학기별 계획 미리 보기 →</button>
 </div><div id=preview></div>
@@ -440,20 +440,20 @@ button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
 <dialog id=reader aria-label="학교 자료"><div class=row><a id=original target=_blank rel=noopener hidden>원본 PDF 열기 ↗</a><a id=official target=_blank rel=noopener>학교 원문 ↗</a><button id=closeDoc>닫기</button></div><h2 id=docTitle></h2><pre id=docText></pre></dialog>
 <div id=plannerBody><section class=common><div class=row><b id=track></b><span id=summaryLine></span></div><progress id=bar aria-label="전체 활동 완료율" max=1 value=0></progress></section>
 <small id=termKey hidden>학기별 활동 수 · 진한 파랑은 완료</small><div id=terms aria-label="학기 선택"></div><button id=laterYears class=label aria-expanded=false>3·4학년 보기</button>
-<div id=workspace><section><div class=row><h2 id=semester></h2><select id=filter aria-label="활동 유형 필터"><option>전체 유형</option></select></div>
+<div id=workspace><section><div class=row><h2 id=semester tabindex=-1></h2><select id=filter name=filter aria-label="활동 유형 필터"><option>전체 유형</option></select></div>
 <div class=actions id=addButtons><button class=primary id=addCourse>수업 찾기</button><button id=addItem>직접 기록하기</button></div><div id=activities></div><button id=useDemo hidden>트랙 비교안의 3개 활동 가져오기</button><small id=hint></small></section>
 <section id=edit hidden><h2 id=editTitle>활동 추가</h2><small id=draftStatus role=status></small><form id=entry>
-<div class=pair><label>학기<select id=term></select></label><label>유형<select id=kind></select></label></div>
-<div class=pair id=majorFields><label>인정받을 전공<select id=assignment></select></label><label>이수 구분<select id=area><option>미지정</option><option>기초</option><option>필수</option><option>선택</option></select></label></div><label>활동명<input id=task required maxlength=90 placeholder="예) 웹 프로그래밍"></label>
-<div class=pair><label>진행 상태<select id=state><option>계획</option><option>신청</option><option>완료</option><option>인정</option></select></label><label id=unitLabel><span id=unit>학점</span><input id=amount type=number min=0 max=999 aria-describedby=amountHelp step=0.5 value=0 required></label></div>
-<label id=bulkLabel hidden><input type=checkbox id=bulkCredit> 성적표에서 별도 확인한 일괄 인정 학점 (편입 등)</label><small id=amountHelp role=status></small><small>성적표에서 확인한 수업은 ‘인정’을 선택해야 졸업 점검에 합산돼요.</small><small id=courseOrigin hidden style="white-space:pre-line"></small><label>메모 · 증빙 · 상담 질문<textarea id=memo maxlength=600 rows=2></textarea></label>
+<div class=pair><label>학기<select id=term name=term></select></label><label>유형<select id=kind name=kind></select></label></div>
+<div class=pair id=majorFields><label>인정받을 전공<select id=assignment name=assignment></select></label><label>이수 구분<select id=area name=area><option>미지정</option><option>기초</option><option>필수</option><option>선택</option></select></label></div><label>활동명<input id=task name=task required maxlength=90 placeholder="예) 웹 프로그래밍…" autocomplete="off"></label>
+<div class=pair><label>진행 상태<select id=state name=state><option>계획</option><option>신청</option><option>완료</option><option>인정</option></select></label><label id=unitLabel><span id=unit>학점</span><input id=amount name=amount type=number min=0 max=999 aria-describedby=amountHelp step=0.5 value=0 required></label></div>
+<label id=bulkLabel hidden><input type=checkbox id=bulkCredit name=bulkCredit> 성적표에서 별도 확인한 일괄 인정 학점 (편입 등)</label><small id=amountHelp role=status></small><small>성적표에서 확인한 수업은 ‘인정’을 선택해야 졸업 점검에 합산돼요.</small><small id=courseOrigin hidden style="white-space:pre-line"></small><label>메모 · 증빙 · 상담 질문<textarea id=memo name=memo maxlength=600 rows=2></textarea></label>
 <div class=row><button class=primary id=commit>활동 추가</button><button type=button id=cancel hidden>수정 취소</button></div>
 </form></section></div>
-<details id=visionMore><summary>졸업 후 5년 계획</summary><section id=future><label for=vision><b>졸업 후 5년 계획</b></label><textarea id=vision rows=3 maxlength=2000 placeholder="첫 직무, 배우고 싶은 기술, 5년 뒤 도전할 일을 적어 보세요."></textarea><small>현재 브라우저에만 저장됩니다. 다른 기기에서는 백업 파일을 불러오세요. 학번·연락처 등 개인정보는 입력하지 마세요.</small></section>
+<details id=visionMore><summary>졸업 후 5년 계획</summary><section id=future><label for=vision><b>졸업 후 5년 계획</b></label><textarea id=vision name=vision rows=3 maxlength=2000 placeholder="첫 직무, 배우고 싶은 기술, 5년 뒤 도전할 일을 적어 보세요."></textarea><small>현재 브라우저에만 저장됩니다. 다른 기기에서는 백업 파일을 불러오세요. 학번·연락처 등 개인정보는 입력하지 마세요.</small></section>
 </details></div></div><details id=demoMore><summary>예시로 살펴보기 · 두 전공의 시간표 비교</summary><div id=compare>
 <div class=row><h1>가상 예시 · 웹공학과 함께 선택할 전공</h1><button id=reset>비교 예시 초기화</button></div>
 <p>두 계획의 공통 과목은 유지하고, 달라지는 활동만 비교해 보세요.</p>
-<section class=row><label>관심 분야<select id=goal><option>서비스 데이터 분석</option><option>모바일 앱 개발</option></select></label><label>이번 학기 취득 점수<input type=number id=points min=0 max=200 step=1 value=180></label><button id=change aria-pressed=false>수업시간 변경 재현</button></section>
+<section class=row><label>관심 분야<select id=goal name=goal><option>서비스 데이터 분석</option><option>모바일 앱 개발</option></select></label><label>이번 학기 취득 점수<input type=number id=points name=points min=0 max=200 step=1 value=180></label><button id=change aria-pressed=false>수업시간 변경 재현</button></section>
 <section class=common><div class=row><b>두 계획 공통　 ·　 웹 프로그래밍　화 10:00–12:00</b><span>웹공학트랙　 /　 대표 계획에 유지</span></div></section>
 <div id=cards class=grid></div>
 <div aria-live=polite id=feedback></div>
@@ -543,7 +543,9 @@ summary:focus-visible {
   background: transparent;
   flex-wrap: nowrap;
 }
-#sidebar #siteNav button {
+#sidebar #siteNav a {
+  text-decoration: none;
+  letter-spacing: normal;
   display: flex;
   align-items: center;
   gap: 13px;
@@ -557,7 +559,7 @@ summary:focus-visible {
   color: #d0e2eb;
   flex: none;
 }
-#sidebar #siteNav button:hover {
+#sidebar #siteNav a:hover {
   background: #214255;
   color: white;
 }
@@ -566,7 +568,7 @@ summary:focus-visible {
   color: #103f3a;
   font-weight: 750;
 }
-#sidebar #siteNav button {
+#sidebar #siteNav a {
   transition: none;
 }
 #sidebar #fileTools {
@@ -951,7 +953,7 @@ main #startHome {
   #sidebar #barNav {
     display: contents;
   }
-  #sidebar #siteNav button {
+  #sidebar #siteNav a {
     font-size: 14px;
     padding: 6px;
     order: 0;
@@ -1720,7 +1722,7 @@ main #startHome {
   .brand path:nth-child(3) {
     stroke: #ff9651;
   }
-  #sidebar #siteNav button {
+  #sidebar #siteNav a {
     color: #485a76;
     font-weight: 600;
     min-height: 48px;
@@ -1729,26 +1731,26 @@ main #startHome {
     letter-spacing: -0.025em;
     border-radius: 11px;
   }
-  #sidebar #siteNav button:hover,
+  #sidebar #siteNav a:hover,
   #sidebar #fileTools button:hover {
     background: #f1f5ff;
     color: #203d9d;
   }
-  #sidebar #siteNav button[aria-current="page"] {
+  #sidebar #siteNav a[aria-current="page"] {
     background: #e7eeff;
     color: #244ec6;
     font-weight: 780;
   }
-  #sidebar #siteNav button[aria-current="page"] svg {
+  #sidebar #siteNav a[aria-current="page"] svg {
     stroke-width: 2.1;
   }
-  #barNav button:nth-child(3),
-  #barNav button:nth-child(6) {
+  #barNav a:nth-child(3),
+  #barNav a:nth-child(6) {
     position: relative;
     margin-top: 24px;
   }
-  #barNav button:nth-child(3):before,
-  #barNav button:nth-child(6):before {
+  #barNav a:nth-child(3):before,
+  #barNav a:nth-child(6):before {
     content: "";
     position: absolute;
     height: 1px;
@@ -2152,7 +2154,7 @@ main #startHome {
   }
 }
 @media screen and (min-width: 941px) {
-  #sidebar #siteNav button {
+  #sidebar #siteNav a {
     text-decoration: none;
   }
   #homeGrid .sceneCover {
@@ -2632,7 +2634,7 @@ main #startHome {
   }
   @media (prefers-reduced-motion: no-preference) {
     main button,
-    #sidebar #siteNav button {
+    #sidebar #siteNav a {
       transition:
         color 0.14s,
         background-color 0.14s,
@@ -3839,6 +3841,10 @@ main summary {
     );
   }
 }
+main summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 </style><div id=report></div>
 <dialog id=practiceDialog aria-labelledby=practiceTitle><div class=row><strong>1분 체험 · 일상에서 시작하기</strong><button id=practiceClose>오늘은 여기까지</button></div><h2 id=practiceTitle tabindex=-1></h2><div id=practiceBody></div></dialog>
 <script>
@@ -4877,11 +4883,16 @@ function render() {
             : "선택한 활동을 삭제할까요?",
         )
       ) {
+        const place = [...$("activities").querySelectorAll(".activity")].indexOf(
+          block,
+        );
         plan.rows.splice(index, 1);
         if (editing === index) clearEdit();
         else if (editing > index) editing--;
         save();
         render();
+        const left = $("activities").querySelectorAll(".activity");
+        (left[Math.min(place, left.length - 1)] || $("semester")).focus();
       }
     });
   });
@@ -5363,7 +5374,7 @@ function go(i) {
   if (i === 5) openAdvisor();
   window.showScreen?.(i);
 }
-panels.forEach((x, i) => btn($("barNav"), x.dataset.view, () => go(i)));
+panels.forEach((x) => el($("barNav"), "a", x.dataset.view));
 function openMode(mode) {
   go(2);
   $("trackMode").value = mode;
@@ -5658,6 +5669,7 @@ function otherCohort(c) {
   return !!range && (year < +range[1] || year > +(range[2] || range[1]));
 }
 function search() {
+  window.syncRoute?.();
   $("ctlNotice").hidden = true;
   let q = canon($("cq").value),
     m = $("cmajor").value,
@@ -6368,6 +6380,7 @@ function askWhen(raw) {
   return m[1] === "수강신청" ? "수강신청일정" : m[1];
 }
 function searchRefs() {
+  window.syncRoute?.();
   const raw = canon($("rq").value).replace(/[?？!.]+$/, "");
   const seasonal = raw.startsWith("계절학기");
   const input =
@@ -10471,7 +10484,7 @@ function startGuide(scenes) {
     document.querySelector(".skip").href = beginner ? "#experience" : "#campus";
     document.querySelector(".skip").textContent = beginner
       ? "오늘의 체험으로 바로가기"
-      : "학사 자료로 바로가기";
+      : "본문으로 바로가기";
     $("headTag").textContent = beginner
       ? "1학년 대학생활 안내"
       : "2026 학사 자료　 /　 8학기 계획";
@@ -11057,7 +11070,11 @@ function startGuide(scenes) {
   };
   document.body.append($("reader"));
   window.exitGuide = () => view(false);
-  $("toStart").onclick = () => view(true);
+  $("toStart").onclick = (e) => {
+    if (window.opensElsewhere?.(e)) return;
+    e.preventDefault();
+    view(true);
+  };
   $("planShortcut").onclick = () => {
     if (!plan.rows.length && editing < 0) {
       plan.term = state.term;
@@ -11738,6 +11755,9 @@ const lab=createTrackLab(TR);
     "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM16 8l-3 6-5 2 2-6z",
     "M3 10l9-7 9 7v11h-6v-7H9v7H3z",
   ];
+  // Modified clicks keep the browser's own behaviour, such as a new tab.
+  window.opensElsewhere = (e) =>
+    e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
   const controls = [...$("barNav").children, $("toStart")];
   controls.forEach((b, i) => {
     b.textContent = pages[i] || "오늘";
@@ -11747,7 +11767,12 @@ const lab=createTrackLab(TR);
         icons[i] +
         '"/></svg>',
     );
-    if (i < 6) b.onclick = () => navigate(i);
+    if (i < 6)
+      b.onclick = (e) => {
+        if (window.opensElsewhere(e)) return;
+        e.preventDefault();
+        navigate(i);
+      };
   });
   // Match DOM and keyboard navigation to the visual order.
   [2, 5, 1, 0, 3, 4].forEach((i) => {
@@ -11763,6 +11788,55 @@ const lab=createTrackLab(TR);
     "explore",
     "today",
   ];
+  controls.forEach((b, i) => (b.href = "#" + routes[i]));
+  // Search text and filters live in the address, so reload and links keep them.
+  const fields = {
+    1: { q: "cq", major: "cmajor", type: "ctype", when: "offered", for: "targetOnly" },
+    4: { q: "rq", doc: "refChoice" },
+  };
+  function hashFor(i) {
+    const query = new URLSearchParams();
+    for (const [key, id] of Object.entries(fields[i] || {})) {
+      const e = $(id);
+      if (e.tagName === "SELECT" ? e.selectedIndex > 0 : e.value.trim())
+        query.set(key, e.value);
+    }
+    // Results depend on the chosen semester as well as the filters.
+    const term = $("cterm").selectedIndex;
+    if (i === 1 && query.size && (query.has("for") || term !== currentTerm()))
+      query.set("term", term + 1);
+    return "#" + routes[i === -1 ? 6 : i] + (query.size ? "?" + query : "");
+  }
+  function restoreFields(i, query) {
+    if (!fields[i] || hashFor(i) === location.hash) return;
+    for (const [key, id] of Object.entries(fields[i])) {
+      const e = $(id),
+        value = query.get(key) || "";
+      if (e.tagName !== "SELECT") e.value = value.slice(0, 200);
+      else {
+        const at = [...e.options].findIndex((o) => o.value === value);
+        e.selectedIndex = value && at > 0 ? at : 0;
+      }
+    }
+    if (i === 1) {
+      const term = Number(query.get("term")) - 1;
+      if (Number.isInteger(term) && term >= 0 && term < terms.length)
+        chooseCourseTerm(term);
+      else if (query.size) chooseCourseTerm(currentTerm());
+      search();
+    } else searchRefs();
+  }
+  function readRoute() {
+    const [name, query] = location.hash.slice(1).split("?");
+    const at = routes.indexOf(name);
+    return { screen: at === 6 ? -1 : at, known: at >= 0, query: new URLSearchParams(query) };
+  }
+  window.syncRoute = () => {
+    if (historyMove || !fields[visible]) return;
+    try {
+      history.replaceState({ screen: visible }, "", hashFor(visible));
+    } catch {}
+  };
   let visible = -2,
     historyMove = false;
   function navigate(i) {
@@ -11797,7 +11871,6 @@ const lab=createTrackLab(TR);
     }
     controls.forEach((b, n) => {
       const active = n === (home ? 6 : i);
-      b.setAttribute("aria-pressed", active);
       if (active) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
     });
@@ -11811,7 +11884,7 @@ const lab=createTrackLab(TR);
     if (i === 0 && editing >= 0) $("edit").hidden = false;
     sync();
     if (!historyMove && was !== i) {
-      const url = "#" + routes[home ? 6 : i];
+      const url = hashFor(i);
       try {
         history[was === -2 ? "replaceState" : "pushState"](
           { screen: i },
@@ -12068,11 +12141,14 @@ const lab=createTrackLab(TR);
   window.showScreen = show;
   window.refreshShell = sync;
   window.addEventListener("popstate", (e) => {
-    const i = e.state?.screen;
-    if (!Number.isInteger(i) || i < -1 || i > 5) return;
+    const route = readRoute();
+    // Typed or pasted addresses have no saved state.
+    const i = Number.isInteger(e.state?.screen) ? e.state.screen : route.screen;
+    if (i < -1 || i > 5 || (!e.state && !route.known)) return;
     historyMove = true;
     try {
       navigate(i);
+      restoreFields(i, route.query);
     } finally {
       historyMove = false;
     }
@@ -12128,9 +12204,27 @@ const lab=createTrackLab(TR);
   $("rankNow").addEventListener("click", () => {
     $("rankNote").scrollIntoView({ block: "start" });
   });
-  const initial = routes.indexOf(location.hash.slice(1));
-  if (initial >= 0) navigate(initial === 6 ? -1 : initial);
-  else show($("startHome").hidden ? 0 : -1);
+  // Move focus without replacing the screen name in the address.
+  document.querySelector(".skip").onclick = (e) => {
+    e.preventDefault();
+    const target = visible === -1 ? $("experience") : $("screenTitle");
+    target.focus();
+    target.scrollIntoView({ block: "start" });
+  };
+  const initial = readRoute();
+  if (initial.known) {
+    historyMove = true;
+    navigate(initial.screen);
+    restoreFields(initial.screen, initial.query);
+    historyMove = false;
+    try {
+      history.replaceState(
+        { screen: visible },
+        "",
+        hashFor(visible),
+      );
+    } catch {}
+  } else show($("startHome").hidden ? 0 : -1);
 })();
 
 // Explicit reflections only. Two different settings are a prompt to compare,

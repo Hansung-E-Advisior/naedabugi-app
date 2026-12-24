@@ -64,7 +64,7 @@
   .brand path:nth-child(3) {
     stroke: #ff9651;
   }
-  #sidebar #siteNav button {
+  #sidebar #siteNav a {
     color: #485a76;
     font-weight: 600;
     min-height: 48px;
@@ -73,26 +73,26 @@
     letter-spacing: -0.025em;
     border-radius: 11px;
   }
-  #sidebar #siteNav button:hover,
+  #sidebar #siteNav a:hover,
   #sidebar #fileTools button:hover {
     background: #f1f5ff;
     color: #203d9d;
   }
-  #sidebar #siteNav button[aria-current="page"] {
+  #sidebar #siteNav a[aria-current="page"] {
     background: #e7eeff;
     color: #244ec6;
     font-weight: 780;
   }
-  #sidebar #siteNav button[aria-current="page"] svg {
+  #sidebar #siteNav a[aria-current="page"] svg {
     stroke-width: 2.1;
   }
-  #barNav button:nth-child(3),
-  #barNav button:nth-child(6) {
+  #barNav a:nth-child(3),
+  #barNav a:nth-child(6) {
     position: relative;
     margin-top: 24px;
   }
-  #barNav button:nth-child(3):before,
-  #barNav button:nth-child(6):before {
+  #barNav a:nth-child(3):before,
+  #barNav a:nth-child(6):before {
     content: "";
     position: absolute;
     height: 1px;
@@ -496,7 +496,7 @@
   }
 }
 @media screen and (min-width: 941px) {
-  #sidebar #siteNav button {
+  #sidebar #siteNav a {
     text-decoration: none;
   }
   #homeGrid .sceneCover {
@@ -976,7 +976,7 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     main button,
-    #sidebar #siteNav button {
+    #sidebar #siteNav a {
       transition:
         color 0.14s,
         background-color 0.14s,

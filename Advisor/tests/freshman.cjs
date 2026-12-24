@@ -11,7 +11,7 @@ const { chromium } = require("playwright-core"),
     const nav = (name) =>
         p
           .locator("#siteNav")
-          .getByRole("button", { name, exact: true })
+          .getByRole("link", { name, exact: true })
           .click(),
       pick = (n) => p.locator("#experience .answer").nth(n).click(),
       click = (id) => p.click("#" + id),

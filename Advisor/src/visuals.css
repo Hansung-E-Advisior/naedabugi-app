@@ -598,3 +598,7 @@ main summary {
     );
   }
 }
+main summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

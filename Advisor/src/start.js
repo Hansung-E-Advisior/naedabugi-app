@@ -52,7 +52,7 @@ function startGuide(scenes) {
     document.querySelector(".skip").href = beginner ? "#experience" : "#campus";
     document.querySelector(".skip").textContent = beginner
       ? "오늘의 체험으로 바로가기"
-      : "학사 자료로 바로가기";
+      : "본문으로 바로가기";
     $("headTag").textContent = beginner
       ? "1학년 대학생활 안내"
       : "2026 학사 자료　 /　 8학기 계획";
@@ -638,7 +638,11 @@ function startGuide(scenes) {
   };
   document.body.append($("reader"));
   window.exitGuide = () => view(false);
-  $("toStart").onclick = () => view(true);
+  $("toStart").onclick = (e) => {
+    if (window.opensElsewhere?.(e)) return;
+    e.preventDefault();
+    view(true);
+  };
   $("planShortcut").onclick = () => {
     if (!plan.rows.length && editing < 0) {
       plan.term = state.term;

@@ -12,7 +12,7 @@ const { chromium } = require("playwright-core"),
     const nav = (name) =>
         p
           .locator("#siteNav")
-          .getByRole("button", { name, exact: true })
+          .getByRole("link", { name, exact: true })
           .click(),
       click = (id) => p.click("#" + id);
     const check = async (screen) => {

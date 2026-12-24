@@ -105,7 +105,7 @@ function go(i) {
   if (i === 5) openAdvisor();
   window.showScreen?.(i);
 }
-panels.forEach((x, i) => btn($("barNav"), x.dataset.view, () => go(i)));
+panels.forEach((x) => el($("barNav"), "a", x.dataset.view));
 function openMode(mode) {
   go(2);
   $("trackMode").value = mode;
@@ -400,6 +400,7 @@ function otherCohort(c) {
   return !!range && (year < +range[1] || year > +(range[2] || range[1]));
 }
 function search() {
+  window.syncRoute?.();
   $("ctlNotice").hidden = true;
   let q = canon($("cq").value),
     m = $("cmajor").value,
@@ -1110,6 +1111,7 @@ function askWhen(raw) {
   return m[1] === "수강신청" ? "수강신청일정" : m[1];
 }
 function searchRefs() {
+  window.syncRoute?.();
   const raw = canon($("rq").value).replace(/[?？!.]+$/, "");
   const seasonal = raw.startsWith("계절학기");
   const input =

@@ -11,7 +11,7 @@ const { chromium } = require("playwright-core"),
     p.on("dialog", (d) => (accepted ? d.accept() : d.dismiss()));
     await p.goto(pathToFileURL(process.cwd() + "/Proposal/roadmap.html").href);
     await p.click("#planShortcut");
-    await p.click("#barNav button[data-screen-index='1']");
+    await p.click("#barNav [data-screen-index='1']");
     for (let [i, n] of [
       [3, 190],
       [4, 90],
@@ -39,14 +39,14 @@ const { chromium } = require("playwright-core"),
     await p.selectOption("#cterm", { index: 3 });
     await p.locator("#matches .addCourseRow").first().click();
     a.equal(await p.locator(".activity").count(), 1);
-    await p.click("#barNav button[data-screen-index='2']");
+    await p.click("#barNav [data-screen-index='2']");
     await p.click("#trackDiagram button");
     await p.selectOption("#first", "웹공학트랙");
     a(await p.locator("#second option[value=웹공학트랙]").isDisabled());
     a.equal(await p.inputValue("#second"), "");
     await p.selectOption("#second", "빅데이터트랙");
     await p.click("#trackCommit");
-    await p.click("#barNav button[data-screen-index='2']");
+    await p.click("#barNav [data-screen-index='2']");
     let [dl] = await Promise.all([
       p.waitForEvent("download"),
       p.click("#backup"),
@@ -63,7 +63,7 @@ const { chromium } = require("playwright-core"),
         prof().second,
       ]),
     );
-    await p.click("#barNav button[data-screen-index='4']");
+    await p.click("#barNav [data-screen-index='4']");
     await p.fill("#rq", "학사편입생");
     a((await p.innerText("#refsList")).includes("편입생 이수체계"));
     console.log("확인 완료");

@@ -17,6 +17,9 @@
     "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM16 8l-3 6-5 2 2-6z",
     "M3 10l9-7 9 7v11h-6v-7H9v7H3z",
   ];
+  // Modified clicks keep the browser's own behaviour, such as a new tab.
+  window.opensElsewhere = (e) =>
+    e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
   const controls = [...$("barNav").children, $("toStart")];
   controls.forEach((b, i) => {
     b.textContent = pages[i] || "오늘";
@@ -26,7 +29,12 @@
         icons[i] +
         '"/></svg>',
     );
-    if (i < 6) b.onclick = () => navigate(i);
+    if (i < 6)
+      b.onclick = (e) => {
+        if (window.opensElsewhere(e)) return;
+        e.preventDefault();
+        navigate(i);
+      };
   });
   // Match DOM and keyboard navigation to the visual order.
   [2, 5, 1, 0, 3, 4].forEach((i) => {
@@ -42,6 +50,55 @@
     "explore",
     "today",
   ];
+  controls.forEach((b, i) => (b.href = "#" + routes[i]));
+  // Search text and filters live in the address, so reload and links keep them.
+  const fields = {
+    1: { q: "cq", major: "cmajor", type: "ctype", when: "offered", for: "targetOnly" },
+    4: { q: "rq", doc: "refChoice" },
+  };
+  function hashFor(i) {
+    const query = new URLSearchParams();
+    for (const [key, id] of Object.entries(fields[i] || {})) {
+      const e = $(id);
+      if (e.tagName === "SELECT" ? e.selectedIndex > 0 : e.value.trim())
+        query.set(key, e.value);
+    }
+    // Results depend on the chosen semester as well as the filters.
+    const term = $("cterm").selectedIndex;
+    if (i === 1 && query.size && (query.has("for") || term !== currentTerm()))
+      query.set("term", term + 1);
+    return "#" + routes[i === -1 ? 6 : i] + (query.size ? "?" + query : "");
+  }
+  function restoreFields(i, query) {
+    if (!fields[i] || hashFor(i) === location.hash) return;
+    for (const [key, id] of Object.entries(fields[i])) {
+      const e = $(id),
+        value = query.get(key) || "";
+      if (e.tagName !== "SELECT") e.value = value.slice(0, 200);
+      else {
+        const at = [...e.options].findIndex((o) => o.value === value);
+        e.selectedIndex = value && at > 0 ? at : 0;
+      }
+    }
+    if (i === 1) {
+      const term = Number(query.get("term")) - 1;
+      if (Number.isInteger(term) && term >= 0 && term < terms.length)
+        chooseCourseTerm(term);
+      else if (query.size) chooseCourseTerm(currentTerm());
+      search();
+    } else searchRefs();
+  }
+  function readRoute() {
+    const [name, query] = location.hash.slice(1).split("?");
+    const at = routes.indexOf(name);
+    return { screen: at === 6 ? -1 : at, known: at >= 0, query: new URLSearchParams(query) };
+  }
+  window.syncRoute = () => {
+    if (historyMove || !fields[visible]) return;
+    try {
+      history.replaceState({ screen: visible }, "", hashFor(visible));
+    } catch {}
+  };
   let visible = -2,
     historyMove = false;
   function navigate(i) {
@@ -76,7 +133,6 @@
     }
     controls.forEach((b, n) => {
       const active = n === (home ? 6 : i);
-      b.setAttribute("aria-pressed", active);
       if (active) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
     });
@@ -90,7 +146,7 @@
     if (i === 0 && editing >= 0) $("edit").hidden = false;
     sync();
     if (!historyMove && was !== i) {
-      const url = "#" + routes[home ? 6 : i];
+      const url = hashFor(i);
       try {
         history[was === -2 ? "replaceState" : "pushState"](
           { screen: i },
@@ -347,11 +403,14 @@
   window.showScreen = show;
   window.refreshShell = sync;
   window.addEventListener("popstate", (e) => {
-    const i = e.state?.screen;
-    if (!Number.isInteger(i) || i < -1 || i > 5) return;
+    const route = readRoute();
+    // Typed or pasted addresses have no saved state.
+    const i = Number.isInteger(e.state?.screen) ? e.state.screen : route.screen;
+    if (i < -1 || i > 5 || (!e.state && !route.known)) return;
     historyMove = true;
     try {
       navigate(i);
+      restoreFields(i, route.query);
     } finally {
       historyMove = false;
     }
@@ -407,7 +466,25 @@
   $("rankNow").addEventListener("click", () => {
     $("rankNote").scrollIntoView({ block: "start" });
   });
-  const initial = routes.indexOf(location.hash.slice(1));
-  if (initial >= 0) navigate(initial === 6 ? -1 : initial);
-  else show($("startHome").hidden ? 0 : -1);
+  // Move focus without replacing the screen name in the address.
+  document.querySelector(".skip").onclick = (e) => {
+    e.preventDefault();
+    const target = visible === -1 ? $("experience") : $("screenTitle");
+    target.focus();
+    target.scrollIntoView({ block: "start" });
+  };
+  const initial = readRoute();
+  if (initial.known) {
+    historyMove = true;
+    navigate(initial.screen);
+    restoreFields(initial.screen, initial.query);
+    historyMove = false;
+    try {
+      history.replaceState(
+        { screen: visible },
+        "",
+        hashFor(visible),
+      );
+    } catch {}
+  } else show($("startHome").hidden ? 0 : -1);
 })();

@@ -96,7 +96,7 @@ const { chromium } = require("playwright-core"),
     assert(await p.isDisabled("#trackCommit"));
     await click("pairToPlan");
     assert(await p.isDisabled("#saveMajor"));
-    await p.click('#barNav button[data-screen-index="2"]');
+    await p.click('#barNav [data-screen-index="2"]');
     await sel("CTE0002", "B0 이상");
     await p.check("#pinContext");
     await click("pinTrack");
@@ -108,10 +108,10 @@ const { chromium } = require("playwright-core"),
     await click("trackCommit");
     await click("changeTrack");
     assert.equal(await p.inputValue("#trackMode"), "change");
-    await p.click('#barNav button[data-screen-index="0"]');
+    await p.click('#barNav [data-screen-index="0"]');
     await click("choose");
     assert.equal(await p.inputValue("#trackMode"), "choose");
-    await p.click('#barNav button[data-screen-index="0"]');
+    await p.click('#barNav [data-screen-index="0"]');
     await p.evaluate(() => {
       plan.rows = ["웹공학트랙", "빅데이터트랙"].map((major, i) => ({
         major,
@@ -127,7 +127,7 @@ const { chromium } = require("playwright-core"),
       render();
     });
     await p.reload();
-    await p.click('#barNav button[data-screen-index="2"]');
+    await p.click('#barNav [data-screen-index="2"]');
     assert.equal(await p.inputValue("#entryUnit"), "컴퓨터공학부");
     await sel("standing", "4");
     await sel("trackMode", "change");
@@ -136,7 +136,7 @@ const { chromium } = require("playwright-core"),
     assert((await txt("trackImpact")).includes("빅데이터기초"));
     assert.equal(await p.evaluate(() => prof().second), "빅데이터트랙");
     await click("trackCommit");
-    await p.click('#barNav button[data-screen-index="3"]');
+    await p.click('#barNav [data-screen-index="3"]');
     const grad = await txt("progressList");
     assert(grad.includes("3 / 78학점"));
     assert(grad.includes("6 / 130학점"));

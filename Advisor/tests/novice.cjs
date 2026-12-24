@@ -12,7 +12,7 @@ const { chromium } = require("playwright-core"),
     p.setDefaultTimeout(4000);
     const click = (id) => p.click("#" + id),
       value = (id) => p.inputValue("#" + id),
-      nav = (i) => p.click('#barNav button[data-screen-index="' + i + '"]');
+      nav = (i) => p.click('#barNav [data-screen-index="' + i + '"]');
     await p.goto(
       require("url").pathToFileURL(process.cwd() + "/Proposal/roadmap.html")
         .href,

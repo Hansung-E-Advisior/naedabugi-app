@@ -83,7 +83,9 @@ summary:focus-visible {
   background: transparent;
   flex-wrap: nowrap;
 }
-#sidebar #siteNav button {
+#sidebar #siteNav a {
+  text-decoration: none;
+  letter-spacing: normal;
   display: flex;
   align-items: center;
   gap: 13px;
@@ -97,7 +99,7 @@ summary:focus-visible {
   color: #d0e2eb;
   flex: none;
 }
-#sidebar #siteNav button:hover {
+#sidebar #siteNav a:hover {
   background: #214255;
   color: white;
 }
@@ -106,7 +108,7 @@ summary:focus-visible {
   color: #103f3a;
   font-weight: 750;
 }
-#sidebar #siteNav button {
+#sidebar #siteNav a {
   transition: none;
 }
 #sidebar #fileTools {
@@ -491,7 +493,7 @@ main #startHome {
   #sidebar #barNav {
     display: contents;
   }
-  #sidebar #siteNav button {
+  #sidebar #siteNav a {
     font-size: 14px;
     padding: 6px;
     order: 0;
