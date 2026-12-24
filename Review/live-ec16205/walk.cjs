@@ -1,0 +1,166 @@
+// Run with Chrome and playwright-core. Every scenario uses a new browser context.
+const {chromium}=require('playwright-core');
+const path=require('node:path');
+const fs=require('node:fs');
+const url=process.env.APP_URL || 'https://hansung-e-advisior.github.io/naedabugi-app/';
+const dir=path.resolve(process.env.OUT || path.join(__dirname,'shots'));
+fs.mkdirSync(dir,{recursive:true});
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome'});
+ const notes={}, errors=[];
+ let p;
+ async function fresh(width=1280,height=800){
+   if(p) await p.context().close();
+   p=await browser.newPage({viewport:{width,height},locale:'ko-KR',reducedMotion:'reduce'});
+   p.setDefaultTimeout(6000);
+   p.on('pageerror',e=>errors.push(e.message));
+   await p.goto(url,{timeout:25000});
+ }
+ const click=s=>p.locator(s).first().click();
+ const hit=name=>p.getByText(name,{exact:true}).first().click();
+ const nav=i=>click('#barNav [data-screen-index="'+i+'"]');
+ async function shot(name){
+   await p.waitForTimeout(250);
+   notes[name]=await p.evaluate(()=>({
+     route:location.hash, focus:document.activeElement.id||document.activeElement.tagName,
+     scroll:Math.round(scrollY), overflow:document.documentElement.scrollWidth-innerWidth,
+     results:document.querySelectorAll('#ranks [data-name]').length,
+     selected:document.querySelectorAll('#signals [aria-pressed=true]').length,
+     filter:document.querySelector('#offered').value
+   }));
+   await p.screenshot({path:path.join(dir,name+'.png')});
+   console.log(name,notes[name].route);
+ }
+ try{
+   await fresh();
+   await p.selectOption('#startUnit','컴퓨터공학부');
+   await click('#tryFirst');
+   await click('#experience .answer');
+   await hit('더 해보고 싶어요');
+   await shot('liked');
+   await click('#openExperienceCourse');
+   await shot('lesson');
+   await p.goBack();
+   await shot('return');
+   await hit('이 트랙으로 계획 미리 보기');
+   await shot('trial-plan');
+   await fresh();
+   await nav(5);
+   await click('#signals button');
+   await click('#rankNow');
+   await click('#ranks .checkEligibility');
+   await shot('pick');
+   await p.goBack();
+   await shot('candidates');
+   await click('#signals button');
+   await click('#signals button:nth-child(2)');
+   await shot('replace');
+   await p.fill('#job','게임');
+   await click('#rankNow');
+   await shot('mixed');
+   await p.fill('#job','');
+   await shot('empty-job');
+   await fresh();
+   await nav(1);
+   await p.fill('#cq','데이터');
+   await click('#confirmedOnly');
+   await shot('filtered');
+   await p.selectOption('#cterm',{index:1});
+   await shot('term2');
+   await p.reload();
+   await shot('term-reload');
+   await nav(4);
+   await click('.refQuestions button');
+   await click('.quickAnswer button:has-text("전체 자료")');
+   await p.goBack();
+   await shot('library-back');
+   await p.goBack();
+   await shot('library-back-twice');
+   await fresh(1024,700);
+   await shot('small');
+   await p.selectOption('#startUnit','컴퓨터공학부');
+   await click('#startBar button');
+   await shot('options');
+   await click('#trackOffers .pinGrid button');
+   await click('#generate');
+   await shot('preview');
+   await click('#saveMajor');
+   await shot('with-major');
+   await click('#saveFirst');
+   await shot('saved');
+   await p.reload();
+   await shot('saved-reload');
+   await click('#toStart');
+   await click('.todoTick');
+   await p.locator('.todoTick').nth(1).click();
+   await nav(3);
+   await shot('two');
+   await click('#addCredit');
+   await shot('batch');
+   await p.locator('.creditSheet input').first().fill('3');
+   await click('.creditSheet button[type=submit]');
+   await shot('partial');
+   await fresh();
+   await nav(1);
+   await p.selectOption('#cterm',{index:1});
+   await shot('empty-term');
+   await p.reload();
+   await shot('empty-term-reload');
+   await p.fill('#cq','데이터');
+   await click('#matches .addCourseRow');
+   await p.fill('#cq','데이터');
+   await shot('edit-search');
+   await p.fill('#cq','영어');
+   await p.fill('#cq','데이터');
+   await shot('undo');
+   await nav(0);
+   await shot('plan');
+   await fresh();
+   await nav(5);
+   await p.fill('#job','공대');
+   await click('#rankNow');
+   await hit('공대 1분 체험');
+   await shot('eng');
+   await p.reload();
+   await shot('eng-refresh');
+   await fresh();
+   await nav(1);
+   await click('#confirmedOnly');
+   await shot('exact-only');
+   await p.fill('#cq','데이터');
+   await p.selectOption('#cterm',{index:1});
+   await click('#matches .addCourseRow');
+   await shot('second-added');
+   await nav(0);
+   await shot('second-destination');
+   await fresh();
+   await p.selectOption('#startUnit','컴퓨터공학부');
+   await click('#startBar button');
+   await click('#trackOffers .pinGrid button');
+   await click('#generate');
+   await click('#saveFirst');
+   await click('#toStart');
+   await click('.todoTick');
+   await p.locator('.todoTick').nth(1).click();
+   await nav(3);
+   await click('#addCredit');
+   await p.locator('.creditSheet input').first().fill('3');
+   await shot('pending');
+   await nav(4);
+   await nav(3);
+   if(!await p.isVisible('.creditSheet input')) await click('#addCredit');
+   await shot('pending-return');
+   await fresh();
+   await nav(5);
+   await p.fill('#job','웹 개발자');
+   await click('#rankNow');
+   await click('#ranks .checkEligibility');
+   await p.reload();
+   await shot('draft-reload');
+   await p.goBack();
+   await shot('draft-back');
+ }finally{
+   fs.writeFileSync(path.join(dir,'observations.json'),JSON.stringify({notes,errors},null,2)+'\n');
+   await browser.close();
+ }
+})();
