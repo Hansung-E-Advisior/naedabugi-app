@@ -374,6 +374,7 @@ function reset() {
 }
 job.oninput = scope.onchange = () => {
   forgetSuggestion();
+  if (searched && !job.value.trim() && interests().length) return suggest();
   rememberExplore(false);
 };
 job.addEventListener("keydown", (e) => {
@@ -486,6 +487,7 @@ function suggest() {
       "생활 속 문제 하나를 풀고 다음 활동을 골라요.",
     );
     btn(note, "공대 1분 체험", () => window.openPractice()).className = "primary practiceStart";
+    el(note,"small",window.firstPracticeName?.() || "").id = "practiceHint";
     btn(note, "학부로 조건 확인", () => go(2));
     return;
   }
@@ -691,6 +693,7 @@ function suggest() {
       });
     }
   }
+  const usedExamples = new Set();
   function drawCard(t) {
     const card = el(cards, "div", "");
     card.dataset.name = t.n;
@@ -728,8 +731,12 @@ function suggest() {
       else if (t.hits.length)
         el(card, "p", "관련 키워드 · " + t.hits[0], "rankLead");
     }
-    if (lessons.length)
-      el(card, "p", "활동 예시 · " + visuals.exercise(t.n, lessons[0]), "rankCourses");
+    if (lessons.length) {
+      const example = visuals.exercise(t.n, lessons[0]);
+      const line = usedExamples.has(example) ? "대표 수업 · " + lessons[0] : "활동 예시 · " + example;
+      usedExamples.add(example);
+      el(card, "p", line, "rankCourses");
+    }
     const why = el(card, "details", "", "rankReasons");
     el(why, "summary", "더 보기 (일치 점수 " + t.score + "점)");
     el(why, "small", t.col);
@@ -750,13 +757,33 @@ function suggest() {
     const bar = el(card, "div", "", "actions");
     const first = A.value || prof().first;
     if (first && first !== t.n)
-      btn(bar, "내 트랙과 함께 보기", () =>
+      btn(bar, first === prof().first ? "내 트랙과 함께 보기" : first + "과 비교", () =>
         lab.review(first, t.n, true),
       ).className = "checkEligibility";
     btn(bar, "이 트랙 고르기", () => {
       lab.review(t.n, "", true);
       if (!$("entryUnit").value) $("entryUnit").focus();
     }).className = "checkEligibility";
+  }
+  if (job.value.trim() || interests().length || scope.value) {
+    const filters = el(note,"div","","resultConditions");
+    const remove = (label, clear) => {
+      const chip = btn(filters,label+" ×",()=>{
+        clear();
+        if (job.value.trim() || interests().length) $("rankNow").click();
+        else {
+          reset();
+          rememberExplore(false);
+          job.focus();
+        }
+      });
+      chip.setAttribute("aria-label",label+" 조건 해제");
+    };
+    if(job.value.trim()) remove(job.value.trim(),()=>job.value="");
+    for(const choice of choices.filter(b=>b.getAttribute("aria-pressed")==="true"))
+      remove(choice.textContent,()=>choice.setAttribute("aria-pressed","false"));
+    if(scope.value) remove(scope.value,()=>scope.value="");
+    note.prepend(filters);
   }
   results.slice(0, 3).forEach(drawCard);
   if (results.length > 3) {
@@ -1532,6 +1559,20 @@ $("generate").onclick = () => {
         (chosen.length - credits) +
         "건"
       : "";
+    const selectedCourses = chosen.filter(x => units(x.r.kind) === "학점");
+    const missingCredits = selectedCourses.filter(x => !+x.r.amount && !x.r.zeroChecked);
+    if (credits) {
+      const sum = selectedCourses.reduce((total,x)=>total + (+x.r.amount || 0),0);
+      breakdown.textContent = "교과 " + credits + "건 · 기타 " + (chosen.length-credits)
+        + "건 · " + (missingCredits.length === credits ? "학점 확인 전" : "확인 " + sum + "학점");
+      if (missingCredits.length)
+        btn(breakdown,"미확인 " + missingCredits.length + "과목",()=>{
+          const input = missingCredits[0].box;
+          if (later.contains(input)) later.open = true;
+          input.focus({preventScroll:true});
+          input.scrollIntoView({block:"center"});
+        }).className = "checkAmounts";
+    }
     const needsCourse =
       p.start === 1 &&
       !chosen.some(({ r }) => r.term === 1 && units(r.kind) === "학점") &&

@@ -120,12 +120,24 @@
   const ids = activities.flatMap((_, i) => [i * 2, i * 2 + 1]);
   const valid = (i) => [0, 1, 2].includes(read()[i]);
   const likes = (i) => [2 * i, 2 * i + 1].filter((j) => read()[j] === 0);
-  const firstTask = Math.floor(Math.random() * activities.length) * 2;
+  // Keep the first recommendation stable on reload within this tab.
+  const firstTask = (() => {
+    const key="naedabugi.practice."+location.pathname;
+    const random=Math.floor(Math.random()*activities.length)*2;
+    try {
+      const saved=sessionStorage.getItem(key);
+      if(saved!==null && ids.includes(Number(saved)) && Number(saved)%2===0) return Number(saved);
+      sessionStorage.setItem(key,String(random));
+    } catch {}
+    return random;
+  })();
+  window.firstPracticeName = () => ids.some(valid) ? "이전 답과 다음 활동" : "첫 활동 · " + activities[firstTask >> 1].tasks[0][0];
   const next = () =>
     ids.filter((i) => !valid(i)).sort((a, b) => (a % 2) - (b % 2))[0];
   const labels = ["다시 해볼래요", "다른 걸 해볼래요", "아직 모르겠어요"];
   function update() {
     const n = ids.filter(valid).length;
+    if ($("practiceHint")) $("practiceHint").textContent = window.firstPracticeName();
     $("practiceHome").textContent = n
       ? "내가 해본 활동 " + n + "개 · 이어보기"
       : "공대생을 위한 1분 체험";
@@ -151,10 +163,11 @@
     const primary = ids.some(valid) ? (next() ?? firstTask) : firstTask;
     action(
       body,
-      "하나 해보기 · " + activities[primary >> 1].tasks[primary % 2][0],
+      "추천으로 시작 · " + activities[primary >> 1].tasks[primary % 2][0],
       () => task(primary),
       true,
     );
+    el(body,"small","직접 고르기");
     const grid = el(body, "div", "", "practiceGrid");
     activities.forEach((a, i) =>
       action(grid, a.name, () =>

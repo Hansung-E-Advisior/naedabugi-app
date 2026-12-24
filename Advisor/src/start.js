@@ -518,8 +518,11 @@ function startGuide(scenes) {
       (c) => c[1] === name && c[3] === 252 && !c[2].includes("교수진"),
     );
     if (d.like === 0) {
+      const unit = plan.trackContext?.entryUnit || $("startUnit").value;
+      const outside = unit && unit !== TR.P.free && !TR.plus(unit) && TR.unit(name) !== unit;
       el(stage, "h2", topic);
-      el(stage, "p", "이번 주 체험 · 학교 신청과 별개예요.");
+      el(stage, "p", visuals.scenes[i][d.pick][1] + " → " + name +
+        (outside ? " · 다른 학부라 제2트랙 조건을 확인하세요." : " · 이번 주 체험은 학교 신청과 별개예요."));
       el(stage, "div", task, "sample").append(
         visuals.art(visuals.scenes[i][d.pick][0]),
       );
@@ -537,7 +540,7 @@ function startGuide(scenes) {
       openCourse.id = "openExperienceCourse";
       action(
         related,
-        "이 트랙으로 계획 미리 보기",
+        outside ? "함께 배울 전공 찾기" : "이 트랙으로 계획 미리 보기",
         () => window.tryMajor(name, true, course[0]),
         "outline",
       );

@@ -141,7 +141,7 @@ const { chromium } = require("playwright-core"),
     assert.match(auto, /자동으로 신청/);
     assert.doesNotMatch(auto, /따로 해야/);
     assert.match(await p.innerText("#found"), /검색 결과/);
-    assert.deepEqual(await p.locator("#courseShelf button:visible").allTextContents(), ["편성 확인만"]);
+    assert.deepEqual(await p.locator("#courseShelf button:visible").allTextContents(), ["편성 확인만", "내 학년 권장"]);
     await p.click('.courseFeedback button:has-text("방금 담기 취소")');
     assert.match(await p.innerText("#found"), /취소했어요/);
     await p.locator(".addCourseRow").first().click();

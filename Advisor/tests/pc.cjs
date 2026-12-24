@@ -230,7 +230,7 @@ const { chromium } = require("playwright-core"),
     await p.selectOption("#startUnit", "컴퓨터공학부");
     await p.locator("#experience .answer").first().click();
     await p.getByText("더 해보고 싶어요").click();
-    await p.getByText("이 트랙으로 계획 미리 보기").click();
+    await p.getByText("함께 배울 전공 찾기").click();
     assert.equal(await p.inputValue("#first"), "");
     assert.equal(await p.inputValue("#second"), "시각디자인트랙");
     assert(await p.getByText("제2트랙으로 넣었어요").isVisible());

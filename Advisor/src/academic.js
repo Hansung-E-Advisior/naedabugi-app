@@ -454,6 +454,12 @@ function search() {
       !$("offered").selectedIndex &&
       !showAllCourses;
   const exactOnly = $("offered").selectedIndex === 4;
+  const correctYear = c => book.info(c).slots.some(slot =>
+    targetOnly === 2 ? Math.floor(slot/2) === Math.floor(term/2) : slot === term);
+  if ($("yearOnly")) {
+    $("yearOnly").hidden = false;
+    $("yearOnly").setAttribute("aria-pressed",String(targetOnly === 2));
+  }
   $("confirmedOnly")?.setAttribute("aria-pressed", String(exactOnly));
   const matchesFilters = (c) =>
       (exactOnly ? fromRow(c) !== 2 && book.info(c).times.includes(book.exact(term)) :
@@ -490,7 +496,7 @@ function search() {
   const firstRequired = (c) =>
     Number(mustTake.includes(c) && canon(c[0]).includes(q));
   if (targetOnly)
-    results = results.filter((c) => book.info(c).slots.includes(term));
+    results = results.filter(correctYear);
   const preferred = [prof().first, prof().second].filter(Boolean);
   const interested = Object.entries(plan.explore?.done || {})
     .flatMap(([i, v]) =>
@@ -594,6 +600,7 @@ function search() {
   }
   const shortcuts = $("courseIdeas");
   shortcuts.replaceChildren();
+  if (targetOnly === 2 && !exactOnly) el(shortcuts,"small","교육과정 권장 학년 기준 · 실제 개설은 시간표에서 확인하세요.");
   if (exactOnly) el(shortcuts, "small", "편성표 일치만 표시 · 자료가 없는 수업은 학교 시간표에서 확인하세요.");
   if (q && !results.length && window.findPrograms) {
     const query = $("cq").value,
@@ -741,7 +748,7 @@ function search() {
       ]);
       for (const word of alternatives.get(q) || []) {
         const hits = new Set(catalog.filter(c => matchesFilters(c) &&
-          (!targetOnly || book.info(c).slots.includes(term)) &&
+          (!targetOnly || correctYear(c)) &&
           canon(c[0]+c[1]+c[7]+c[8]).includes(canon(word))).map(courseKey));
         if (!hits.size) continue;
         btn(shortcuts, word + " 검색 · " + hits.size + "건", () => {
@@ -888,6 +895,8 @@ function appendResults() {
     if (distinguish) tags.prepend(el(info, "span", origin, "courseOrigin"));
     const facts = [
       !distinguish && origin,
+      c[2] === "필수교과목 표기" && "자료 기준 · 내 필수 여부 확인",
+      c[2] === "필수교과목 표기" && !a.times.includes(book.exact(term)) && "편성 미확인 · 계획에만 담겨요",
       c[6] && c[6] + "학점",
       required && prof().year !== "2026" && "이전 학번 표",
     ].filter(Boolean);
@@ -965,8 +974,9 @@ function appendResults() {
         owner && !owner.value,
       );
       if (added === null) return;
-      updateAdded();
       $("matches").querySelector(".courseFeedback")?.remove();
+      updateAdded();
+      if (added) info.querySelector(".sameSource")?.remove();
       const feedback = el(info, "div", "", "courseFeedback");
       feedback.tabIndex = -1;
       if (!added) {
@@ -1061,6 +1071,10 @@ function updateAdded() {
               row.ref === c[3] &&
               row.page === (c[4] || 1))));
     b.parentElement.querySelector(".sameSource")?.remove();
+    if (exact && !b.parentElement.querySelector(".courseFeedback")) {
+      const group = el(b.parentElement.firstElementChild,"div","","sameSource");
+      btn(group,terms[row.term] + " 계획에서 보기",()=>window.seeActivity(row));
+    }
     if (row && !exact) {
       const info = b.parentElement.firstElementChild;
       const group = el(info, "div", "", "sameSource");
@@ -1271,6 +1285,7 @@ function quickAnswer(box, [title, topic]) {
   }
   panel.append(actions);
   btn(panel, "전체 자료로 돌아가기", () => {
+    if (history.state?.fromQuestions) return history.back();
     queryReference("");
     $("refsList").querySelectorAll(".refQuestions button")[refQuestions.findIndex(([q]) => q === title)]?.focus();
   }).className = "label";
@@ -1282,7 +1297,7 @@ function refHome(box) {
     const question = btn(quick, title, () => {
       try {
         history.replaceState({screen:4,question:index}, "", location.href);
-        history.pushState({screen:4}, "", location.href);
+        history.pushState({screen:4,fromQuestions:true}, "", location.href);
       } catch {}
       queryReference(title);
       box.querySelector(".quickAnswer h3")?.focus();
@@ -1728,14 +1743,17 @@ for (let i of [188, 52, 270, 145, 59, 199, 187, 189, 192, 276, 278])
   refBtn($("policy"), i);
 refBtn($("policy"), 252, 9, "2026 가이드 9쪽");
 // Keep unverified credits out of the totals until the student checks them.
+// A transient draft never counts as earned credit. Ignore a draft after its row changes.
+const creditDrafts = new Map();
 function creditSheet(box,rows){
-  const toggle=btn(box,"성적표로 학점 한꺼번에 입력 ("+rows.length+")",()=>{
+  const toggle = $("addCredit");
+  toggle.onclick = () => {
     if(dirtyEntry || editing>=0){go(0);$("task").focus();return;}
-    if(!form.hidden){form.hidden=true;return;}
     form.hidden=false;
-    fields[0].input.focus();
-  });
-  toggle.className="creditBatch";
+    toggle.hidden=true;
+    fields[0].input.focus({preventScroll:true});
+    form.scrollIntoView({block:"center"});
+  };
   const form=el(box,"form","","creditSheet");
   form.hidden=true;
   el(form,"small","성적표에서 확인한 학점만 적으세요. 빈칸은 완료 상태로 남아요.");
@@ -1745,22 +1763,44 @@ function creditSheet(box,rows){
     el(label,"span",r.task);
     const input=el(label,"input","");
     Object.assign(input,{type:"number",min:0.5,max:reviewThreshold,step:0.5,placeholder:r.amount?String(r.amount):"학점"});
-    return {input,r};
+    const key = JSON.stringify([r.id,r.term,r.task,r.amount,r.kind]);
+    input.value = creditDrafts.get(key) || "";
+    return {input,r,key};
   });
   const bar=el(form,"div","","actions");
   const submit=el(bar,"button","인정 학점 저장","primary");
   submit.type="submit";
   submit.disabled=true;
-  btn(bar,"취소",()=>{form.reset();submit.disabled=true;form.hidden=true;toggle.focus()}).type="button";
+  function clearDraft(){
+    for(const {key} of fields) creditDrafts.delete(key);
+  }
+  btn(bar,"취소",()=>{
+    clearDraft();
+    form.reset();
+    form.oninput();
+    form.hidden=true;
+    toggle.hidden=false;
+    toggle.focus();
+  }).type="button";
   form.oninput=()=>{
+    for(const {key,input} of fields){
+      if(input.value) creditDrafts.set(key,input.value);
+      else creditDrafts.delete(key);
+    }
     const filled=fields.filter(x=>x.input.value!=="");
     submit.disabled=!filled.length;
+    form.querySelector("small").textContent=filled.length
+      ? "입력 중 · 저장 전에는 합계에 반영되지 않아요. 새로고침하면 입력값이 사라져요."
+      : "성적표에서 확인한 학점만 적으세요. 빈칸은 완료 상태로 남아요.";
     submit.textContent=filled.length ? filled.length+"과목 인정 학점 저장" : "인정 학점 저장";
   };
+  form.oninput();
+  if(!submit.disabled){form.hidden=false; toggle.hidden=true;}
   form.onsubmit=e=>{
     e.preventDefault();
     const changes=fields.filter(x=>x.input.value!=="" && plan.rows.includes(x.r) && x.r.state==="완료");
     if(!changes.length)return;
+    clearDraft();
     const before=changes.map(({r})=>[r,{...r}]);
     for(const {r,input} of changes){
       r.amount=input.valueAsNumber;
@@ -1777,7 +1817,7 @@ function creditSheet(box,rows){
     if(!merged)btn(receipt,"되돌리기",()=>{
       for(const [r,old] of before) if(plan.rows.includes(r))Object.assign(r,old);
       save();render();
-      box.querySelector(".creditBatch")?.focus();
+      $("addCredit").focus();
     }).focus();
   };
 }
@@ -1860,19 +1900,14 @@ function graduate() {
   const finished = finishedRows[0];
   const primary = $("addCredit");
   const single = finishedRows.length === 1;
+  primary.hidden = false;
   primary.classList.toggle("creditNext", single);
-  primary.textContent = single
-    ? finished.task + " 학점 입력"
-    : finished ? "완료 과목 학점 입력" : "이수 내역 기록";
+  primary.classList.toggle("creditBatch", finishedRows.length > 1);
+  primary.textContent = single ? finished.task + " 학점 입력"
+    : finished ? "완료 " + finishedRows.length + "과목 학점 입력" : "이수 내역 기록";
   $("newCredit").hidden = !finished;
   if (finishedRows.length > 1) creditSheet(box, finishedRows);
-  primary.onclick = () => {
-    if (!finished) return $("newCredit").click();
-    if (single) return window.recordCredit(finished);
-    const form = box.querySelector(".creditSheet");
-    if (form.hidden) box.querySelector(".creditBatch").click();
-    else form.querySelector("input").focus();
-  };
+  else primary.onclick = () => single ? window.recordCredit(finished) : $("newCredit").click();
   const unknownCredits = plan.rows.filter(
     (r) =>
       ["계획", "신청", "완료"].includes(r.state) &&

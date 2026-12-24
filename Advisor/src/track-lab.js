@@ -245,7 +245,12 @@ function createTrackLab(R) {
           ? "내가 좋아한 활동 · " + topic
           : "활동 예시 · " + visuals.exercise(t.x, t.y),
       );
-      el(card, "b", t.x + " + " + t.y);
+      const title = el(card, "b", t.x + " + " + t.y);
+      title.tabIndex=0;
+      title.setAttribute("role","button");
+      title.onkeydown = event => {
+        if(event.key==="Enter" || event.key===" "){ event.preventDefault(); title.click(); }
+      };
       const sample = [t.x, t.y]
         .map((n) => evidence(n)?.courses[0])
         .filter(Boolean);
@@ -268,7 +273,8 @@ function createTrackLab(R) {
               t.y +
               "을 함께 쓰면 해결하고 싶은 학교생활 문제를 한 가지 적어 보세요.",
       );
-      btn(card, "이 조합 살펴보기", () => {
+      title.onclick = () => open.click();
+      const open = btn(card, "이 조합 살펴보기", () => {
         review(t.x, t.y);
         jumpTo("pickTitle");
       });
@@ -809,6 +815,7 @@ function createTrackLab(R) {
       });
     pinned();
     window.syncPair?.(v, c);
+    window.rememberPair?.();
   }
   window.syncTrackFields = (before, latest) => {
     if (last !== plan) return;
@@ -1061,6 +1068,21 @@ function createTrackLab(R) {
     $("pickTitle").textContent = "제1트랙을 골라 주세요";
     $("pickNote").textContent =
       name + "은 다른 학부 과정이라 제2트랙으로 넣었어요.";
+    const candidates = all.filter(own => unit(own) === ctx().entryUnit &&
+      !blockedOption(own, 1, draft(), ctx()) &&
+      !blockedOption(name, 2, {...draft(), first:own}, ctx()) &&
+      !inspect({...draft(), first:own, second:name},ctx()).errors.length);
+    if (candidates.length) {
+      const examples = el($("pickNote"),"span","","firstExamples");
+      el(examples,"small","함께 배울 예시 · 선택 후 변경 가능");
+      for(const own of candidates.slice(0,2)) {
+        btn(examples, own + " + " + name, () => {
+          review(own,name);
+          $("begin").selectedIndex=currentTerm();
+          $("generate").click();
+        });
+      }
+    }
     a.focus({ preventScroll: true });
     $("trackPick").scrollIntoView({ block: "center" });
   }

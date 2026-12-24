@@ -1441,3 +1441,45 @@ body.settled #homeGrid {
   #plannerBody #terms.hasRecords button.unplanned::after {display:none;}
 }
 #campus #gradNext #addCredit {white-space:normal;overflow-wrap:anywhere;max-width:100%;}
+
+/* Keep the current choice and next action visible together. */
+#campus .firstExamples, #campus .resultConditions {
+  display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:8px 0;
+}
+#campus .firstExamples small { flex-basis:100%; }
+#campus .resultConditions button, #campus #yearOnly, #campus .checkAmounts {
+  min-height:34px; font-size:14px; padding:4px 10px;
+}
+#campus .checkAmounts {margin-left:8px; color:var(--deep);}
+#campus #yearOnly[aria-pressed=true] {color:white;background:var(--blue);}
+#campus .lastBatch {padding:8px 0;}
+#campus .lastBatch button {margin:4px 8px 4px 0;}
+#campus .pinGrid b[role=button] {cursor:pointer;text-underline-offset:4px;}
+#campus .pinGrid b[role=button]:is(:hover,:focus-visible) {text-decoration:underline;}
+#campus #rankNote:has(.resultConditions) {scroll-margin-top:92px;}
+#campus .creditSheet .actions {position:sticky;bottom:0;background:white;padding:8px 0;}
+@media (min-width:941px) and (max-width:1150px) {
+  #campus #trackSettings {padding:12px;margin-block:10px;}
+  #campus #trackOffers .pinGrid > div {padding:10px;gap:4px;}
+  #campus #trackOffers .nbPair .nbArt {max-height:44px;}
+  #campus #trackOffers .pinGrid :is(details,b) {margin:2px 0;}
+  #plannerBody #terms.hasRecords {align-items:start;}
+  #plannerBody #terms.hasRecords button {min-height:48px;height:auto;padding:10px;}
+  #plannerBody #terms.hasRecords button.unplanned::after,
+  #plannerBody #terms.hasRecords .termNames, #plannerBody #terms.hasRecords .termChart {display:none;}
+  #plannerBody #terms.hasRecords button[aria-pressed=true] {flex-direction:row;flex-wrap:wrap;gap:6px;}
+}
+@media (min-width:941px) and (max-height:780px) {
+  #campus:has(#plannerBody:not([hidden])) #screenTitle {margin-block:8px;font-size:22px;}
+  #campus #overview .receipt {margin-top:6px;padding:6px 10px;gap:4px 12px;}
+  #campus #overview .receipt b {flex:1;min-width:220px;font-size:14px;}
+  #campus #overview .lastBatch {padding:2px 0;margin:0;}
+  #plannerBody > .common {margin:6px 0;}
+  #plannerBody #workspace {margin-top:6px;}
+  #plannerBody #workspace section:first-child {padding-top:0;}
+  #plannerBody #addButtons {margin-block:4px;}
+  #plannerBody #terms.hasRecords + #laterYears {margin:0;min-height:28px;padding-block:2px;}
+  #campus #trackSettings .fields {margin-block:4px;}
+  #campus:has(#trackOffers .pinGrid) #screenTitle {margin-block:8px;}
+  #campus #trackOffers .pinGrid .nbPair {margin:0;}
+}

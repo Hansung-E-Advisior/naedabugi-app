@@ -65,7 +65,7 @@
     }
     // Results depend on the chosen semester as well as the filters.
     const term = $("cterm").selectedIndex;
-    if (i === 1 && query.size && (query.has("for") || term !== currentTerm()))
+    if (i === 1 && term >= 0 && (query.has("for") || term !== currentTerm()))
       query.set("term", term + 1);
     return "#" + routes[i === -1 ? 6 : i] + (query.size ? "?" + query : "");
   }
@@ -84,7 +84,7 @@
       const term = Number(query.get("term")) - 1;
       if (Number.isInteger(term) && term >= 0 && term < terms.length)
         chooseCourseTerm(term);
-      else if (query.size) chooseCourseTerm(currentTerm());
+      else chooseCourseTerm(currentTerm());
       search();
     } else searchRefs();
   }
@@ -96,11 +96,19 @@
   window.syncRoute = () => {
     if (historyMove || !fields[visible]) return;
     try {
-      history.replaceState({ screen: visible }, "", hashFor(visible));
+      history.replaceState({ ...history.state, screen: visible }, "", hashFor(visible));
     } catch {}
   };
   let visible = -2,
     historyMove = false;
+  function patchVisit(fields) {
+    try { history.replaceState({...history.state, ...fields}, "", location.href); } catch {}
+  }
+  // Store an uncommitted candidate only in the current navigation entry.
+  window.rememberPair = () => {
+    if (visible === 2 && !historyMove)
+      patchVisit({ pair: [$("first").value, $("second").value, $("entryUnit").value] });
+  };
   function navigate(i) {
     if (i === -1) {
       $("toStart").click();
@@ -280,6 +288,7 @@
   window.seeCourse = (major, name, term, practice = false) => {
     const fromHome = visible === -1;
     const scene = plan.explore?.index;
+    if (fromHome && !practice && experienceData[scene]) patchVisit({scene});
     navigate(1);
     $("clearQuery").click();
     $("cmajor").value = major;
@@ -309,6 +318,7 @@
   window.tryMajor = (name, fromScene = false, course = "") => {
     window.sceneLink = { name, course };
     const scene = visible === -1 && fromScene ? plan.explore?.index : null;
+    if (scene != null) patchVisit({scene});
     try {
       openTrack(name, fromScene);
     } finally {
@@ -333,6 +343,26 @@
   receipt.hidden = true;
   $("overview").append(receipt);
   let undo = null;
+  // Keep row identifiers only. Reopening a group never rolls back later edits.
+  const batchKey = "naedabugi.batch." + location.pathname;
+  const lastBatch = el($("plannerBody"),"details","","lastBatch");
+  $("overview").append(lastBatch);
+  function showBatch(ids) {
+    lastBatch.hidden = true;
+    lastBatch.replaceChildren();
+    try {
+      if (ids) sessionStorage.setItem(batchKey,JSON.stringify(ids));
+      else ids=JSON.parse(sessionStorage.getItem(batchKey));
+    } catch {}
+    if (!Array.isArray(ids)) return;
+    const rows = plan.rows.filter(row=>row.id && ids.includes(row.id));
+    if (!rows.length) return;
+    lastBatch.hidden = false;
+    el(lastBatch,"summary","최근 함께 담은 항목 " + rows.length + "건");
+    for (const row of rows)
+      btn(lastBatch,terms[row.term]+" · "+row.task,()=>window.seeActivity(row));
+  }
+  showBatch();
   window.saveSuggestion = (next, description, extra = null) => {
     if (dirtyEntry) {
       navigate(0);
@@ -379,6 +409,8 @@
     loadPlan(next);
     const merged = save();
     go(0);
+    const added = plan.rows.filter(r=>!prev.rows.some(old=>old.id===r.id));
+    if (added.length) showBatch(added.map(r=>r.id));
     undo = { prev, after: JSON.stringify(plan) };
     receipt.replaceChildren();
     receipt.hidden = false;
@@ -393,6 +425,7 @@
       return;
     }
     if (extra) btn(receipt, extra.label, extra.run).className = "keepTrack";
+    el(receipt,"small","수정·새로고침 전까지 취소 가능");
     btn(receipt, "방금 저장 되돌리기", () => {
       if (!undo || undo.after !== JSON.stringify(plan)) {
         receipt.textContent = "그 뒤 변경된 기록이 있어 되돌릴 수 없어요.";
@@ -408,6 +441,7 @@
       const prior = undo.prev;
       undo = null;
       loadPlan(prior, keepForm);
+      showBatch([]);
       save();
       go(0);
       receipt.hidden = false;
@@ -418,6 +452,7 @@
     });
   };
   window.checkReceipt = () => {
+    showBatch();
     if (!undo || JSON.stringify(plan) !== undo.after) {
       undo = null;
       receipt.hidden = true;
@@ -446,6 +481,18 @@
     try {
       navigate(i);
       restoreFields(i, route.query);
+      if (i === -1 && experienceData[e.state?.scene]) {
+        window.goExperience(e.state.scene);
+        const target = $("openExperienceCourse") || $("experience");
+        target.focus({preventScroll:true});
+        requestAnimationFrame(() => {
+          if (visible === -1) target.scrollIntoView({block:"center"});
+        });
+      }
+      if (i === 5 && resumeOnBack) {
+        resumeOnBack = false;
+        window.resumeExplore();
+      }
       if (i === 4 && e.state?.question != null)
         $("refsList").querySelectorAll(".refQuestions button")[e.state.question]?.focus();
     } finally {
@@ -502,10 +549,22 @@
   confirmed.textContent = "편성 확인만";
   confirmed.title = "담을 학기 편성표에 있는 과목만 보기";
   confirmed.onclick = () => {
+    $("targetOnly").selectedIndex = 0;
     $("offered").selectedIndex = $("offered").selectedIndex === 4 ? 0 : 4;
     search();
   };
-  destination.after(confirmed);
+  const yearOnly = document.createElement("button");
+  yearOnly.id = "yearOnly";
+  yearOnly.type = "button";
+  yearOnly.textContent = "내 학년 권장";
+  yearOnly.title = "편성 확인 대신 선택 학년의 교육과정 보기";
+  yearOnly.hidden = true;
+  yearOnly.onclick = () => {
+    $("offered").selectedIndex = 0;
+    $("targetOnly").selectedIndex = $("targetOnly").selectedIndex === 2 ? 0 : 2;
+    search();
+  };
+  destination.after(confirmed,yearOnly);
   $("rankNow").addEventListener("click", () => {
     const result = $("rankNote");
     result.focus({preventScroll:true});
@@ -520,16 +579,26 @@
   };
   window.fillStart();
   const initial = readRoute();
+  const reloading = performance.getEntriesByType("navigation")[0]?.type === "reload";
+  let resumeOnBack = reloading && initial.screen === 2;
   if (initial.known) {
     historyMove = true;
     navigate(initial.screen);
     restoreFields(initial.screen, initial.query);
-    if (initial.screen === 5 && performance.getEntriesByType("navigation")[0]?.type === "reload")
+    const pair = history.state?.pair;
+    if (resumeOnBack && Array.isArray(pair)) {
+      const [first,second,unit] = pair;
+      if (unit && [...$("entryUnit").options].some(o => o.value === unit))
+        $("entryUnit").value = unit;
+      if (first && findTrack(first)) lab.review(first, findTrack(second) ? second : "", true);
+      else if (second && findTrack(second)) lab.pickFirst(second);
+    }
+    if (initial.screen === 5 && reloading)
       window.resumeExplore();
     historyMove = false;
     try {
       history.replaceState(
-        { screen: visible },
+        { ...history.state, screen: visible },
         "",
         hashFor(visible),
       );
