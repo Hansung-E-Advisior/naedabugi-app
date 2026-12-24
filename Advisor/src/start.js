@@ -274,7 +274,7 @@ function startGuide(scenes) {
     el(
       journey,
       "small",
-      n + "개 체험 · 관심 가는 활동 " + liked.length + "개",
+      n + "개 체험" + (liked.length ? " · 관심 가는 활동 " + liked.length + "개" : "함"),
       "fine",
     );
     Object.entries(state.done).forEach(([i, v]) => {
@@ -628,6 +628,7 @@ function startGuide(scenes) {
       action(talk, "전공설계 상담 방법 보기", () => readDoc(252, 24));
     }
     const nav = el(stage, "div", "", "row");
+    nav.classList.toggle("undecided", d.like === 1);
     action(
       nav,
       n < count ? "다음 상황" : "체험 다시 둘러보기",
@@ -751,7 +752,6 @@ function startGuide(scenes) {
       document.querySelector(".welcomeText > p").textContent =
         "내 학부에서 고를 수 있는 트랙을 비교해 보세요.";
     }
-    $("tryFirst").hidden = !!department;
     if (department) {
       el(card, "b", picked + " · 학과 수업 예시");
       const courses = departmentExamples(picked);

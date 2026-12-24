@@ -81,6 +81,23 @@ const visuals = (() => {
       if (test.test(name)) return graphic;
     return "course";
   }
+  // Illustrative exercises, not official assignments or ranking inputs.
+  function exercise(name, course = "") {
+    const examples = {
+      web:"동아리 모집 페이지 만들기", phone:"시간표 앱 화면 만들기",
+      data:"매출표에서 인기 상품 찾기", shop:"축제 가게의 가격 정하기",
+      game:"게임 캐릭터의 이동 규칙 만들기", film:"학교 소개 영상 편집하기",
+      art:"공연 포스터 그리기", screen:"수강신청 화면 다시 그리기",
+      talk:"새내기를 위한 안내문 쓰기", map:"통학 경로를 지도에 표시하기",
+      list:"학교 규칙의 개선점 찾기", photo:"동네의 옛 사진으로 전시 꾸리기",
+      gear:"덜 흔들리는 거치대 설계하기", chip:"빛에 반응하는 회로 그리기",
+      shield:"계정 보호 체크리스트 만들기", robot:"로봇 이동 경로 짜기",
+      hanger:"계절별 의상 조합하기", horn:"축제 홍보 문구 비교하기",
+      dish:"식당 메뉴 구성하기", coin:"동아리 예산 나누기",
+      flow:"배송 순서 정하기", build:"전시 공간 배치하기"
+    };
+    return examples[subject(name)] || examples[subject(course)] || "첫 수업에서 풀고 싶은 문제 적기";
+  }
   function art(id) {
     const node = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     node.setAttribute("viewBox", "0 0 200 130");
@@ -116,5 +133,5 @@ const visuals = (() => {
       el(names, "small", (done(r) ? "✓ " : "") + r.task);
     if (rows.length > 3) el(names, "small", "외 " + (rows.length - 3) + "건");
   }
-  return { art, subject, pair, term, scenes };
+  return { art, subject, pair, term, scenes, exercise };
 })();

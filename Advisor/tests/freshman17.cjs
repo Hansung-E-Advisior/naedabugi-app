@@ -55,6 +55,7 @@ const { chromium } = require("playwright-core"),
     await sel("standing", "2");
     await sel("first", "웹공학트랙");
     await sel("second", "빅데이터트랙");
+    if (await p.isVisible("#gradeOptions:not([open])")) await p.click("#gradeOptions summary");
     await sel("CTE0001", "B0 미만");
   };
   const hit = (name) => p.getByText(name, { exact: true }).first().click();

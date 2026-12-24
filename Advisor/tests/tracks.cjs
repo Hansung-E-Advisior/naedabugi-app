@@ -91,6 +91,7 @@ const { chromium } = require("playwright-core"),
     assert((await p.locator("#trackOffers button").count()) >= 2);
     await sel("first", "웹공학트랙");
     await sel("second", "빅데이터트랙");
+    if (await p.isVisible("#gradeOptions:not([open])")) await p.click("#gradeOptions summary");
     await sel("CTE0001", "B0 이상");
     await sel("CTE0002", "B0 미만");
     assert(await p.isDisabled("#trackCommit"));

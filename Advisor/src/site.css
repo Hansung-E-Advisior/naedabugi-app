@@ -862,8 +862,8 @@ body.fresh .sceneCover #campusArt {
 #activities .activity > .activityMore[open] {
   padding-bottom: 14px;
 }
-/* The start bar holds the main button until something is saved. */
-body.fresh #homeGrid #experience button.primary {
+/* Keep one clear next step after an undecided answer. */
+body.fresh #homeGrid #experience button.primary:not(.undecided button) {
   background: white;
   border-color: var(--blue);
   color: var(--blue);
@@ -1414,3 +1414,30 @@ body.settled #homeGrid {
   text-decoration:none;
 }
 #campus #advisor :is(#fromGuide > button.label,#openPlan):hover {background:var(--ice);}
+
+/* The short exercise is the starting point even without a department. */
+#startHome #tryFirst, #startHome #experience .undecided button.primary {
+  background:var(--blue);
+  color:white;
+  border-radius:8px;
+  padding:10px 18px;
+  min-height:44px;
+}
+#startHome #tryFirst:hover { background:var(--deep); text-decoration:none; }
+#startHome #startBar .primary { background:var(--ice); color:var(--deep); border:1px solid var(--edge); }
+#startHome #startBar .primary:hover { border-color:var(--blue); }
+#campus #foldChoices { margin-top:14px; color:var(--deep); }
+#campus #rankNote:focus-visible {outline:2px solid var(--blue);outline-offset:2px;}
+#campus #gradeOptions {padding-block:8px;}
+#campus #gradeOptions summary {color:var(--deep);cursor:pointer;}
+#campus #gradeHelp {display:block;}
+#campus #confirmedOnly {flex:none; min-height:40px; font-size:14px;}
+#campus #confirmedOnly[aria-pressed=true] {background:var(--blue);color:white;}
+#campus #matches .courseIdentity > a {display:inline-flex;align-items:center;min-height:28px;font-size:14px;}
+#fileTools small {display:block;color:var(--muted);padding:8px;}
+@media (min-width:1151px) {
+  #plannerBody #terms.hasRecords { align-items:start; }
+  #plannerBody #terms.hasRecords button.unplanned {min-height:48px;height:auto;justify-content:center;}
+  #plannerBody #terms.hasRecords button.unplanned::after {display:none;}
+}
+#campus #gradNext #addCredit {white-space:normal;overflow-wrap:anywhere;max-width:100%;}

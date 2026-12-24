@@ -128,7 +128,7 @@ const { chromium } = require("playwright-core"),
   );
   assert(merged.some((r) => r.task === "다른 탭 활동"));
   assert.equal(
-    merged.find((r) => r.term === 0 && name === r.task + " 완료").state === "완료",
+    merged.find((r) => r.term === 0 && name === r.task + (r.kind === "비교과" ? " 활동 완료" : " 이수 완료")).state === "완료",
     before === "false",
   );
 

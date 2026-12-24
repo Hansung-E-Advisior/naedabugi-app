@@ -816,7 +816,9 @@ function render() {
       (r) => r.term === plan.term && units(r.kind) === "학점",
     ),
     unknown = courses.filter((r) => !+r.amount && !r.zeroChecked).length;
-  $("termCredits").textContent = courses.length
+  $("termCredits").textContent = unknown && unknown === courses.length
+    ? "담은 학점 확인 전 (학점 미확인 " + unknown + "과목)"
+    : courses.length
     ? "담은 학점 " +
       courses.reduce((sum, r) => sum + +r.amount, 0) +
       (unknown ? " (학점 미확인 " + unknown + "과목)" : "")
@@ -866,7 +868,7 @@ function render() {
       });
       mark.className = "markDone todoTick";
       mark.setAttribute("aria-pressed", String(finished));
-      mark.setAttribute("aria-label", r.task + " 완료");
+      mark.setAttribute("aria-label", r.task + (units(r.kind) === "학점" ? " 이수 완료" : " 활동 완료"));
     }
     // Name, type and credits are enough to scan; the rest opens on request.
     const body = el(block, "details", "", "activityMore");

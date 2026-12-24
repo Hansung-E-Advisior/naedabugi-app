@@ -57,6 +57,7 @@ const choices = [...new Set([...featured, ...Object.keys(groups)])].map(
     const b = btn($("signals"), label, () => {
       b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
       forgetSuggestion();
+      rememberExplore(false);
       // After the first search, keep results in step with the chosen interests.
       if (searched && (interests().length || job.value.trim())) suggest();
     });
@@ -70,7 +71,34 @@ const toggleChoices = btn($("signals"), "더 보기", () => {
   toggleChoices.setAttribute("aria-expanded", String(expanded));
   $("signals").classList.toggle("expanded", expanded);
   toggleChoices.textContent = expanded ? "접기" : "더 보기";
+  $("foldChoices").hidden = !expanded;
+  updateFold();
 });
+$("foldChoices").onclick = () => {
+  toggleChoices.click();
+  toggleChoices.focus();
+};
+function updateFold() {
+  $("foldChoices").textContent = "접기 · " + interests().length + "개 선택";
+}
+const draftKey = "naedabugi.explore." + location.pathname;
+function rememberExplore(results) {
+  try {
+    sessionStorage.setItem(draftKey, JSON.stringify({
+      job: job.value, scope: scope.value, interests: interests(), results
+    }));
+  } catch {}
+}
+window.resumeExplore = () => {
+  let draft;
+  try { draft = JSON.parse(sessionStorage.getItem(draftKey)); } catch {}
+  if (!draft || !Array.isArray(draft.interests) || typeof draft.job !== "string") return;
+  job.value = draft.job.slice(0,48);
+  if ([...scope.options].some(o => o.value === draft.scope)) scope.value = draft.scope;
+  choices.forEach(b => b.setAttribute("aria-pressed", draft.interests.includes(b.textContent)));
+  reset();
+  if (draft.results) $("rankNow").click();
+};
 toggleChoices.setAttribute("aria-expanded", "false");
 const interests = () =>
   choices
@@ -326,11 +354,13 @@ $("showInterests").onclick = () => $("rankNow").click();
 summary.querySelector("button").onclick = () => {
   choices.forEach(b => b.setAttribute("aria-pressed", "false"));
   reset();
+  rememberExplore(false);
   if (searched && job.value.trim()) suggest();
   choices[0].focus();
 };
 function reset() {
   const selected = interests();
+  updateFold();
   summary.hidden = !selected.length;
   summary.querySelector("span").textContent = selected.length
     ? "관심 분야 " + selected.length + "개 선택"
@@ -342,11 +372,15 @@ function reset() {
   $("rankHelp").hidden = true;
   $("advisor").classList.toggle("ranked", !!scope.value);
 }
-job.oninput = scope.onchange = forgetSuggestion;
+job.oninput = scope.onchange = () => {
+  forgetSuggestion();
+  rememberExplore(false);
+};
 job.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !e.isComposing && job.value) {
     job.value = "";
     reset();
+    rememberExplore(false);
     if (searched && interests().length) suggest();
   }
   if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
@@ -422,6 +456,7 @@ function alternatives(rankings) {
   }
 }
 function suggest() {
+  rememberExplore(true);
   searched = true;
   forgetSuggestion();
   const raw = canon(job.value),
@@ -438,6 +473,7 @@ function suggest() {
     btn(note, "다시 입력", () => {
       job.value = "";
       forgetSuggestion();
+      rememberExplore(false);
       job.focus();
     });
     return;
@@ -447,9 +483,9 @@ function suggest() {
     el(
       note,
       "p",
-      "학부를 몰라도 돼요. 생활 속 문제 하나를 풀어 보고 다음 활동을 골라요. 소속만으로 전공을 고르지 않아요.",
+      "생활 속 문제 하나를 풀고 다음 활동을 골라요.",
     );
-    btn(note, "공대 1분 체험", () => window.openPractice());
+    btn(note, "공대 1분 체험", () => window.openPractice()).className = "primary practiceStart";
     btn(note, "학부로 조건 확인", () => go(2));
     return;
   }
@@ -693,12 +729,11 @@ function suggest() {
         el(card, "p", "관련 키워드 · " + t.hits[0], "rankLead");
     }
     if (lessons.length)
-      el(card, "p", "수업 · " + lessons[0], "rankCourses");
+      el(card, "p", "활동 예시 · " + visuals.exercise(t.n, lessons[0]), "rankCourses");
     const why = el(card, "details", "", "rankReasons");
     el(why, "summary", "더 보기 (일치 점수 " + t.score + "점)");
     el(why, "small", t.col);
-    if (lessons.length > 1)
-      el(why, "small", "다른 수업 · " + lessons.slice(1).join(", "));
+    if (lessons.length) el(why, "small", "수업 · " + lessons.join(", "));
     if (job && !t.reasons.slice(0, 3).includes(job)) el(why, "small", job);
     for (const r of t.reasons.slice(0, 3)) el(why, "small", r);
     if (t.hits.length) el(why, "small", "일치한 표현 · " + t.hits.join(", "));
@@ -1056,6 +1091,7 @@ $("generate").onclick = () => {
     }
     btn(box, "조건과 학점 확인", () => {
       invalidate();
+      $("gradeOptions").open = true;
       $("conditionTitle").focus({ preventScroll: true });
       $("conditionTitle").scrollIntoView({ block: "start" });
     });
@@ -1420,8 +1456,8 @@ $("generate").onclick = () => {
               : terms[selected[0].term]) +
             " 계획 " +
             selected.length +
-            "건 저장."
-          : "내 트랙 저장 · " + focus + "　계획 " + selected.length + "건 추가",
+            "건 저장. 학교 신청은 별도예요."
+          : "내 트랙 저장 · " + focus + "　계획 " + selected.length + "건 추가 · 학교 신청은 별도예요.",
       only && major && !prof().first && !scenario.check.errors.length
         ? {
             ask: "트랙은 아직 미정이에요.",
@@ -1507,11 +1543,12 @@ $("generate").onclick = () => {
     apply.disabled = !only && blocked;
     if (chosen.length)
       apply.textContent =
+        (only && major ? "계획만 · " : "") +
         (range.length > 1 ? range.length + "개 학기" : range[0]) +
         "에 " +
         (blocked ? "준비 활동 " : "") +
         chosen.length +
-        "건 담기" +
+        (only ? "건 담기" : "건 + 트랙 저장") +
         (needsCourse && !credits ? " (활동만)" : "");
     else {
       const changed = A.value !== prof().first || B.value !== prof().second;

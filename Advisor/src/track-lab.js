@@ -243,7 +243,7 @@ function createTrackLab(R) {
         "small",
         topic
           ? "내가 좋아한 활동 · " + topic
-          : "진로 예: " + (t.q.career || t.q.kind),
+          : "활동 예시 · " + visuals.exercise(t.x, t.y),
       );
       el(card, "b", t.x + " + " + t.y);
       const sample = [t.x, t.y]
@@ -251,6 +251,7 @@ function createTrackLab(R) {
         .filter(Boolean);
       const extra = el(card, "details", "");
       el(extra, "summary", sample.length ? "수업 예시와 5분 체험 보기" : "5분 체험 보기");
+      if (t.q.career) txt(extra, "진로 예시 · " + t.q.career);
       if (sample.length) txt(extra, "수업 예시 · " + sample.join(", "));
       el(
         extra,
@@ -738,6 +739,7 @@ function createTrackLab(R) {
     $("gradeHelp").hidden = !check.codes.length;
     $("gradeFields").hidden =
       !check.codes.length && !P.quota[v.second] && v.first !== P.special;
+    $("gradeOptions").hidden = $("gradeFields").hidden;
     $("morePairs").open = !!v.first && !v.second;
     if (!v.first) recommend($("trackOffers"), v, c);
     else $("trackOffers").replaceChildren();

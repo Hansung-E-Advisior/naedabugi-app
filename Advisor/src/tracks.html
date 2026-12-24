@@ -14,16 +14,16 @@
 <div class=fields><label>제1트랙 (주로 배울 분야)<select id=first name=first></select></label><label>제2트랙 (함께 배울 분야)<select id=second name=second></select></label></div>
 <div id=pairMsg role=status></div>
 </div>
-<div id=planMaker><div class=planStart><h3>지금 할 일 · 수업 계획 세우기</h3><label>계획 시작<select id=begin name=begin></select></label><button class=primary id=generate>계획 미리 보기</button></div><div id=pairHint></div></div>
+<div id=planMaker><div class=planStart><h3>지금 할 일 · 수업 계획 세우기</h3><label>계획 시작<select id=begin name=begin></select></label><button class=primary id=generate>계획 미리 보기</button></div><p id=gradeHelp>성적을 몰라도 수업 계획은 미리 볼 수 있어요.</p><div id=pairHint></div></div>
 <details id=morePairs><summary>함께 배울 다른 분야 보기</summary><div id=pairSuggestions></div></details>
 <div id=preview></div>
-<div id=trackDetail><h3 id=conditionTitle tabindex=-1>이 조합을 신청하려면?</h3><p id=gradeHelp>성적을 몰라도 수업 계획은 미리 볼 수 있어요.</p>
-<div class=fields id=gradeFields>
+<div id=trackDetail><h3 id=conditionTitle tabindex=-1>이 조합을 신청하려면?</h3>
+<details id=gradeOptions><summary>성적과 대체 트랙 입력 (선택)</summary><div class=fields id=gradeFields>
 <label>컴퓨터프로그래밍 (CTE0001)<select id=CTE0001 name=CTE0001></select></label>
 <label>웹프로그래밍기초 (CTE0002)<select id=CTE0002 name=CTE0002></select></label>
 <label>창의융합전공설계<select id=selfGrade name=selfGrade><option value="">미확인</option><option>이수 중</option><option>이수 완료</option><option>미이수</option></select></label>
 <label>대신 고를 트랙 (선택)<select id=fallbackTrack name=fallbackTrack></select></label>
-</div>
+</div></details>
 <div id=trackCheck aria-live=polite></div>
 <div id=trackCareer tabindex=-1></div>
 <div id=trackImpact></div>

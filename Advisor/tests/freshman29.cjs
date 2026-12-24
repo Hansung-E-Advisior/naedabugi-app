@@ -97,6 +97,7 @@ const { pathToFileURL } = require("node:url");
     await p.selectOption("#second", "빅데이터트랙");
     assert.match(await p.innerText("#planMaker"), /지금 할 일/);
     assert.match(await p.innerText("#conditionTitle"), /성적이 나온 뒤/);
+    if (await p.isVisible("#gradeOptions:not([open])")) await p.click("#gradeOptions summary");
     await p.selectOption("#CTE0001", "B0 미만");
     assert.match(await p.innerText("#trackDetail"), /조건이 충족되지/);
     await p.locator("#conditionTitle").evaluate(el => el.scrollIntoView({ block: "center" }));

@@ -453,9 +453,11 @@ function search() {
       !targetOnly &&
       !$("offered").selectedIndex &&
       !showAllCourses;
-  results = catalog.filter(
-    (c) =>
-      (!$("offered").selectedIndex ||
+  const exactOnly = $("offered").selectedIndex === 4;
+  $("confirmedOnly")?.setAttribute("aria-pressed", String(exactOnly));
+  const matchesFilters = (c) =>
+      (exactOnly ? fromRow(c) !== 2 && book.info(c).times.includes(book.exact(term)) :
+       !$("offered").selectedIndex ||
         ($("offered").selectedIndex === 3
           ? !semesters(c).length
           : semesters(c).includes($("offered").selectedIndex))) &&
@@ -463,7 +465,8 @@ function search() {
       (!m ||
         (m === "my"
           ? [prof().first, prof().second].map(canon).includes(canon(c[1]))
-          : canon(m) === canon(c[1]))) &&
+          : canon(m) === canon(c[1])));
+  results = catalog.filter((c) => matchesFilters(c) &&
       ((required
         ? c[2] === "교양필수"
         : words.some((w) => canon(c[0] + c[1] + c[7] + c[8]).includes(w))) ||
@@ -591,6 +594,7 @@ function search() {
   }
   const shortcuts = $("courseIdeas");
   shortcuts.replaceChildren();
+  if (exactOnly) el(shortcuts, "small", "편성표 일치만 표시 · 자료가 없는 수업은 학교 시간표에서 확인하세요.");
   if (q && !results.length && window.findPrograms) {
     const query = $("cq").value,
       n = window.findPrograms(query);
@@ -714,7 +718,7 @@ function search() {
   $("matches").replaceChildren();
   paintFilters();
   foundLabel = results.length
-    ? (starter ? "추천 예시 " : "검색 결과 ") +
+    ? (starter ? (term === 1 && results.every(c => !unitOf(c[1])) && results.every(c => /교양|선필교/.test(c[2])) ? "교양 추천 예시 " : "추천 예시 ") : "검색 결과 ") +
       results.length.toLocaleString("ko-KR") +
       "건"
     : "조건에 맞는 수업이 없어요.";
@@ -728,6 +732,30 @@ function search() {
           ? "필터를 줄여 보세요."
           : "수집 자료에 없는 수업도 있어요.",
       );
+      const alternatives = new Map([
+        ["엑셀", ["스프레드시트","데이터분석","데이터 분석"]],
+        ["excel", ["스프레드시트","데이터분석"]],
+        ["파이썬", ["python","프로그래밍"]],
+        ["영상편집", ["영상제작","영상"]],
+        ["포토샵", ["그래픽","디자인"]]
+      ]);
+      for (const word of alternatives.get(q) || []) {
+        const hits = new Set(catalog.filter(c => matchesFilters(c) &&
+          (!targetOnly || book.info(c).slots.includes(term)) &&
+          canon(c[0]+c[1]+c[7]+c[8]).includes(canon(word))).map(courseKey));
+        if (!hits.size) continue;
+        btn(shortcuts, word + " 검색 · " + hits.size + "건", () => {
+          $("cq").value = word;
+          search();
+          $("cq").focus();
+        });
+        break;
+      }
+      btn(shortcuts, "검색어만 지우기", () => {
+        $("cq").value = "";
+        search();
+        $("cq").focus();
+      });
       const link = el(shortcuts, "a", "학교 시간표 조회");
       link.href = $("bookPanel").querySelector("a").href;
       link.target = "_blank";
@@ -866,6 +894,12 @@ function appendResults() {
     if (facts.length) el(info, "small", facts.join(" · "));
     const level = courseLevel(c, term);
     if (level) el(info, "small", level, "levelHint");
+    if (term === 1 && (fromRow(c) === 2 || !a.times.includes(book.exact(term)))) {
+      const timetable = el(info, "a", "개설 확인 · 학교 시간표");
+      timetable.href = $("bookPanel").querySelector("a").href;
+      timetable.target = "_blank";
+      timetable.rel = "noopener";
+    }
     const about = el(info, "details", "", "courseAbout");
     el(about, "summary", "자세히");
     if (required && c[6])
@@ -1246,6 +1280,10 @@ function refHome(box) {
   const shortcuts = ["majors", "courses", "explore", "graduation"];
   refQuestions.forEach(([title], index) => {
     const question = btn(quick, title, () => {
+      try {
+        history.replaceState({screen:4,question:index}, "", location.href);
+        history.pushState({screen:4}, "", location.href);
+      } catch {}
       queryReference(title);
       box.querySelector(".quickAnswer h3")?.focus();
     });
@@ -1819,12 +1857,22 @@ function graduate() {
   const finishedRows = plan.rows
     .filter((r) => r.state === "완료" && units(r.kind) === "학점")
     .sort((a, b) => a.term - b.term);
-  if (finishedRows.length > 1) creditSheet(box, finishedRows);
   const finished = finishedRows[0];
-  if (finishedRows.length === 1)
-    btn(box, finished.task + " 학점 입력", () =>
-      window.recordCredit(finished),
-    ).className = "creditNext";
+  const primary = $("addCredit");
+  const single = finishedRows.length === 1;
+  primary.classList.toggle("creditNext", single);
+  primary.textContent = single
+    ? finished.task + " 학점 입력"
+    : finished ? "완료 과목 학점 입력" : "이수 내역 기록";
+  $("newCredit").hidden = !finished;
+  if (finishedRows.length > 1) creditSheet(box, finishedRows);
+  primary.onclick = () => {
+    if (!finished) return $("newCredit").click();
+    if (single) return window.recordCredit(finished);
+    const form = box.querySelector(".creditSheet");
+    if (form.hidden) box.querySelector(".creditBatch").click();
+    else form.querySelector("input").focus();
+  };
   const unknownCredits = plan.rows.filter(
     (r) =>
       ["계획", "신청", "완료"].includes(r.state) &&

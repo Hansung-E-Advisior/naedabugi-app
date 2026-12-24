@@ -373,7 +373,7 @@ const { chromium } = require("playwright-core"),
   await p.locator("#ranks .checkEligibility").first().click();
   await c("#generate");
   assert.equal(await p.locator("#preview button.primary").count(), 1);
-  await has("#saveFirst", /^1학년 1학기에 \d+건 담기$/);
+  await has("#saveFirst", /^계획만 · 1학년 1학기에 \d+건 담기$/);
   assert.equal(await p.isChecked("#saveMajor"), false);
   await p.locator("#saveFirst").scrollIntoViewIfNeeded();
   await shot("18");

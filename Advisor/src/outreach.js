@@ -351,12 +351,11 @@ function outreach(months, scenes) {
         progress.max = checklist.length;
         progress.value = checklist.filter(r => !open(r)).length;
         progress.setAttribute("aria-label", "이번 학기 완료한 할 일");
-        const help = el(body, "small", "원을 눌러 완료, 다시 눌러 취소해요. 학점은 졸업 점검에서 기록해요.", "todoHelp");
+        const help = el(body, "small", "수업이나 활동을 마쳤을 때 완료, 다시 눌러 취소해요. 학점은 졸업 점검에서 기록해요.", "todoHelp");
         help.id = "todoHelp";
         const list = el(body, "ul", "", "todoList");
-        const first = checklist.filter(open).concat(
-          checklist.filter((r) => !open(r)),
-        );
+        // Keep the same target under the pointer when a student toggles a row.
+        const first = checklist;
         const expanded = expandedTerm === currentTerm();
         for (const r of expanded ? first : first.slice(0, 8)) {
           const item = el(list, "li", "");
@@ -369,8 +368,7 @@ function outreach(months, scenes) {
               r.previousState = r.state;
               r.state = "완료";
             }
-            // Keep the just-completed row reachable when it moves below the fold.
-            if (first.length > 8) expandedTerm = currentTerm();
+
             save();
             render();
             paint();
@@ -382,11 +380,17 @@ function outreach(months, scenes) {
           tick.dataset.row = plan.rows.indexOf(r);
           tick.disabled = r.state === "인정";
           tick.setAttribute("aria-pressed", String(!open(r)));
-          tick.setAttribute("aria-label", r.task + (tick.disabled ? " 학점 인정 기록" : " 완료"));
+          if (tick.disabled) tick.setAttribute("aria-label", r.task + " 인정 기록");
           tick.setAttribute("aria-describedby", help.id);
-          tick.title = tick.disabled ? "인정 기록은 학기 계획에서 수정하세요" : open(r) ? "완료로 표시" : "완료 취소";
+          if (tick.disabled) tick.title = "인정 기록은 학기 계획에서 수정하세요";
           btn(item, r.task, () => window.seeActivity(r)).className = "label";
-          el(item, "small", r.kind);
+          const action = units(r.kind) === "학점" ? "이수 완료" : "활동 완료";
+          const state = tick.disabled ? "인정" : r.state === "신청" ? "신청 · 진행 중" : r.state === "완료" ? action : r.kind;
+          el(item, "small", state);
+          if (!tick.disabled) {
+            tick.title = action + (open(r) ? "로 표시" : " 취소");
+            tick.setAttribute("aria-label", r.task + " " + action);
+          }
         }
         if (first.length > 8) {
           const more = btn(body, expanded ? "8건만 보기" : "나머지 " + (first.length - 8) + "건 보기", () => {
@@ -456,6 +460,8 @@ function outreach(months, scenes) {
         btn(body, "트랙 조건 다시 확인", () => {
           window.exitGuide();
           lab.review(first, second, true, row.preparation);
+          $("gradeOptions").open = true;
+          $("conditionTitle").focus();
         });
         btn(body, "상담 방법", () => readDoc(252, 24));
       }

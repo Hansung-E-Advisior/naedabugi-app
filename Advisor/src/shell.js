@@ -446,6 +446,8 @@
     try {
       navigate(i);
       restoreFields(i, route.query);
+      if (i === 4 && e.state?.question != null)
+        $("refsList").querySelectorAll(".refQuestions button")[e.state.question]?.focus();
     } finally {
       historyMove = false;
     }
@@ -483,7 +485,7 @@
   }
   $("planIntro").onclick = () => navigate(-1);
   $("addItem").onclick = () => add(false);
-  $("addCredit").onclick = () => {
+  $("newCredit").onclick = () => {
     navigate(0);
     add(true);
   };
@@ -494,8 +496,20 @@
   const resultRow = $("found").parentElement;
   resultRow.id = "courseShelf";
   resultRow.prepend(destination);
+  const confirmed = document.createElement("button");
+  confirmed.id = "confirmedOnly";
+  confirmed.type = "button";
+  confirmed.textContent = "편성 확인만";
+  confirmed.title = "담을 학기 편성표에 있는 과목만 보기";
+  confirmed.onclick = () => {
+    $("offered").selectedIndex = $("offered").selectedIndex === 4 ? 0 : 4;
+    search();
+  };
+  destination.after(confirmed);
   $("rankNow").addEventListener("click", () => {
-    $("rankNote").scrollIntoView({ block: "start" });
+    const result = $("rankNote");
+    result.focus({preventScroll:true});
+    result.scrollIntoView({ block: "start" });
   });
   // Move focus without replacing the screen name in the address.
   document.querySelector(".skip").onclick = (e) => {
@@ -510,6 +524,8 @@
     historyMove = true;
     navigate(initial.screen);
     restoreFields(initial.screen, initial.query);
+    if (initial.screen === 5 && performance.getEntriesByType("navigation")[0]?.type === "reload")
+      window.resumeExplore();
     historyMove = false;
     try {
       history.replaceState(
