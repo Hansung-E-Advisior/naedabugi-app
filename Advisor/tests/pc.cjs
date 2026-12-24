@@ -169,7 +169,113 @@ const { chromium } = require("playwright-core"),
     assert.match(first, /컴퓨터공학부 공통/);
     assert.doesNotMatch(first, /웹공학트랙/);
   };
-  await Promise.all([search(), plan(), home(), later()]);
+  const nextSteps = async () => {
+    // A second-semester start still gets courses to choose from.
+    let p = await open();
+    await p.selectOption("#startUnit", "컴퓨터공학부");
+    await p.selectOption("#startTerm", { index: 1 });
+    assert.match(await p.innerText("#sampleCard"), /1학년 2학기/);
+    await p.click("#startBar button");
+    await p.selectOption("#first", "웹공학트랙");
+    await p.selectOption("#second", "빅데이터트랙");
+    await p.click("#generate");
+    assert.match(await p.innerText("#preview .stage"), /한성 이마기난스/);
+    assert.equal(
+      await p.locator("#preview .stage .opt", { hasText: "사고와 표현" }).first().locator("input").isChecked(),
+      false,
+    );
+    assert(await inView(p, "saveFirst"), "save stays beside the plan");
+    await p.locator("#laterTerms summary").first().click();
+    assert.match(await p.innerText(".planSofar"), /과목 \d+개, 확인된 학점 \d+학점/);
+    // First-semester foundations already saved: electives take their place.
+    await p.evaluate(() => {
+      for (const task of ["웹프로그래밍기초", "컴퓨터프로그래밍"])
+        plan.rows.push({ term: 0, kind: "전공", task, state: "계획", amount: 0, memo: "", major: "웹공학트랙", id: "f" + task });
+      save();
+      render();
+    });
+    await p.click("#generate");
+    assert.match(await p.innerText("#preview .stage"), /생활속의 빅데이터/);
+    assert.match(await p.innerText(".majorGap"), /전공 과목은 자료에 없어요/);
+    // Last semester is closed in one step and can be undone.
+    await nav(p, 0);
+    await p.locator("#terms button").first().click();
+    const board = await p.$$eval("#terms button", (a) =>
+      a.map((e) => Math.round(e.getBoundingClientRect().top)),
+    );
+    assert.equal(board.length, 8);
+    assert.equal(new Set(board).size, 1, "eight semesters on one row");
+    const labels = await p.$$eval("#terms button", (a) =>
+      a.map((e) => {
+        const range = document.createRange();
+        range.selectNode([...e.childNodes].find((n) => n.nodeType === 3));
+        return Math.round(range.getBoundingClientRect().top);
+      }),
+    );
+    assert(Math.max(...labels) - Math.min(...labels) <= 2, "labels align: " + labels);
+    await p.click(".finishTerm");
+    assert.equal(await p.locator('.markDone[aria-pressed="true"]').count(), 2);
+    await p.locator(".removed button").click();
+    assert.equal(await p.locator('.markDone[aria-pressed="true"]').count(), 0);
+    await p.locator("#terms button").nth(2).click();
+    assert.match(await p.innerText("#termCredits"), /아직 정할 과목/);
+
+    // A track outside the unit goes to the second slot.
+    p = await open();
+    await p.selectOption("#startUnit", "컴퓨터공학부");
+    await p.locator("#experience .answer").first().click();
+    await p.getByText("더 해보고 싶어요").click();
+    await p.getByText("이 트랙으로 계획 미리 보기").click();
+    assert.equal(await p.inputValue("#first"), "");
+    assert.equal(await p.inputValue("#second"), "시각디자인트랙");
+    assert(await p.getByText("제2트랙으로 넣었어요").isVisible());
+    assert(await inView(p, "first"), "first track choice is in view");
+    await p.selectOption("#first", "웹공학트랙");
+    assert.equal(await p.inputValue("#second"), "시각디자인트랙");
+    await p.click("#generate");
+    assert.doesNotMatch(await p.innerText("#preview"), /선택 제한/);
+    await p.getByText("← 체험으로 돌아가기").click();
+    assert(await p.isVisible("#openExperienceCourse"));
+    // Saved tracks fold the trial away until it is asked for.
+    await p.evaluate(() => {
+      plan.profile = { ...prof(), first: "웹공학트랙", second: "빅데이터트랙" };
+      save();
+    });
+    await p.click("#toStart");
+    assert(!(await p.isVisible("#experience")));
+    await p.click("#tryAgain");
+    assert(await p.isVisible("#experience"));
+
+    // Direct entry: type first, save button in view, credits typed in the row.
+    p = await open();
+    await nav(p, 0);
+    await p.click("#addItem");
+    assert(await inView(p, "commit"));
+    await p.fill("#task", "동아리 면접");
+    await p.click("#commit");
+    assert.equal(await p.locator(".activity").count(), 0);
+    await p.selectOption("#kind", "교외활동");
+    await p.click("#commit");
+    assert.doesNotMatch(await p.innerText("#activities"), /학점/);
+    await p.click("#addItem");
+    await p.fill("#task", "교양 수업");
+    await p.selectOption("#kind", "교양");
+    await p.click("#commit");
+    await p.locator(".activity", { hasText: "교양 수업" }).locator(".markDone").click();
+    await nav(p, 3);
+    await p.click(".creditNext");
+    await p.fill(".creditInline input", "30");
+    await p.press(".creditInline input", "Enter");
+    assert.match(await p.innerText("#summaryLine"), /인정 입력 0학점/);
+    await p.fill(".creditInline input", "3");
+    await p.press(".creditInline input", "Enter");
+    assert.match(await p.innerText("#summaryLine"), /인정 입력 3학점/);
+    await p.reload();
+    await nav(p, 0);
+    assert.match(await p.innerText("#summaryLine"), /인정 입력 3학점/);
+  };
+
+  await Promise.all([nextSteps(), search(), plan(), home(), later()]);
   assert.deepEqual(errors, []);
   await browser.close();
   console.log("Desktop walkthrough passed");

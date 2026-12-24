@@ -34,6 +34,11 @@ const { chromium } = require("playwright-core"),
     n = async () => p.locator("#activities .activity").count();
   const add = async (name, term = 0, state = "계획") => {
     await c("addItem");
+    await p.evaluate(() => {
+      document.getElementById("kind").value = "전공";
+      document.getElementById("kind").onchange();
+      document.getElementById("entryMore").open = true;
+    });
     await fill("task", name);
     await sel("term", { index: term });
     await fill("amount", "3");
@@ -101,6 +106,11 @@ const { chromium } = require("playwright-core"),
     await c("generate");
     await c("saveFirst");
     await c("addItem");
+    await p.evaluate(() => {
+      document.getElementById("kind").value = "전공";
+      document.getElementById("kind").onchange();
+      document.getElementById("entryMore").open = true;
+    });
     await fill("task", "팀 과제");
     await fill("memo", "목요일까지");
     await hit("방금 저장 되돌리기");
@@ -208,6 +218,11 @@ const { chromium } = require("playwright-core"),
     await nav(0);
     for (const title of ["기초", "세미나"]) {
       await c("addItem");
+      await p.evaluate(() => {
+        document.getElementById("kind").value = "전공";
+        document.getElementById("kind").onchange();
+        document.getElementById("entryMore").open = true;
+      });
       await fill("task", title);
       await sel("state", "인정");
       await fill("amount", "0");

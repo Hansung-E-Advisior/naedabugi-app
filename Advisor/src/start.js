@@ -298,6 +298,8 @@ function startGuide(scenes) {
       home.dataset.hasRecords = String(hasRecords);
     }
     $("nextWeek").hidden = !n;
+    // With tracks saved, this semester's work comes first.
+    document.body.classList.toggle("settled", !!prof().first && !exploring);
     // The start bar is for students with nothing saved yet.
     const fresh = !plan.rows.length && !plan.profile?.first;
     document.body.classList.toggle("fresh", fresh);
@@ -644,6 +646,7 @@ function startGuide(scenes) {
     });
   }
   window.goExperience = (i) => {
+    explore();
     if (home.hidden) view(true);
     jump(i);
   };
@@ -652,6 +655,7 @@ function startGuide(scenes) {
   $("toStart").onclick = (e) => {
     if (window.opensElsewhere?.(e)) return;
     e.preventDefault();
+    exploring = false;
     view(true);
   };
   window.fillStart = () => {
@@ -678,26 +682,50 @@ function startGuide(scenes) {
     drawSample();
     save();
   };
+  let exploring = false;
+  const explore = () => {
+    exploring = true;
+    document.body.classList.remove("settled");
+  };
+  $("tryAgain").onclick = () => {
+    explore();
+    $("experience").focus({ preventScroll: true });
+    $("experience").scrollIntoView({ block: "center" });
+  };
   // The same courses the planner suggests for a first semester, by unit.
   function drawSample() {
     const picked = $("startUnit").value,
       unit = picked && !TR.plus(picked) && !TR.global(picked) ? picked : "컴퓨터공학부",
+      second = state.term === 1,
       seen = new Set(),
+      // First-semester courses open in both semesters are not offered twice.
       majors = catalog.filter(
         (c) =>
+          !second &&
           fromRow(c) === 8 &&
           unitOf(c[1]) === unit &&
           !seen.has(c[0]) &&
           seen.add(c[0]),
       ),
-      shared = catalog.filter(
-        (c) => c[2] === "교양필수" && c[8] === "24학번" && autoEnrolled(c),
-      ),
+      shared = second
+        ? catalog
+            .filter(
+              (c) =>
+                c[3] === 174 && c[2] === "선필교" && semesters(c).includes(2),
+            )
+            .slice(0, 5)
+        : catalog.filter(
+            (c) => c[2] === "교양필수" && c[8] === "24학번" && autoEnrolled(c),
+          ),
       card = $("sampleCard");
     card.replaceChildren();
     const head = el(card, "div", "", "sampleHead");
-    el(head, "b", "1학년 1학기");
-    el(head, "span", unit + " 예시 (2026학번)");
+    el(head, "b", second ? "1학년 2학기" : "1학년 1학기");
+    el(
+      head,
+      "span",
+      second ? "골라 들을 수 있는 교양 (2026년)" : unit + " 예시 (2026학번)",
+    );
     const list = el(card, "ul", "");
     for (const c of [...majors, ...shared]) {
       const row = el(list, "li", "");
@@ -707,7 +735,12 @@ function startGuide(scenes) {
       el(row, "span", c[6] ? c[6] + "학점" : "학점 미확인");
     }
     if (!majors.length)
-      el(card, "p", "1학년 1학기 전공 과목은 학부에 확인하세요.");
+      el(
+        card,
+        "p",
+        (second ? "1학년 2학기" : "1학년 1학기") +
+          " 전공 과목은 학부에 확인하세요.",
+      );
   }
   $("startBar").onsubmit = (e) => {
     e.preventDefault();

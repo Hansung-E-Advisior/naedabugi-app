@@ -35,6 +35,11 @@ const { chromium } = require("playwright-core"),
     n = async () => p.locator("#activities .activity").count();
   const add = async (name, term = 0, state = "계획") => {
     await c("addItem");
+    await p.evaluate(() => {
+      document.getElementById("kind").value = "전공";
+      document.getElementById("kind").onchange();
+      document.getElementById("entryMore").open = true;
+    });
     await fill("task", name);
     await sel("term", { index: term });
     await fill("amount", "3");
@@ -231,6 +236,11 @@ const { chromium } = require("playwright-core"),
     await init();
     await nav(0);
     await c("addItem");
+    await p.evaluate(() => {
+      document.getElementById("kind").value = "전공";
+      document.getElementById("kind").onchange();
+      document.getElementById("entryMore").open = true;
+    });
     await fill("task", "세미나");
     await sel("state", "인정");
     await fill("amount", "0");

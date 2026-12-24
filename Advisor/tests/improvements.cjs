@@ -76,6 +76,11 @@ const { chromium } = require("playwright-core"),
     await nav(0);
     for (let i = 0; i < 2; i++) {
       await click("addItem");
+      await p.evaluate(() => {
+        document.getElementById("kind").value = "전공";
+        document.getElementById("kind").onchange();
+        document.getElementById("entryMore").open = true;
+      });
       await p.fill("#task", "인쇄 확인 과목");
       await p.fill("#amount", "3");
       await p.selectOption("#state", "인정");
@@ -124,6 +129,11 @@ const { chromium } = require("playwright-core"),
     assert.match(warning, /활동 0건/);
     await has("summaryLine", /6학점/);
     await click("addItem");
+    await p.evaluate(() => {
+      document.getElementById("kind").value = "전공";
+      document.getElementById("kind").onchange();
+      document.getElementById("entryMore").open = true;
+    });
     await p.fill("#task", "아직 작성 중");
     const prompt = p.waitForEvent("dialog");
     await p.evaluate(() => setTimeout(() => location.reload(), 100));

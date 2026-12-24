@@ -166,8 +166,9 @@ function refresh() {
     (plan.rows.length
       ? "담은 수업과 활동 " + plan.rows.length + "건"
       : "나의 계획");
-  $("choose").textContent = v.first ? "탐색 조합 수정" : "두 트랙 설계";
-  $("changeTrack").hidden = !v.first;
+  $("choose").textContent = v.first ? "트랙 바꿔 보기" : "두 트랙 설계";
+  // Tracks are applied for after the first year.
+  $("changeTrack").hidden = !v.first || currentTerm() < 1;
   $("plannerBody").classList.toggle("emptyPlan", !plan.rows.length);
   $("counts").textContent = plan.rows.length
     ? "실제 수강신청은 학교에서 따로 하세요."
@@ -762,10 +763,12 @@ function appendResults() {
       (fromRow(c) === 8 && unitOf(c[1]) ? unitOf(c[1]) + " 공통" : c[1]) +
         (owners.length > 1 && fromRow(c) !== 8 ? " 외 " + (owners.length - 1) + "개 전공" : "") +
         (c[6] ? " · " + c[6] + "학점" : "") +
-        (required ? " (이전 학번 표)" : ""),
+        (required && prof().year !== "2026" ? " (이전 학번 표)" : ""),
     );
     const about = el(info, "details", "", "courseAbout");
     el(about, "summary", "자세히");
+    if (required && c[6])
+      el(about, "small", "학점은 2024학번 표에서 가져왔어요. 신청 내역에서 확인하세요.");
     if (owners.length > 1 && !owners.some((n) => saved.includes(n))) {
       const label = el(about, "label", "인정받을 전공", "courseOwner");
       owner = el(label, "select", "");
@@ -1074,7 +1077,6 @@ function enroll(c, undecided = false) {
   render();
   // Clears an earlier error or cancellation next to the result count.
   $("found").textContent = foundLabel;
-  notice(terms[term] + "에 " + c[0] + " 추가 완료");
   return r;
 }
 function queryReference(q) {
@@ -1620,8 +1622,6 @@ function graduate() {
     btn(box, finished.task + " 학점 입력", () =>
       window.recordCredit(finished),
     ).className = "creditNext";
-  else if (!accepted.length && plan.rows.length)
-    btn(box, "담아 둔 활동 확인", () => go(0));
   const unknownCredits = plan.rows.filter(
     (r) =>
       ["계획", "신청", "완료"].includes(r.state) &&
@@ -1629,8 +1629,17 @@ function graduate() {
       !+r.amount &&
       !r.zeroChecked,
   ).length;
-  if (unknownCredits)
-    text("학점 미확인 " + unknownCredits + "과목은 아래 합계에서 제외했어요.");
+  if (unknownCredits || (!finished && !accepted.length && plan.rows.length)) {
+    const line = el(box, "div", "", "gradAsk");
+    if (unknownCredits)
+      el(
+        line,
+        "span",
+        "학점 미확인 " + unknownCredits + "과목은 아래 합계에서 제외했어요.",
+      );
+    if (!finished && !accepted.length)
+      btn(line, "담아 둔 활동 확인", () => go(0));
+  }
   if (yr > 2026 || a === 6) {
     text("졸업 학점과 필수 과목은 소속 학부에 문의하세요.");
     const ask = el(box, "div", "", "gradAsk");

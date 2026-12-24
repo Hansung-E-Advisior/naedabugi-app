@@ -702,6 +702,7 @@ function createTrackLab(R) {
         pins.length
       );
     $("trackIntro").hidden = R.plus(c.entryUnit);
+    $("pickNote").textContent = "";
     $("pickTitle").textContent = v.first ? label(v) : "직접 고르기";
     for (const id of [
       "backOffers",
@@ -1011,7 +1012,35 @@ function createTrackLab(R) {
       $("barNav").querySelector('[data-screen-index="2"]').click(),
     );
   }
+  // A track outside the admission unit can only be the second one.
+  function fit(name) {
+    // The unit may have been picked on the first screen only.
+    if (!$("entryUnit").value)
+      $("entryUnit").value = plan.trackContext?.entryUnit || "";
+    const c = ctx(),
+      none = { ...draft(), first: "", second: "" };
+    const pairs = (own) =>
+      !blockedOption(own, 1, none, c) &&
+      !blockedOption(name, 2, { ...none, first: own }, c);
+    if (!c.entryUnit || !blockedOption(name, 1, none, c) || !all.some(pairs))
+      return [name, ""];
+    const own = prof().first;
+    return [own && pairs(own) ? own : "", name];
+  }
+  function pickFirst(name) {
+    manual = true;
+    review("", name);
+    // The suggested pairs do not include this track, so only the choice stays.
+    $("trackOffers").replaceChildren();
+    $("pickTitle").textContent = "제1트랙을 골라 주세요";
+    $("pickNote").textContent =
+      name + "은 다른 학부 과정이라 제2트랙으로 넣었어요.";
+    a.focus({ preventScroll: true });
+    $("trackPick").scrollIntoView({ block: "center" });
+  }
   return {
+    fit,
+    pickFirst,
     reset,
     paint,
     overview,

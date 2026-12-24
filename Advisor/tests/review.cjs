@@ -41,6 +41,11 @@ const { chromium } = require("playwright-core"),
     n = async () => p.locator("#activities .activity").count();
   const add = async (name, term = 0, state = "계획") => {
     await c("addItem");
+    await p.evaluate(() => {
+      document.getElementById("kind").value = "전공";
+      document.getElementById("kind").onchange();
+      document.getElementById("entryMore").open = true;
+    });
     await fill("task", name);
     await sel("term", { index: term });
     await fill("amount", "3");
@@ -91,6 +96,11 @@ const { chromium } = require("playwright-core"),
     assert.match(conflict, /같은 활동/);
     await has("activities", /첫 번째 탭 변경/);
     await c("addItem");
+    await p.evaluate(() => {
+      document.getElementById("kind").value = "전공";
+      document.getElementById("kind").onchange();
+      document.getElementById("entryMore").open = true;
+    });
     await fill("task", "작성 중");
     await fill("memo", "보존");
     await openCard();
@@ -118,6 +128,11 @@ const { chromium } = require("playwright-core"),
       "true",
     );
     await c("addItem");
+    await p.evaluate(() => {
+      document.getElementById("kind").value = "전공";
+      document.getElementById("kind").onchange();
+      document.getElementById("entryMore").open = true;
+    });
     await fill("task", "학점 확인");
     await sel("state", "인정");
     await sel("kind", "비교과");
@@ -258,7 +273,8 @@ const { chromium } = require("playwright-core"),
     await c("toStart");
     await season(p, 1);
     await nav(0);
-    await c("laterYears");
+    // Wide screens already show all eight semesters.
+    if (await p.isVisible("#laterYears")) await c("laterYears");
     await p.locator("#terms button").nth(4).click();
     await c("addCourse");
     await fill("cq", "데이터");

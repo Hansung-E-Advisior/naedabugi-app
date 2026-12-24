@@ -774,6 +774,33 @@ function draft(arr, from, goal, issues) {
       autoEnrolled,
     ))
       add(0, "교양", c[0], requiredMemo(c), 252, 171, c);
+  // A second-semester start: what is still unrecorded, then courses listed for it.
+  if (from === 1 && String(book.base()) === prof().year) {
+    for (const c of requiredCourses(...arr.map((t) => t.n)))
+      add(
+        1,
+        "교양",
+        c[0],
+        "교양필수 · 1학기에 들었다면 빼세요 · 듣는 학기와 학점은 학교에서 확인",
+        252,
+        autoEnrolled(c) ? 171 : 9,
+        c,
+      );
+    if (!out.some((r) => r.term === 1 && r.kind === "전공"))
+      for (const c of catalog
+        .filter((c) => c[3] === 174 && c[2] === "선필교" && book.allowed(c, 1))
+        .sort((x, y) => relevant(y) - relevant(x))
+        .slice(0, 3))
+        add(
+          1,
+          "교양",
+          c[0],
+          book.label(c, 1) + " · 융합교과 · 골라 듣는 교양, 인정 영역 확인",
+          174,
+          c[4] || 1,
+          c,
+        );
+  }
   const fusion = catalog
     .filter((c) => c[3] === 174 && tier(c) !== 3 && relevant(c))
     .sort((x, y) => relevant(y) - relevant(x));
@@ -1012,6 +1039,18 @@ $("generate").onclick = () => {
   const later = document.createElement("details");
   later.id = "laterTerms";
   el(later, "summary", "다음 학기부터 졸업까지 · 함께 담기");
+  const sofar = [...plan.rows, ...rows].filter((r) => units(r.kind) === "학점"),
+    known = sofar.reduce((sum, r) => sum + +r.amount, 0);
+  el(
+    later,
+    "p",
+    "과목 " +
+      sofar.length +
+      "개, 확인된 학점 " +
+      known +
+      "학점이에요. 나머지는 학기가 다가오면 채우세요.",
+    "planSofar",
+  );
   for (let i = p.start; i < 8; i++) {
     const stage = el(i === p.start ? preview : later, "div", "", "stage"),
       old = plan.rows.filter((r) => r.term === i);
@@ -1035,9 +1074,22 @@ $("generate").onclick = () => {
       );
     stages.set(i, stage);
     const list = rows.filter((r) => r.term === i);
-    if (!list.length) el(stage, "small", "이 학기에 새로 담을 제안이 없어요.");
+    if (![...old, ...list].some((r) => units(r.kind) === "학점"))
+      el(
+        stage,
+        "small",
+        "아직 정할 과목이 있어요. 수업 찾기에서 더 담으세요.",
+        "openTerm",
+      );
+    else if (!list.length)
+      el(stage, "small", "이 학기에 새로 담을 제안이 없어요.");
     for (const r of list) {
-      const { box, span } = check(stage, r.kind + "　" + r.task, i === p.start);
+      // Electives and possibly finished courses wait for the student's choice.
+      const { box, span } = check(
+        stage,
+        r.kind + "　" + r.task,
+        i === p.start && !(i === 1 && r.kind === "교양"),
+      );
       items.push({ box, r });
       if (r.amount) el(span, "i", r.amount + "학점");
       const why = el(stage, "details", "", "why");
@@ -1360,8 +1412,8 @@ $("generate").onclick = () => {
   // Most published tables do not say when a major course is taken.
   if (
     !coursesOnly &&
-    items.some((x) => x.r.term === p.start && units(x.r.kind) === "학점") &&
-    !items.some((x) => x.r.term === p.start && x.r.kind === "전공")
+    !items.some((x) => x.r.term === p.start && x.r.kind === "전공") &&
+    !plan.rows.some((r) => r.term === p.start && r.kind === "전공")
   ) {
     const gap = el(preview, "div", "", "majorGap");
     preview.querySelector(".planCheck").after(gap);

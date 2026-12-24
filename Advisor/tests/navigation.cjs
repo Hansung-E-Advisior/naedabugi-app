@@ -62,6 +62,11 @@ const { chromium } = require("playwright-core"),
     await check("today");
     await nav("학기 계획");
     await click("addItem");
+    await p.evaluate(() => {
+      document.getElementById("kind").value = "전공";
+      document.getElementById("kind").onchange();
+      document.getElementById("entryMore").open = true;
+    });
     await p.fill("#task", "나의 활동");
     await click("cancel");
     assert(!(await p.isVisible("#edit")));

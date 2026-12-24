@@ -16,6 +16,8 @@
 
 [디자인 규칙](DESIGN.md)
 
+[본체 2.7 졸업까지 이어지는 계획과 작업 화면 정리](Advisor/REVIEW-2.7.md)
+
 [본체 2.6 PC 첫 화면과 디자인 규칙](Advisor/REVIEW-2.6.md)
 
 [본체 2.5 PC 웹 사용 흐름 개선](Advisor/REVIEW-2.5.md)

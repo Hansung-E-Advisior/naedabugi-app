@@ -253,7 +253,8 @@ const { chromium } = require("playwright-core"),
   await c("#trackDiagram button");
   assert(await p.isVisible("#first"));
   await nav(0);
-  await c("#laterYears");
+  // Wide screens already show all eight semesters.
+  if (await p.isVisible("#laterYears")) await c("#laterYears");
   await hit("4학년 1학기");
   await has("#semester", /4학년 1학기/);
   ok(10);
@@ -357,9 +358,9 @@ const { chromium } = require("playwright-core"),
   await has("#gradLabel", /완료 1건 · 학점을 입력/);
   await shot("17");
   await hit("컴퓨터프로그래밍 학점 입력");
-  assert.equal(await p.inputValue("#state"), "인정");
-  await p.fill("#amount", "3");
-  await c("#commit");
+  await p.fill(".creditInline input", "3");
+  await p.press(".creditInline input", "Enter");
+  assert.equal(await p.evaluate(() => plan.rows.at(-1).state), "인정");
   await nav(3);
   await has("#progressList", /3 \/ 130학점/);
   ok(17);

@@ -70,9 +70,9 @@
 }
 </style>
 <div data-view="맞춤 추천" id=advisor hidden>
-<div class=columns><label>무엇에 관심이 있나요?<input id=job name=job maxlength=48 placeholder="예) 그림, 웹 개발자…" autocomplete="off"></label><label id=scopeField>학부<select id=scope name=scope><option value="">전체 학부·학과</option></select></label></div>
+<div class=columns><label>무엇에 관심이 있나요?<input id=job name=job maxlength=48 placeholder="예) 그림, 웹 개발자…" autocomplete="off"></label><label id=scopeField>학부<select id=scope name=scope><option value="">전체 학부·학과</option></select></label><button id=rankNow class=primary>전공 찾기</button></div>
 <div id=signals aria-label="관심 분야"></div>
 <details id=rankHelp><summary>추천 기준</summary>2026 트랙가이드북의 전공 62개를 비교합니다. 직무와 관심 분야를 관련 검색어로 확장합니다. 웹 개발의 경우 웹공학·웹서버·클라우드 등을 사용합니다. 키워드마다 전공명 5점, 졸업 후 진로 4점, 교과목 3점, 역량 2점 중 가장 높은 항목 하나를 합산합니다. 희망 직무와 직접 일치한 단어는 두 배로 계산합니다. 완료·인정한 전공 과목은 과목당 3점씩 최대 9점입니다. 동점은 가이드북 순서로 표시합니다. 점수는 탐색용이며 선발 가능성을 뜻하지 않습니다. 제1트랙은 입학 모집단위, 제2트랙은 신청 자격과 제한을 따로 확인하세요.</details>
-<button id=rankNow class=primary>전공 찾기</button><div id=fromGuide></div><button id=openPlan class=label>트랙을 이미 골랐어요</button>
+<div id=fromGuide></div><button id=openPlan class=label>트랙을 이미 골랐어요</button>
 <div id=recentSearch></div><div role=status id=rankNote></div><div class=advgrid id=ranks></div><details id=matchingPairs><summary>관련 트랙 조합 보기</summary><div id=pairOptions></div></details>
 </div>

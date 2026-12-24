@@ -438,7 +438,7 @@ summary {
 </style>
 <div id=campus>
 
-<div data-view="계획" id=overview><div class=row><div><b id=pairTitle></b><small id=counts></small></div><div class=actions><button id=planIntro>1분 체험</button><button class=primary id=advisorStart>계획 추천받기</button> <button id=choose>전공 선택하기</button><button id=changeTrack hidden>이수 중인 트랙 변경 검토</button></div><div id=ruleAlert role=status></div></div></div>
+<div data-view="계획" id=overview><div class=row><div><b id=pairTitle></b><small id=counts></small></div><div class=actions><button id=planIntro>1분 체험</button><button class=primary id=advisorStart>계획 추천받기</button> <button id=choose>전공 선택하기</button><button id=changeTrack hidden>트랙 변경 절차 확인</button></div><div id=ruleAlert role=status></div></div></div>
 <div data-view="교과목" hidden>
 <p class=sourceNote>계획에 담은 뒤 실제 개설과 수강신청은 학교에서 확인하세요.</p>
 <div class=fields><label>과목명이나 과목코드<input id=cq name=cq type=search autocomplete="off" placeholder="예) 데이터마이닝, 교양필수…"></label><label>담을 학기<select id=cterm name=cterm></select></label></div><details id=courseFilters><summary id=filterLabel>필터</summary><div class=fields><label>전공별 보기<select id=cmajor name=cmajor></select></label><label>자료 종류<select id=ctype name=ctype><option>전체 자료</option><option>가이드 필수·기초</option><option>교수진 교과 예시</option><option>캡스톤 분반</option><option>연계전공</option><option>교양필수</option><option>융합교육과정</option><option>Micro Degree</option><option>편람·학부 교육과정</option></select></label><label>개설·권장 학기<select id=offered name=offered><option>전체 학기</option><option>1학기</option><option>2학기</option><option>학기 미표기</option></select></label><label>권장 시기<select id=targetOnly name=targetOnly><option>모든 학년</option><option>담을 학기와 일치</option></select></label></div><button id=clearQuery>전체 보기</button></details>
@@ -464,10 +464,12 @@ summary {
 <div id=workspace><section><div class=row><h2 id=semester tabindex=-1></h2><small id=termCredits></small><select id=filter name=filter aria-label="활동 유형 필터"><option>전체 유형</option></select></div>
 <div class=actions id=addButtons><button class=primary id=addCourse>수업 찾기</button><button id=addItem>직접 기록하기</button></div><div id=activities></div><button id=useDemo hidden>트랙 비교안의 3개 활동 가져오기</button><small id=hint></small></section>
 <section id=edit hidden><h2 id=editTitle>활동 추가</h2><small id=draftStatus role=status></small><form id=entry>
-<div class=pair><label>학기<select id=term name=term></select></label><label>유형<select id=kind name=kind></select></label></div>
-<div class=pair id=majorFields><label>인정받을 전공<select id=assignment name=assignment></select></label><label>이수 구분<select id=area name=area><option>미지정</option><option>기초</option><option>필수</option><option>선택</option></select></label></div><label>활동명<input id=task name=task required maxlength=90 placeholder="예) 웹 프로그래밍…" autocomplete="off"></label>
+<label>활동명<input id=task name=task required maxlength=90 placeholder="예) 웹 프로그래밍, 동아리 면접…" autocomplete="off"></label>
+<div class=pair><label>유형<select id=kind name=kind required><option value="" selected disabled>골라 주세요</option></select></label><label>학기<select id=term name=term></select></label></div>
+<details id=entryMore><summary>상태·학점·메모 적기</summary>
+<div class=pair id=majorFields><label>인정받을 전공<select id=assignment name=assignment></select></label><label>이수 구분<select id=area name=area><option>미지정</option><option>기초</option><option>필수</option><option>선택</option></select></label></div>
 <div class=pair><label>진행 상태<select id=state name=state><option>계획</option><option>신청</option><option>완료</option><option>인정</option></select></label><label id=unitLabel><span id=unit>학점</span><input id=amount name=amount type=number min=0 max=999 aria-describedby=amountHelp step=0.5 value=0 required></label></div>
-<label id=bulkLabel hidden><input type=checkbox id=bulkCredit name=bulkCredit> 성적표에서 별도 확인한 일괄 인정 학점 (편입 등)</label><small id=amountHelp role=status></small><small>성적표에서 확인한 수업은 ‘인정’을 선택해야 졸업 점검에 합산돼요.</small><small id=courseOrigin hidden style="white-space:pre-line"></small><label>메모 · 증빙 · 상담 질문<textarea id=memo name=memo maxlength=600 rows=2></textarea></label>
+<label id=bulkLabel hidden><input type=checkbox id=bulkCredit name=bulkCredit> 성적표에서 별도 확인한 일괄 인정 학점 (편입 등)</label><small id=amountHelp role=status></small><small>성적표에서 확인한 수업은 ‘인정’을 선택해야 졸업 점검에 합산돼요.</small><small id=courseOrigin hidden style="white-space:pre-line"></small><label>메모 · 증빙 · 상담 질문<textarea id=memo name=memo maxlength=600 rows=2></textarea></label></details>
 <div class=row><button class=primary id=commit>활동 추가</button><button type=button id=cancel hidden>수정 취소</button></div>
 </form></section></div>
 <details id=visionMore><summary>졸업 후 5년 계획</summary><section id=future><label for=vision><b>졸업 후 5년 계획</b></label><textarea id=vision name=vision rows=3 maxlength=2000 placeholder="첫 직무, 배우고 싶은 기술, 5년 뒤 도전할 일을 적어 보세요."></textarea><small>현재 브라우저에만 저장됩니다. 다른 기기에서는 백업 파일을 불러오세요. 학번·연락처 등 개인정보는 입력하지 마세요.</small></section>

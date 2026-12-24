@@ -251,11 +251,15 @@
   };
   // Completed work counts only after the transcript credit is recorded.
   window.recordCredit = (row) => {
-    window.editCredit(row);
-    if (editing < 0 || plan.rows[editing] !== row) return;
-    $("state").value = "인정";
-    $("amount").focus();
-    $("amount").select();
+    if (dirtyEntry || editing >= 0) return window.editCredit(row);
+    window.exitGuide();
+    if (!$("edit").hidden) clearEdit();
+    window.seeActivity(row);
+    $("activities")
+      .querySelector(
+        '[data-row-index="' + plan.rows.indexOf(row) + '"] .enterCredit',
+      )
+      ?.click();
   };
   window.seeActivity = (row) => {
     if (!plan.rows.includes(row)) return;
@@ -301,7 +305,22 @@
   };
   window.tryMajor = (name, fromScene = false, course = "") => {
     window.sceneLink = { name, course };
-    lab.review(name, "", true);
+    const scene = visible === -1 && fromScene ? plan.explore?.index : null;
+    try {
+      openTrack(name, fromScene);
+    } finally {
+      // The result sits well below the top of the first screen.
+      if (scene != null && experienceData[scene])
+        btn($("pageActions"), "← 체험으로 돌아가기", () => {
+          window.goExperience(scene);
+          ($("openExperienceCourse") || $("experience")).focus();
+        });
+    }
+  };
+  const openTrack = (name, fromScene) => {
+    const [first, second] = lab.fit(name);
+    if (!first) return lab.pickFirst(second);
+    lab.review(first, second, !second);
     if (!fromScene) return;
     $("begin").selectedIndex = currentTerm();
     $("generate").click();
@@ -449,13 +468,15 @@
       $("edit").hidden = false;
       $("cancel").hidden = false;
       if (credit) {
+        $("entryMore").open = true;
         $("state").value = "인정";
         $("kind").value = "전공";
         unitUI();
       }
     }
     sync();
-    $("task").focus();
+    $("task").focus({ preventScroll: true });
+    $("edit").scrollIntoView({ block: "nearest" });
   }
   $("planIntro").onclick = () => navigate(-1);
   $("addItem").onclick = () => add(false);

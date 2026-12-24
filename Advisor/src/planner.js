@@ -598,6 +598,14 @@ function checkAmount() {
 }
 $("amount").addEventListener("input", checkAmount);
 $("bulkCredit").onchange = checkAmount;
+// A field that blocks saving must be visible.
+$("entry").addEventListener(
+  "invalid",
+  (e) => {
+    if ($("entryMore").contains(e.target)) $("entryMore").open = true;
+  },
+  true,
+);
 function unitUI() {
   inputUnit = units($("kind").value);
   checkAmount();
@@ -664,6 +672,7 @@ function clearEdit() {
   $("edit").hidden = true;
   editing = -1;
   $("entry").reset();
+  $("entryMore").open = false;
   $("term").selectedIndex = plan.term;
   $("cancel").hidden = true;
   $("editTitle").textContent = $("commit").textContent = "활동 추가";
@@ -701,6 +710,8 @@ function render() {
   $("track").textContent =
     [plan.profile?.first, plan.profile?.second].filter(Boolean).join(" + ") ||
     "전체 학기 진행 상황";
+  // The pair is already the heading above.
+  $("track").hidden = !!plan.profile?.first;
   $("summaryLine").textContent =
     (pending.length ? "활동 완료 " : "완료·인정 ") +
     rows.filter(done).length +
@@ -708,9 +719,8 @@ function render() {
     rows.length +
     "건　 |　 인정 입력 " +
     amt("학점") +
-    "학점 · " +
-    amt("점") +
-    "점" +
+    "학점" +
+    (amt("점") ? " · 비교과 " + amt("점") + "점" : "") +
     (pending.length
       ? " · 합계에서 제외 · 확인 대기 " +
         ["학점", "점"]
@@ -763,6 +773,12 @@ function render() {
       "span",
       arr.length ? arr.filter(done).length + " / " + arr.length + " 완료" : "",
     );
+    if (
+      rows.length &&
+      i >= currentTerm() &&
+      !arr.some((r) => units(r.kind) === "학점")
+    )
+      el(b, "small", "과목 미정");
   });
   $("laterYears").hidden = !$("terms").querySelector(".later");
   $("semester").textContent = terms[plan.term];
@@ -774,9 +790,38 @@ function render() {
     ? "담은 학점 " +
       courses.reduce((sum, r) => sum + +r.amount, 0) +
       (unknown ? " (학점 미확인 " + unknown + "과목)" : "")
-    : "";
+    : rows.length && plan.term >= currentTerm()
+      ? "아직 정할 과목이 있어요"
+      : "";
   let box = $("activities");
   box.replaceChildren();
+  // Last semester's courses are usually finished together.
+  const left = courses.filter((r) => ["계획", "신청"].includes(r.state));
+  if (plan.term < currentTerm() && left.length > 1 && !$("filter").selectedIndex)
+    btn(box, terms[plan.term] + " 과목 모두 완료", () => {
+      if (editing >= 0 || dirtyEntry) return $("task").focus();
+      for (const r of left) {
+        r.previousState = r.state;
+        r.state = "완료";
+      }
+      save();
+      render();
+      const note = document.createElement("div");
+      note.className = "removed";
+      note.setAttribute("role", "status");
+      $("activities").prepend(note);
+      el(note, "span", left.length + "과목을 완료로 바꿨어요.");
+      btn(note, "되돌리기", () => {
+        for (const r of left)
+          if (plan.rows.includes(r) && r.state === "완료" && r.previousState) {
+            r.state = r.previousState;
+            delete r.previousState;
+          }
+        save();
+        render();
+        $("semester").focus();
+      }).focus();
+    }).className = "finishTerm";
   rows.forEach((r, i) => {
     if (
       r.term !== plan.term ||
@@ -860,6 +905,7 @@ function render() {
       if (dirtyEntry && !confirm("작성 중인 입력을 닫을까요?")) return;
       clearEdit();
       $("edit").hidden = false;
+      $("entryMore").open = true;
       editing = i;
       editOrigin = structuredClone(r);
       $("assignment").value = r.major || "";
@@ -889,12 +935,44 @@ function render() {
         "small",
         "인정 학점을 입력해야 졸업 학점에 더해져요.",
       );
-      btn(body, "성적표 보고 인정 학점 입력", () => {
-        modify.click();
-        if (editing !== i) return;
-        $("state").value = "인정";
-        $("amount").focus();
+      const enter = btn(body, "성적표 보고 인정 학점 입력", () => {
+        if (editing >= 0) return $("task").focus();
+        const form = document.createElement("form"),
+          label = el(form, "label", "인정 학점"),
+          value = el(label, "input", "");
+        form.className = "creditInline";
+        Object.assign(value, {
+          type: "number",
+          name: "earned",
+          min: 0,
+          max: reviewThreshold,
+          step: 0.5,
+          required: true,
+          value: +r.amount || "",
+        });
+        const store = btn(form, "저장", () => {});
+        store.type = "submit";
+        btn(form, "취소", () => {
+          form.replaceWith(enter);
+          enter.focus();
+        }).type = "button";
+        form.onsubmit = (e) => {
+          e.preventDefault();
+          if (!plan.rows.includes(r)) return;
+          r.amount = +value.value;
+          r.state = "인정";
+          delete r.previousState;
+          save();
+          render();
+          $("activities")
+            .querySelector('[data-row-index="' + plan.rows.indexOf(r) + '"]')
+            ?.focus();
+        };
+        enter.replaceWith(form);
+        value.focus();
+        value.select();
       });
+      enter.classList.add("enterCredit");
     }
     if (pending.includes(r))
       el(
@@ -980,6 +1058,7 @@ $("entry").onsubmit = (e) => {
   }
   if (largeCredit(r)) {
     checkAmount();
+    $("entryMore").open = true;
     $("amount").reportValidity();
     return;
   }

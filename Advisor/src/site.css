@@ -1005,3 +1005,145 @@ body.fresh #homeGrid #experience button.primary {
     font-size: 22px;
   }
 }
+
+/* Short entry form: optional fields stay folded */
+#entryMore > summary {
+  padding: 10px 0;
+  color: var(--blue);
+  font-weight: 600;
+  cursor: pointer;
+}
+.creditInline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+.creditInline input {
+  width: 110px;
+}
+.finishTerm {
+  margin-bottom: 12px;
+}
+#terms button small {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+.planSofar {
+  margin: 8px 0 16px;
+}
+.emptyPlan > .common {
+  display: none;
+}
+#edit {
+  scroll-margin: 90px 0 24px;
+}
+#pickNote:empty,
+body:not(.settled) #tryAgain,
+body.settled #homeLeft .layout,
+body.settled #homeLeft + #homeRight #practiceHome,
+body.settled #startHome #tryTitle {
+  display: none;
+}
+body.settled #homeGrid {
+  display: block;
+}
+@media (min-width: 941px) {
+  body.settled #homeRight {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 56px;
+    align-items: start;
+    grid-template-rows: auto auto 1fr;
+  }
+  body.settled #homeNotices {
+    grid-area: 1 / 2 / span 3;
+  }
+  body.settled #startHome #tryAgain {
+    justify-self: start;
+    padding: 10px 14px;
+    border: 1px solid var(--edge);
+    border-radius: 8px;
+    margin: 16px 0;
+  }
+}
+
+/* Working screens on a desktop: tools stay beside the work */
+@media (min-width: 941px) {
+  #campus #advisor > .columns,
+  #campus #advisor:not(.ranked) > .columns {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+  #campus #advisor.ranked > .columns {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  }
+  #campus #rankNow {
+    height: 46px;
+    min-height: 46px;
+    margin: 0;
+  }
+  #campus .saveBox {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 24px;
+    padding: 12px 0;
+    background: white;
+  }
+  .saveBox > p {
+    margin: 0;
+  }
+  .saveBox > :has(#saveFirst),
+  .saveBox > #saveFirst {
+    margin-left: auto;
+  }
+  #preview .stage :is(input, summary) {
+    scroll-margin-bottom: 110px;
+  }
+  #campus #progressList .meter {
+    grid-template-columns: 220px 200px minmax(0, 1fr) 120px;
+    padding-inline: 0;
+  }
+  #campus #progressList .meter.targetOnly progress {
+    width: 100%;
+    max-width: none;
+  }
+  #progressList .gradAsk {
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  #campus [data-view]:has(#gpa) > .fields > label {
+    align-content: start;
+  }
+  #courseFilters:not([open]) {
+    position: relative;
+    top: -10px;
+  }
+}
+/* All eight semesters fit one row, so the path to graduation is visible */
+@media (min-width: 1151px) {
+  #plannerBody #terms.hasRecords {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  #plannerBody #terms.hasRecords:not(.allYears) .later {
+    display: flex !important;
+  }
+  #plannerBody #terms.hasRecords + #laterYears {
+    display: none;
+  }
+  #plannerBody #terms.hasRecords button {
+    min-width: 0;
+    padding-inline: 10px;
+  }
+  .termNames small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
