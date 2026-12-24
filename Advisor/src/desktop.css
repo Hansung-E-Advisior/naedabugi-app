@@ -1070,3 +1070,110 @@
     margin-top: 12px;
   }
 }
+
+#practiceHome,
+#practiceTracks {
+  background: #ecf7f4;
+  color: #10614e;
+  border: 1px solid #baded6;
+  font-weight: 700;
+  padding: 12px 15px;
+  margin: 4px 0 12px;
+  border-radius: 12px;
+}
+#practiceHome {
+  width: 100%;
+}
+#practiceDialog {
+  width: min(660px, 88vw);
+  max-height: 84vh;
+  padding: 26px 30px;
+  border: 0;
+  border-radius: 22px;
+  color: #192f50;
+  box-shadow: 0 16px 75px #0c224332;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+#practiceDialog::backdrop {
+  background: #091e42a8;
+}
+#practiceDialog h2 {
+  margin: 20px 0 10px;
+  font-size: 24px;
+  outline: none;
+}
+#practiceDialog h3 {
+  margin: 12px 0 6px;
+}
+#practiceDialog button {
+  margin: 4px 4px 4px 0;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-weight: 650;
+}
+#practiceDialog button[aria-pressed="true"],
+#practiceDialog .primary {
+  background: #244ec4;
+  color: white;
+}
+#practiceDialog .row,
+.practiceOptions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#practiceDialog .row {
+  justify-content: space-between;
+  color: #345487;
+}
+.practiceGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 16px 0;
+  gap: 5px;
+}
+.practiceResult {
+  border-radius: 14px;
+  margin: 16px 0;
+  padding: 16px;
+  background: #eff5ff;
+  color: #123672;
+}
+#practiceDialog details {
+  margin-top: 16px;
+}
+#practiceDialog button {
+  transition: none;
+}
+#practiceDialog button:focus-visible {
+  outline: 3px solid #1d5fca;
+  outline-offset: 2px;
+}
+#practiceDialog button:hover {
+  border-color: #2963c0;
+}
+#practiceDialog .practiceChart {
+  padding: 12px 16px;
+  background: #f3f7fc;
+  border-radius: 14px;
+  margin: 14px 0;
+}
+.practiceChart div {
+  display: grid;
+  grid-template-columns: 52px 1fr 48px;
+  gap: 14px;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.practiceChart i {
+  height: 12px;
+  border-radius: 5px;
+  background: #466dde;
+}
+.practiceChart b {
+  text-align: right;
+}

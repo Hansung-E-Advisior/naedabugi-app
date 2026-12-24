@@ -125,7 +125,7 @@
 </div><div id=homeRight>
 <div class=row><b>내 학기</b><div id=season aria-label="지금 다니는 학기"><button>1학년 1학기</button><button>1학년 2학기</button></div></div>
 
-<b class=altStart>다른 방법으로 시작</b><div id=journeyTracks></div><details id=homeNotices><summary>이번 달 안내와 알림 설정</summary><div id=reachBottom></div></details>
+<b class=altStart>다른 방법으로 시작</b><button id=practiceHome>공대에 왔는데 뭘 할지 모르겠어요</button><div id=journeyTracks></div><details id=homeNotices><summary>이번 달 안내와 알림 설정</summary><div id=reachBottom></div></details>
 <div class=actions id=homeLinks><button id=planShortcut>학기 계획 보기 →</button><button data-go=5>관심사로 찾기 →</button></div>
 <details id=weekMore><summary>이번 주에 할 일과 내 메모</summary><section id=schoolSteps></section></details>
 </div></div><button id=toPlan hidden>계획 보기</button>
@@ -235,7 +235,7 @@ button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
 <label>입학 연도<select id=labYear></select></label><label>입학 유형<select id=labAdmit></select></label><label>전공 이수 방식<select id=labRoute></select></label></div>
 <small>융합전공Ⅰ은 두 트랙에서 각각 39학점을 이수하는 방식이에요. 학과나 입학 유형에 따라 기준이 달라요.</small></details>
 <p id=unitHint></p></div>
-<div id=trackOffers></div><div id=trackPick>
+<button id=practiceTracks>학부나 진로가 아직 막연해요 · 1분 체험</button><div id=trackOffers></div><div id=trackPick>
 <div class=row><h3 id=pickTitle tabindex=-1>직접 고르기</h3><button id=backOffers>다른 조합 보기</button></div>
 <div id=trackSteps class=actions><button id=fastPreview class=primary>이번 학기 계획 미리 보기</button><button id=seeConditions>선택 조건 확인</button><button id=seeCareer>수업과 진로 보기</button></div>
 <div class=fields><label>제1트랙 · 주로 배울 분야<select id=first></select></label><label>제2트랙 · 함께 배울 분야<select id=second></select></label></div>
@@ -322,7 +322,7 @@ button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
 <div class=pair><label>학기<select id=term></select></label><label>유형<select id=kind></select></label></div>
 <div class=pair id=majorFields><label>인정받을 전공<select id=assignment></select></label><label>이수 구분<select id=area><option>미지정</option><option>기초</option><option>필수</option><option>선택</option></select></label></div><label>활동명<input id=task required maxlength=90 placeholder="예) 웹 프로그래밍"></label>
 <div class=pair><label>진행 상태<select id=state><option>계획</option><option>신청</option><option>완료</option><option>인정</option></select></label><label id=unitLabel><span id=unit>학점</span><input id=amount type=number min=0 max=999 aria-describedby=amountHelp step=0.5 value=0 required></label></div>
-<label id=bulkLabel hidden><input type=checkbox id=bulkCredit> 성적표에서 별도 확인한 일괄 인정 학점 (편입 등)</label><small id=amountHelp role=status></small><small>성적표에서 확인한 수업은 ‘인정’을 선택해야 졸업 점검에 합산돼요.</small><label>메모 · 증빙 · 상담 질문<textarea id=memo maxlength=600 rows=2></textarea></label>
+<label id=bulkLabel hidden><input type=checkbox id=bulkCredit> 성적표에서 별도 확인한 일괄 인정 학점 (편입 등)</label><small id=amountHelp role=status></small><small>성적표에서 확인한 수업은 ‘인정’을 선택해야 졸업 점검에 합산돼요.</small><small id=courseOrigin hidden style="white-space:pre-line"></small><label>메모 · 증빙 · 상담 질문<textarea id=memo maxlength=600 rows=2></textarea></label>
 <div class=row><button class=primary id=commit>활동 추가</button><button type=button id=cancel hidden>수정 취소</button></div>
 </form></section></div>
 <details id=visionMore><summary>졸업 후 5년 계획</summary><section id=future><label for=vision><b>졸업 후 5년 계획</b></label><textarea id=vision rows=3 maxlength=2000 placeholder="첫 직무, 배우고 싶은 기술, 5년 뒤 도전할 일을 적어 보세요."></textarea><small>현재 브라우저에만 저장됩니다. 다른 기기에서는 백업 파일을 불러오세요. 학번·연락처 등 개인정보는 입력하지 마세요.</small></section>
@@ -2602,7 +2602,115 @@ main #startHome {
     margin-top: 12px;
   }
 }
+
+#practiceHome,
+#practiceTracks {
+  background: #ecf7f4;
+  color: #10614e;
+  border: 1px solid #baded6;
+  font-weight: 700;
+  padding: 12px 15px;
+  margin: 4px 0 12px;
+  border-radius: 12px;
+}
+#practiceHome {
+  width: 100%;
+}
+#practiceDialog {
+  width: min(660px, 88vw);
+  max-height: 84vh;
+  padding: 26px 30px;
+  border: 0;
+  border-radius: 22px;
+  color: #192f50;
+  box-shadow: 0 16px 75px #0c224332;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+#practiceDialog::backdrop {
+  background: #091e42a8;
+}
+#practiceDialog h2 {
+  margin: 20px 0 10px;
+  font-size: 24px;
+  outline: none;
+}
+#practiceDialog h3 {
+  margin: 12px 0 6px;
+}
+#practiceDialog button {
+  margin: 4px 4px 4px 0;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-weight: 650;
+}
+#practiceDialog button[aria-pressed="true"],
+#practiceDialog .primary {
+  background: #244ec4;
+  color: white;
+}
+#practiceDialog .row,
+.practiceOptions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#practiceDialog .row {
+  justify-content: space-between;
+  color: #345487;
+}
+.practiceGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 16px 0;
+  gap: 5px;
+}
+.practiceResult {
+  border-radius: 14px;
+  margin: 16px 0;
+  padding: 16px;
+  background: #eff5ff;
+  color: #123672;
+}
+#practiceDialog details {
+  margin-top: 16px;
+}
+#practiceDialog button {
+  transition: none;
+}
+#practiceDialog button:focus-visible {
+  outline: 3px solid #1d5fca;
+  outline-offset: 2px;
+}
+#practiceDialog button:hover {
+  border-color: #2963c0;
+}
+#practiceDialog .practiceChart {
+  padding: 12px 16px;
+  background: #f3f7fc;
+  border-radius: 14px;
+  margin: 14px 0;
+}
+.practiceChart div {
+  display: grid;
+  grid-template-columns: 52px 1fr 48px;
+  gap: 14px;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.practiceChart i {
+  height: 12px;
+  border-radius: 5px;
+  background: #466dde;
+}
+.practiceChart b {
+  text-align: right;
+}
 </style><div id=report></div>
+<dialog id=practiceDialog aria-labelledby=practiceTitle><div class=row><strong>1분 체험 · 일상에서 시작하기</strong><button id=practiceClose>오늘은 여기까지</button></div><h2 id=practiceTitle tabindex=-1></h2><div id=practiceBody></div></dialog>
 <script>
 const $=s=>document.getElementById(s),names=['빅데이터','모바일소프트웨어'],courses=['빅데이터기초','안드로이드프로그래밍'],reasons=['데이터로 서비스 이용 패턴을 분석하는 연습','휴대폰에서 직접 작동하는 앱을 만드는 연습'];
 let pick=0,changed=false,fixed=false;
@@ -2629,6 +2737,16 @@ const key = "hsu-road-v1",
   states = ["계획", "신청", "완료", "인정"];
 
 function validExtra(v) {
+  if (
+    v.practice !== undefined &&
+    (!v.practice ||
+      typeof v.practice !== "object" ||
+      Array.isArray(v.practice) ||
+      Object.entries(v.practice).some(
+        ([k, value]) => !/^[0-7]$/.test(k) || ![0, 1, 2].includes(value),
+      ))
+  )
+    return false;
   let majors = ["", ...DB.tracks.map((t) => t[0])],
     check = (m) => majors.includes(m);
   if (v.profile !== undefined) {
@@ -2739,6 +2857,12 @@ function referenceWarning(row) {
   const year = +(plan.profile?.year || "2026").slice(-2);
   return year < +match[1] || year > +(match[2] || match[1]);
 }
+function facultyExample(r) {
+  return (
+    units(r.kind) === "학점" &&
+    (r.facultyExample === true || r.sourceKey?.includes?.('"교수진 교과 예시"'))
+  );
+}
 function creditReview(rows, profile = plan.profile) {
   const issues = pointIssues(rows, profile);
   const pending = [],
@@ -2749,6 +2873,7 @@ function creditReview(rows, profile = plan.profile) {
   for (const row of rows) {
     if (row.state !== "인정") continue;
     if (
+      (facultyExample(row) && row.transcriptChecked !== true) ||
       (issues.has(row) && row.pointChecked !== true) ||
       (units(row.kind) === "학점" && !row.amount && row.zeroChecked !== true) ||
       largeCredit(row)
@@ -3045,7 +3170,7 @@ function reconcile(remote) {
     }
     plan.profile = merged;
     if (attrs.some((k) => mine[k] !== merged[k]))
-      window.trackResetAfterUpdate?.();
+      window.trackResetAfterUpdate?.(mine);
   }
   if (!eq(base.explore, remote.explore)) {
     plan.explore = eq(plan.explore, base.explore)
@@ -3060,6 +3185,20 @@ function reconcile(remote) {
     );
     window.syncPins?.();
   }
+  if (!eq(base.practice, remote.practice)) {
+    const merged = { ...plan.practice };
+    for (let i = 0; i < 8; i++) {
+      const value = mergeField(
+        base.practice?.[i],
+        plan.practice?.[i],
+        remote.practice?.[i],
+        "체험 답변 " + (i + 1),
+      );
+      if ([0, 1, 2].includes(value)) merged[i] = value;
+    }
+    plan.practice = merged;
+    window.paintPractice?.();
+  }
   if (!eq(base.trackContext, remote.trackContext)) {
     plan.trackContext = mergeTrackContext(
       ...[base, plan, remote].map((p) => ({
@@ -3067,7 +3206,10 @@ function reconcile(remote) {
         standing: String(currentTerm(p) + 1),
       })),
     );
-    window.syncTrackFields?.(base.trackContext || {}, plan.trackContext);
+    window.syncTrackFields?.(
+      { ...base.trackContext, standing: String(currentTerm(base) + 1) },
+      plan.trackContext,
+    );
   }
   for (const k of [
     "advisor",
@@ -3115,7 +3257,7 @@ function save(replace = false) {
     savedBase = structuredClone(plan);
     if (changedElsewhere)
       queueMicrotask(() => {
-        syncAcademic();
+        syncAcademic(true);
         render();
         window.reloadGuide?.();
       });
@@ -3215,7 +3357,28 @@ window.addEventListener("beforeunload", (e) => {
     e.returnValue = "";
   }
 });
+function personalMemo(row) {
+  if (row.separateMemo) return row.memo;
+  const auto = row.courseMemo || (row.sourceKey && window.generatedMemo?.(row));
+  if (!auto) return row.memo;
+  if (row.memo.includes(auto)) return row.memo.replace(auto, "").trim();
+  // Remove only an ordered, complete set of generated lines from older mixed notes.
+  const lines = row.memo.split("\n"),
+    indexes = [];
+  let pos = 0;
+  for (const line of auto.split("\n")) {
+    const i = lines.indexOf(line, pos);
+    if (i < 0) return row.memo;
+    indexes.push(i);
+    pos = i + 1;
+  }
+  return lines
+    .filter((_, i) => !indexes.includes(i))
+    .join("\n")
+    .trim();
+}
 function clearEdit() {
+  $("courseOrigin").hidden = true;
   editOrigin = null;
   dirtyEntry = false;
   $("draftStatus").textContent = "활동 추가 또는 수정 저장을 눌러야 기록돼요.";
@@ -3325,13 +3488,25 @@ function render() {
     block.setAttribute("aria-label", r.task + " · " + summary(r));
     el(block, "small", summary(r));
     el(block, "b", r.task);
+    if (facultyExample(r))
+      el(
+        block,
+        "small",
+        r.transcriptChecked
+          ? "교수진 예시 · 성적표 대조 완료"
+          : "교수진 예시 · 실제 수강한 과목인지 성적표 대조 필요",
+      );
     const timing = placement(r);
     if (timing) {
       el(block, "b", timing.now);
       const source = el(block, "details", "");
       el(source, "summary", timing.then);
+      if (r.separateMemo) el(source, "p", r.courseMemo);
       el(source, "p", r.memo);
-    } else if (r.memo) el(block, "p", r.memo);
+    } else {
+      if (r.separateMemo) el(block, "small", r.courseMemo);
+      if (r.memo) el(block, "p", r.memo);
+    }
     if (r.state === "계획" || r.state === "신청") {
       const mark = btn(block, "완료로 표시", () => {
         if (editing >= 0) {
@@ -3367,6 +3542,14 @@ function render() {
       $("area").value = r.area || "미지정";
       for (let k of ["kind", "task", "state", "memo", "amount"])
         $(k).value = r[k];
+      const sourceMemo =
+        r.courseMemo || (r.sourceKey && window.generatedMemo(r));
+      if (sourceMemo) {
+        $("courseOrigin").textContent =
+          "수업 자료 · 유형을 변경하면 연결 해제\n" + sourceMemo;
+        $("courseOrigin").hidden = false;
+        $("memo").value = personalMemo(r);
+      }
       $("bulkCredit").checked = r.bulk === true;
       $("term").selectedIndex = r.term;
       unitUI();
@@ -3483,15 +3666,17 @@ $("entry").onsubmit = (e) => {
         ["유형과 이수 내역", ["kind", "amount", "major", "area", "bulk"]],
       ];
       const describe = (x, k) =>
-        k === "term"
-          ? terms[x.term]
-          : k === "area"
-            ? x.area || "미지정"
-            : k === "bulk"
-              ? x.bulk
-                ? "일괄 인정"
-                : ""
-              : (x[k] ?? "");
+        k === "memo"
+          ? personalMemo(x)
+          : k === "term"
+            ? terms[x.term]
+            : k === "area"
+              ? x.area || "미지정"
+              : k === "bulk"
+                ? x.bulk
+                  ? "일괄 인정"
+                  : ""
+                : (x[k] ?? "");
       const conflicts = [];
       for (const [label, fields] of groups) {
         const values = (x) => fields.map((k) => describe(x, k));
@@ -3501,7 +3686,8 @@ $("entry").onsubmit = (e) => {
         if (sameValue(current, old) || sameValue(current, draft)) continue;
         const takeOther = () => {
           for (const k of fields) {
-            if (latestRow[k] === undefined) delete r[k];
+            if (k === "memo") r.memo = personalMemo(latestRow);
+            else if (latestRow[k] === undefined) delete r[k];
             else r[k] = latestRow[k];
           }
         };
@@ -3541,6 +3727,7 @@ $("entry").onsubmit = (e) => {
       prev.term === r.term &&
       prev.amount === r.amount
     ) {
+      if (prev.transcriptChecked) r.transcriptChecked = true;
       if (prev.pointChecked) r.pointChecked = true;
       if (prev.zeroChecked) r.zeroChecked = true;
     }
@@ -3548,15 +3735,16 @@ $("entry").onsubmit = (e) => {
       (units(prev.kind) === "학점") !== (units(r.kind) === "학점");
     if (
       changeType &&
-      prev.sourceKey &&
+      (prev.sourceKey || prev.courseMemo) &&
       !confirm(
         "활동 유형을 바꾸면 수업 원문 연결이 해제돼요. 원래 수업은 다시 담을 수 있어요. 변경할까요?",
       )
     )
       return;
-    if (changeType && (prev.sourceKey || prev.courseMemo)) {
-      const generated = window.generatedMemo(prev);
-      if (generated) r.memo = r.memo.replace(generated, "").trim();
+    if (changeType && prev.courseMemo) r.memo = r.memo.trim();
+    if (!changeType && (prev.courseMemo || prev.sourceKey)) {
+      r.separateMemo = true;
+      r.courseMemo = window.generatedMemo(prev);
     }
     if (
       !changeType &&
@@ -3581,6 +3769,8 @@ $("entry").onsubmit = (e) => {
         "referenceOnly",
         "sourceKey",
         "courseMemo",
+        "facultyExample",
+        "separateMemo",
         "sourceTime",
         "batch",
         "preparation",
@@ -3622,9 +3812,10 @@ $("useDemo").onclick = () => {
     n + "건 추가 · 중복은 제외했습니다. 과목별 학점을 직접 입력하세요.";
 };
 $("vision").oninput = save;
-function loadPlan(v) {
+function loadPlan(v, keepForm = false) {
   if (academicReady && currentTerm(v) !== currentTerm()) browsingTerm = null;
   plan = v;
+  window.paintPractice?.();
   window.checkReceipt?.();
   pick = v.pick;
   changed = v.changed;
@@ -3633,7 +3824,7 @@ function loadPlan(v) {
   $("goal").selectedIndex = v.goal;
   $("points").value = v.points;
   $("filter").selectedIndex = 0;
-  clearEdit();
+  if (!keepForm) clearEdit();
   oldDraw();
   render();
   if (academicReady) syncAcademic();
@@ -3916,9 +4107,11 @@ function refresh() {
 
   if (!panels[3].hidden) graduate();
 }
-function syncAcademic() {
+function syncAcademic(keepTrackDraft = false) {
   book.sync();
-  for (let k of [...attrs, "gpa"]) $(k).value = prof()[k];
+  for (let k of [...attrs, "gpa"])
+    if (!keepTrackDraft || !["first", "second"].includes(k))
+      $(k).value = prof()[k];
   explainGpa();
   refresh();
   compareMajors();
@@ -3943,8 +4136,9 @@ function update() {
   if (profile.year !== prof().year && plan.advisor)
     plan.advisor.base = +profile.year;
   const changed = attrs.some((k) => profile[k] !== prof()[k]);
+  const previous = prof();
   plan.profile = profile;
-  if (changed) window.trackResetAfterUpdate?.();
+  if (changed) window.trackResetAfterUpdate?.(previous);
   book.sync();
   save();
   render();
@@ -4186,6 +4380,8 @@ function search() {
   results.sort(
     (a, b) =>
       Number(otherCohort(a)) - Number(otherCohort(b)) ||
+      Number(a[2] === "교수진 교과 예시") -
+        Number(b[2] === "교수진 교과 예시") ||
       (subject
         ? Number(canon(b[7]).includes(q)) - Number(canon(a[7]).includes(q))
         : 0) ||
@@ -4225,6 +4421,14 @@ function search() {
   }
   const shortcuts = $("courseIdeas");
   shortcuts.replaceChildren();
+  if (q && !results.length && window.findPrograms) {
+    const query = $("cq").value,
+      n = window.findPrograms(query);
+    if (n)
+      btn(shortcuts, "전공 탐색 · 관련 분야 " + n + "개 보기", () =>
+        window.findPrograms(query, true),
+      );
+  }
   if (subject)
     el(
       shortcuts,
@@ -4686,6 +4890,7 @@ function enroll(c) {
     page: c[4] || 1,
   };
   r.courseMemo = r.memo;
+  r.facultyExample = c[2] === "교수진 교과 예시";
   plan.rows.push(r);
   if (!keepDraft) {
     plan.term = term;
@@ -4756,6 +4961,9 @@ function searchRefs() {
   const seasonal = raw.startsWith("계절학기");
   const input =
     new Map([
+      ["트랙바꾸고싶어요", "트랙변경"],
+      ["수강포기기간", "수강포기"],
+      ["수강취소", "수강신청취소"],
       ["전공바꾸기", "전공변경"],
       ["트랙바꾸기", "트랙변경"],
       ["이번학기수강신청", "수강신청"],
@@ -4779,6 +4987,41 @@ function searchRefs() {
   let box = $("refsList");
   box.replaceChildren();
   if (!id && !q) return refHome(box);
+  if (!id && q === "전공선택") {
+    el(box, "b", "어떤 전공 선택이 궁금한가요?");
+    for (const [title, word] of [
+      ["처음 두 트랙 고르기", "트랙 신청"],
+      ["이미 고른 트랙 바꾸기", "트랙 변경"],
+      ["학부·학과 옮기기", "전과"],
+    ])
+      btn(box, title, () => queryReference(word));
+    el(box, "p", "아래는 전공 선택이라는 표현이 들어간 원문이에요.");
+  }
+  if (!id && raw === "국가장학금") {
+    el(
+      box,
+      "b",
+      "국가장학금 · 해당 학기 신청 자격과 기간은 최신 공지에서 확인하세요.",
+    );
+    el(
+      box,
+      "p",
+      "학교 공지에서 ‘국가장학금’을 검색해 보세요. 여기서는 신청 가능 여부를 확정할 수 없어요.",
+    );
+    const link = el(box, "a", "학교 공지 열기 ↗");
+    Object.assign(link, {
+      href: refs[142][1],
+      target: "_blank",
+      rel: "noopener",
+    });
+    btn(box, "장학금 안내 보기", () => queryReference("장학금"));
+    return;
+  }
+  if (!id && q === "수강포기") {
+    el(box, "b", "정규학기 수강포기 · 해당 학기 날짜를 확인하세요.");
+    refBtn(box, 201, 1, "학부 학사일정");
+    btn(box, "계절학기 안내", () => readDoc(141, 1));
+  }
   if (!id && ["수강철회", "수강신청취소", "수강신청변경"].includes(input)) {
     const intro = el(box, "div", "", "strip");
     el(intro, "b", "지금은 어느 기간인가요?");
@@ -4792,6 +5035,7 @@ function searchRefs() {
     );
     btn(intro, "정정 이후 · 수강포기", () => queryReference("수강포기"));
     refBtn(intro, 201, 1, "학부 학사일정 확인");
+    btn(intro, "계절학기 수강 안내", () => readDoc(141, 1));
     return;
   }
   if (!id && q === "전공변경") {
@@ -4880,17 +5124,19 @@ function searchRefs() {
     refBtn(box, 252, 138, "2026 자기설계전공 절차");
   }
   const preferred =
-    q === "학사일정"
-      ? 201
-      : /^(재수강|수강신청정정)$/.test(q)
-        ? seasonal
-          ? 141
-          : q === "재수강"
-            ? 159
-            : 161
-        : q === "수강포기"
-          ? 164
-          : null;
+    q === "성적이의신청"
+      ? 159
+      : q === "학사일정"
+        ? 201
+        : /^(재수강|수강신청정정)$/.test(q)
+          ? seasonal
+            ? 141
+            : q === "재수강"
+              ? 159
+              : 161
+          : q === "수강포기"
+            ? 164
+            : null;
   const weight = ([i, [title]]) =>
     (preferred === +i ? 200 : 0) +
     (/^수강신청(방법|일정|기간)?$/.test(q) && +i === 161 ? 100 : 0) +
@@ -5183,6 +5429,10 @@ function graduate() {
     });
   }
   for (const r of accepted) {
+    if (facultyExample(r) && r.transcriptChecked) {
+      text(r.task + " · 교수진 예시 · 성적표 대조 완료");
+      decision(r, "transcriptChecked", "성적표 대조 취소");
+    }
     const key =
       r.kind === "비교과"
         ? "pointChecked"
@@ -5208,6 +5458,21 @@ function graduate() {
     );
   }
   for (const r of pending) {
+    if (facultyExample(r) && r.transcriptChecked !== true) {
+      text(
+        terms[r.term] +
+          " · " +
+          r.task +
+          " · 교수진 예시 · 실제 이수 확인 전 합산 보류",
+      );
+      decision(
+        r,
+        "transcriptChecked",
+        "성적표와 대조했어요",
+        r.task + "을 실제로 이수했고 성적표의 과목과 학점이 일치하나요?",
+      );
+      continue;
+    }
     if (r.kind === "비교과") {
       text(
         terms[r.term] +
@@ -5713,10 +5978,22 @@ function createTrackLab(R) {
   window.trackHomeTerm = (j) => {
     $("standing").value = String(j + 1);
   };
-  window.trackResetAfterUpdate = () => {
-    last = null;
+  window.trackResetAfterUpdate = (previous) => {
     candidate = null;
-    if (!panels[2].hidden) reset(true);
+    if (last !== plan) return;
+    for (const key of ["year", "admit", "route", "first", "second"]) {
+      const control = $(
+        key === "first" || key === "second"
+          ? key
+          : "lab" + key[0].toUpperCase() + key.slice(1),
+      );
+      if (
+        previous[key] !== prof()[key] &&
+        control.value === (previous[key] || "")
+      )
+        control.value = prof()[key] || "";
+    }
+    paint();
   };
   const txt = (parent, text) => el(parent, "p", text);
   const fill = (id, list) => list.forEach((item) => opt(id, item));
@@ -6444,6 +6721,11 @@ function createTrackLab(R) {
     if (last !== plan) return;
     for (const k of keys) {
       if (before[k] === latest[k]) continue;
+      if (
+        !P.foundation[k] &&
+        $(k).value !== (before[k] ?? $(k).options[0].value)
+      )
+        continue;
       const control = $(k);
       if (P.foundation[k]) {
         if (latest[k] === "B0 미만") failedGrades.add(k);
@@ -6460,7 +6742,11 @@ function createTrackLab(R) {
   function apply() {
     if (refreshBeforeCommit()) {
       $("trackStatus").textContent =
-        "다른 탭의 변경을 불러왔어요. 학부와 성적을 확인하고 다시 저장하세요.";
+        "다른 탭의 변경을 불러왔어요. 학부와 성적을 다시 확인하세요. " +
+        Object.keys(P.foundation)
+          .filter((k) => failedGrades.has(k))
+          .map((k) => k + " B0 미만 · 해당 트랙 제한")
+          .join(" · ");
       return;
     }
     const v = draft(),
@@ -7161,25 +7447,31 @@ function interestParts() {
     .replace(/[.!?。]+$/, "");
   return clean
     .split(
-      /\s*(?:,|·|\/|(?:이랑|랑)(?=\s|그림|코딩)|\s및\s|\s그리고\s|(?<!학)[과와](?=\s|그림|코딩)(?!\s*(?:관련|진로|수업|전공|추천))|하고(?=\s+(?!싶)))\s*/,
+      /\s*(?:,|·|\/|(?:이나|이랑|랑)(?=\s|그림|코딩)|\s및\s|\s그리고\s|(?<!학)[과와](?=\s|그림|코딩)(?!\s*(?:관련|진로|수업|전공|추천))|하고(?=\s+(?!싶)))\s*/,
     )
     .map((s) =>
       s
         .trim()
         .replace(
-          /\s*(?:을|를|이|가|에)?\s*(?:그리는\s*게|하는\s*게)?\s*(?:하고\s*싶어요|배우고\s*싶어요|좋아해요|좋아요|관심\s*있어요)$/,
+          /\s*(?:을|를|이|가|에)?\s*(?:그리는\s*게|하는\s*게)?\s*(?:되고\s*싶어요|하고\s*싶어요|배우고\s*싶어요|좋아해요|좋아요|관심\s*있어요)$/,
           "",
         )
         .replace(/^컴퓨터공학(부|과)?$/, "컴공")
         .replace(/^프로그래머$/, "코딩")
-        .replace(/^ai$/i, "인공지능")
+        .replace(/^그림\s*그리기$/, "그림")
+        .replace(/\bai\b/gi, "인공지능")
         .trim(),
     )
     .filter(Boolean);
 }
 const interestTerm = () => canon(interestParts().join(" "));
+const negative = /싫|원하지않|안하고싶|하고싶지않|별로|빼고|제외/,
+  engineeringOnly =
+    /^(?:저는|나는|난|제가)?(?:공대|공과대학|it공과대학)(?:생|에|만|다니|들어|인데|입니다|예요|1학년|신입생|$)/;
 function keywords() {
   const words = new Map();
+  if (negative.test(canon(job.value)) || engineeringOnly.test(canon(job.value)))
+    return words;
   const add = (s, w = 1) => {
     const k = canon(s);
     if (
@@ -7249,7 +7541,10 @@ const same = (r, c) =>
 function ranked() {
   const keys = keywords(),
     done = plan.rows.filter(
-      (r) => r.kind === "전공" && ["인정", "완료"].includes(r.state),
+      (r) =>
+        r.kind === "전공" &&
+        (!facultyExample(r) || r.transcriptChecked === true) &&
+        ["인정", "완료"].includes(r.state),
     );
   return programs
     .map((t) => {
@@ -7292,9 +7587,7 @@ function ranked() {
                 (!r.major || r.major === t.n) &&
                 book.candidates(t).some((c) => same(r, c)),
             )
-            .flatMap((r) =>
-              [r.task, originalCourse(r)].filter(Boolean).map((n) => canon(n)),
-            ),
+            .map((r) => canon(originalCourse(r) || r.task)),
         ),
       ].slice(0, 3);
       if (known.length) {
@@ -7313,6 +7606,10 @@ function hint() {
   const t = byName(A.value);
   const missingFirst = !t && !!B.value;
   $("generate").disabled = missingFirst;
+  $("generate").textContent = A.value
+    ? "학기별 계획 미리 보기 → " +
+      [A.value, B.value].filter(Boolean).join(" + ")
+    : "학기별 계획 미리 보기 →";
   if (missingFirst) {
     el(box, "b", "제2전공 후보 · " + B.value);
     el(box, "p", "제1전공을 고르면 두 분야를 함께 배우는 계획을 볼 수 있어요.");
@@ -7381,8 +7678,82 @@ A.onchange = () => {
 B.onchange = start.onchange = invalidate;
 $("pairRules").onclick = () => readDoc(272);
 $("advisorStart").onclick = () => go(5);
+window.findPrograms = (query, run = false) => {
+  if (run) {
+    go(5);
+    job.value = query;
+    scope.value = "";
+    $("rankNow").click();
+    note.scrollIntoView({ block: "center" });
+    return;
+  }
+  const old = job.value;
+  try {
+    job.value = query;
+    return ranked().filter((t) => t.hits.length).length;
+  } finally {
+    job.value = old;
+  }
+};
+function alternatives(rankings) {
+  const context = lab.current(),
+    first = A.value || prof().first;
+  const candidates = rankings.filter(
+    (t) =>
+      t.hits.length &&
+      t.n !== first &&
+      (!scope.value || scope.value === t.dept),
+  );
+  if (!candidates.length) return;
+  const box = el(note, "div", "");
+  el(
+    box,
+    "b",
+    (first ? first + "과 함께 볼 " : "") +
+      "제2트랙 후보 · 내 전공은 그대로예요",
+  );
+  for (const t of candidates.slice(0, 3)) {
+    const v = { ...prof(), first, second: t.n };
+    const check = TR.inspect(v, context);
+    const why = first
+      ? check.errors[0] || check.notes[0] || "조합 검토 가능"
+      : "제1트랙을 고르면 조건을 확인할 수 있어요.";
+    el(box, "p", t.n + " · " + why);
+    btn(box, "조합 확인 · " + t.n, () => lab.review(first, t.n, true));
+  }
+}
 $("rankNow").onclick = () => {
   forgetSuggestion();
+  const raw = canon(job.value),
+    term = interestTerm();
+  note.className = "strip";
+  if (negative.test(raw)) {
+    el(note, "b", "이 분야를 빼고 다른 활동을 볼까요?");
+    el(
+      note,
+      "p",
+      "지금 입력은 추천 점수에 넣지 않았어요. 저장된 전공은 그대로예요.",
+    );
+    $("generate").disabled = true;
+    btn(note, "다른 활동 체험하기", () => window.openPractice());
+    btn(note, "다시 입력", () => {
+      job.value = "";
+      forgetSuggestion();
+      job.focus();
+    });
+    return;
+  }
+  if (engineeringOnly.test(raw)) {
+    el(note, "b", "공대에서 뭘 해볼지 같이 찾아봐요");
+    el(
+      note,
+      "p",
+      "학부를 몰라도 돼요. 생활 속 문제 하나를 풀어 보고 다음 활동을 골라요. 소속만으로 전공을 고르지 않아요.",
+    );
+    btn(note, "공대 1분 체험", () => window.openPractice());
+    btn(note, "학부로 조건 확인", () => go(2));
+    return;
+  }
   const rankings = ranked();
   const preferences = new Map(
     rankings
@@ -7402,7 +7773,7 @@ $("rankNow").onclick = () => {
       ).errors.length,
   );
   note.className = "strip";
-  const unsure = /^(아직)?(잘)?모르겠|^몰라/.test(canon(job.value));
+  const unsure = /^(아직)?(잘)?모르겠|^몰라/.test(term);
   function examples() {
     for (const q of ["웹 개발자", "문화 콘텐츠", "데이터 분석"])
       btn(note, q, () => {
@@ -7421,7 +7792,44 @@ $("rankNow").onclick = () => {
         : job.value.trim() || interests().length
           ? "일치하는 표현이 없어요. 짧은 직무명으로 다시 시도해 보세요."
           : "관심 기록이 없어요. 예시 하나를 고르거나 체험부터 해보세요.";
-    if (constrained) btn(note, "소속 조건 확인", () => go(2));
+    if (!unsure && constrained) alternatives(rankings);
+    const courseCount =
+      raw &&
+      catalog.filter((c) => canon(c[0] + c[1] + c[7] + c[8]).includes(raw))
+        .length;
+    if (courseCount)
+      btn(note, "수업 " + courseCount + "건 보기", () => {
+        const q = job.value;
+        $("clearQuery").click();
+        $("cq").value = q;
+        go(1);
+      });
+    if (!raw && Object.keys(plan.practice || {}).length) {
+      note.textContent =
+        "체험 답을 저장해 뒀어요. 직접 해본 활동과 다음 제안을 확인하세요.";
+      btn(note, "체험 결과 이어보기", window.openPractice);
+      return;
+    }
+    if (unsure || !raw) {
+      const entry = Object.entries(plan.explore?.done || {}).find(
+        ([, d]) => d.like === 1,
+      );
+      if (entry) {
+        const choice = experienceData[entry[0]]?.choices?.[entry[1].pick];
+        const c = catalog.find(
+          (c) =>
+            c[1] === choice?.[1] && c[3] === 252 && !c[2].includes("교수진"),
+        );
+        note.textContent =
+          "아직 결정하지 않아도 돼요. 체험을 기억해 뒀어요. 미정인 답은 추천 점수에 넣지 않아요.";
+        if (c)
+          btn(note, "체험 예시 수업 · " + c[0], () =>
+            window.seeCourse(c[1], c[0], currentTerm()),
+          );
+      }
+      btn(note, "다른 방법으로 1분 체험", () => window.openPractice());
+    }
+    if (constrained && !unsure) btn(note, "소속 조건 확인", () => go(2));
     if (A.value)
       el(note, "p", "이전 선택 유지 · " + A.value + " (이번 검색과 별개)");
     examples();
@@ -7433,7 +7841,7 @@ $("rankNow").onclick = () => {
     "개 전공 중 " +
     Math.min(3, results.length) +
     "개 · 관심사와 이수 기록 기준";
-  if (canon(job.value) === "개발자") {
+  if (term === "개발자") {
     el(
       note,
       "p",
@@ -7460,7 +7868,7 @@ $("rankNow").onclick = () => {
         $("rankNow").click();
       });
   }
-  const ai = parts.includes("인공지능");
+  const ai = term.includes("인공지능");
   if (ai)
     el(
       note,
@@ -7480,7 +7888,7 @@ $("rankNow").onclick = () => {
         ? "그림으로 이야기를 전하거나 화면을 디자인하는 분야부터 살펴보세요."
         : "웹사이트를 만들거나 프로그램을 작성하는 분야부터 살펴보세요.",
     );
-    if (canon(job.value) !== "개발자") {
+    if (term !== "개발자") {
       for (const word of art
         ? ["일러스트", "시각디자인"]
         : ["웹 개발자", "소프트웨어"])
@@ -7598,6 +8006,8 @@ $("rankNow").onclick = () => {
     more.setAttribute("aria-expanded", "false");
     more.setAttribute("aria-controls", "ranks");
   }
+  if (lab.current().entryUnit && A.value)
+    alternatives(rankings.filter((t) => !results.includes(t)));
   const tied = results[1]?.score === results[0].score || broad;
   if (tied)
     el(
@@ -7997,7 +8407,7 @@ $("generate").onclick = () => {
               ? "에 이미 담았어요."
               : term === p.start
                 ? "에 있어요."
-                : "에 제안했어요. 이번 학기는 권장 시기와 선수 조건을 고려해 기초부터 시작해요.")),
+                : "에 제안했어요. 이번 학기에 담을 수 있는 활동은 아래에서 확인하세요.")),
     );
     btn(
       intro,
@@ -8257,6 +8667,24 @@ $("generate").onclick = () => {
   apply.disabled = !coursesOnly && !!scenario.check.errors.length;
   const changes = el(preview, "p", "", "strip");
   bar.before(changes);
+  const breakdown = el(brief, "p", "");
+  quick.before(breakdown);
+  if (
+    items.some((x) => x.r.term === p.start) &&
+    !items.some((x) => x.r.term === p.start && units(x.r.kind) === "학점")
+  ) {
+    el(
+      intro,
+      "b",
+      "이번 학기는 비교과 활동만 제안했어요. 교과 수업은 직접 찾아볼 수 있어요.",
+    );
+    btn(intro, "기초 수업 찾기", () => {
+      $("clearQuery").click();
+      $("cq").value = "기초";
+      chooseCourseTerm(p.start);
+      go(1);
+    });
+  }
   function count() {
     const only = coursesOnly || keepMajor?.checked;
     if (keepMajor) {
@@ -8286,6 +8714,12 @@ $("generate").onclick = () => {
       (!only && use.checked ? "반영" : "유지");
 
     const n = items.filter((x) => x.r.term === p.start && x.box.checked).length;
+    const credits = items.filter(
+      (x) =>
+        x.r.term === p.start && x.box.checked && units(x.r.kind) === "학점",
+    ).length;
+    const kinds = "교과 " + credits + "건 · 비교과 " + (n - credits) + "건";
+    breakdown.textContent = n ? "선택한 활동 · " + kinds : "";
     quick.disabled = !n;
     quick.textContent = n
       ? (scenario.check.errors.length
@@ -8294,7 +8728,8 @@ $("generate").onclick = () => {
         terms[p.start] +
         "만 담기 · " +
         n +
-        "건"
+        "건 · " +
+        kinds
       : "이번 학기에 선택한 항목 없음";
     apply.textContent =
       (only
@@ -9471,9 +9906,19 @@ function outreach(months, scenes) {
           "small",
           "확인 대기 " + pending.length + "건 · 확인 전까지 합산 보류",
         );
-        const zero = pending.find(
-          (r) => units(r.kind) === "학점" && !r.amount && !r.zeroChecked,
-        );
+        const zero =
+          pending.includes(row) &&
+          units(row.kind) === "학점" &&
+          !row.amount &&
+          !row.zeroChecked
+            ? row
+            : null;
+        if (pending.length > Number(!!zero))
+          btn(body, "확인 대기 목록 보기", () => {
+            window.exitGuide();
+            go(3);
+            $("progressList").scrollIntoView({ block: "center" });
+          });
         if (zero)
           btn(body, zero.task + " 학점 입력", () => window.editCredit(zero));
       }
@@ -9804,6 +10249,8 @@ const lab=createTrackLab(TR);
   function guideMatches() {
     const box = $("fromGuide");
     box.replaceChildren();
+    if (Object.keys(plan.practice || {}).length)
+      btn(box, "내가 해본 활동과 다음 제안 보기", window.openPractice);
     const matches = Object.entries(plan.explore?.done || {}).filter(
       ([i, v]) => v?.like === 0 && experienceData[i]?.choices?.[v.pick],
     );
@@ -9870,7 +10317,7 @@ const lab=createTrackLab(TR);
       block.scrollIntoView({ block: "center" });
     }
   };
-  window.seeCourse = (major, name, term) => {
+  window.seeCourse = (major, name, term, practice = false) => {
     const fromHome = visible === -1;
     const scene = plan.explore?.index;
     navigate(1);
@@ -9880,7 +10327,8 @@ const lab=createTrackLab(TR);
     chooseCourseTerm(term);
     $("targetOnly").selectedIndex = 0;
     search();
-    if (fromHome && experienceData[scene]) {
+    if (practice) btn($("pageActions"), "← 체험 결과", window.openPractice);
+    else if (fromHome && experienceData[scene]) {
       const back = btn($("pageActions"), "← 체험으로 돌아가기", () => {
         window.goExperience(scene);
         const link = $("openExperienceCourse") || $("experience");
@@ -9984,13 +10432,23 @@ const lab=createTrackLab(TR);
         receipt.textContent = "그 뒤 변경된 기록이 있어 되돌릴 수 없어요.";
         return;
       }
+      if (editing >= 0) {
+        $("draftStatus").textContent =
+          "수정 중인 활동을 먼저 저장하거나 취소해 주세요. 입력한 내용은 그대로예요.";
+        $("task").focus();
+        return;
+      }
+      const keepForm = !$("edit").hidden;
       const prior = undo.prev;
       undo = null;
-      loadPlan(prior);
+      loadPlan(prior, keepForm);
       save();
       go(0);
       receipt.hidden = false;
-      receipt.textContent = "저장 전 계획으로 돌아왔어요.";
+      receipt.textContent = keepForm
+        ? "추천 저장만 취소했어요. 작성 중인 내용은 이어서 저장하세요."
+        : "저장 전 계획으로 돌아왔어요.";
+      if (keepForm) $("task").focus();
     });
   };
   window.checkReceipt = () => {
@@ -10066,6 +10524,331 @@ const lab=createTrackLab(TR);
   const initial = routes.indexOf(location.hash.slice(1));
   if (initial >= 0) navigate(initial === 6 ? -1 : initial);
   else show($("startHome").hidden ? 0 : -1);
+})();
+
+// Explicit reflections only. Two different settings are a prompt to compare,
+// never a measure of aptitude or evidence of track eligibility.
+(() => {
+  const activities = [
+    {
+      name: "숫자로 비교하기",
+      track: "빅데이터트랙",
+      course: "빅데이터기초",
+      contrast: 2,
+      tasks: [
+        [
+          "점심시간, 줄이 짧은 때는 언제일까요?",
+          "세 번 세어 본 줄이에요. 친구에게 추천할 시간을 골라 보세요.",
+          ["11:50 · 4명", "12:10 · 18명", "12:30 · 7명"],
+          [
+            "4명이면 가장 짧아요.",
+            "18명이에요. 20분만 늦추면 11명 줄어요.",
+            "7명이에요. 가장 붐빌 때보다 11명 적어요.",
+          ],
+        ],
+        [
+          "도서관에서 셋이 같이 앉으려면?",
+          "빈자리 수를 보고 먼저 가 볼 층을 골라요.",
+          ["2층 · 2석", "3층 · 5석", "4층 · 1석"],
+          [
+            "한 자리가 더 필요해요. 3층에는 다섯 자리가 있어요.",
+            "모두 앉을 수 있어요. 자리가 붙어 있는지도 살펴볼까요?",
+            "두 자리가 더 필요해요. 3층은 어때요?",
+          ],
+        ],
+      ],
+    },
+    {
+      name: "작동 규칙 만들기",
+      track: "웹공학트랙",
+      course: "웹 프로그래밍",
+      contrast: 0,
+      tasks: [
+        [
+          "학식 줄이 짧아지면 알려줄까요?",
+          "대기 인원이 몇 명 이하일 때 알림을 보낼지 골라요.",
+          ["3명 이하", "5명 이하", "20명 이하"],
+          [
+            "4명일 때도 18명일 때도 조용해요.",
+            "4명일 때만 알림이 울려요. 18명일 땐 조용해요.",
+            "4명과 18명 모두 알림이 울려요. 자주 울리면 기준을 낮춰 보세요.",
+          ],
+        ],
+        [
+          "강의실 조명을 언제 끌까요?",
+          "사람이 나간 뒤 조명을 끄는 시간을 정해 보세요.",
+          ["즉시", "5분 뒤", "30분 뒤"],
+          [
+            "빈 시간에 전기를 아껴요. 금방 돌아오면 다시 켜야 해요.",
+            "3분 뒤에 돌아오면 불이 켜져 있어요.",
+            "25분 뒤에도 켜져 있어요. 오래 비운다면 시간을 줄일 수 있어요.",
+          ],
+        ],
+      ],
+    },
+    {
+      name: "동선 바꾸기",
+      track: "산업공학트랙",
+      course: "산업공학개론",
+      contrast: 3,
+      tasks: [
+        [
+          "학식 주문 줄과 받는 줄이 엉켜요",
+          "왼쪽에 주문대가 있고 오른쪽에 출구가 있어요. 수령대를 어디에 둘까요?",
+          ["주문대 앞", "출구 옆"],
+          [
+            "주문 → 수령 ↩ 주문 줄을 다시 지나가요.",
+            "주문 → 수령 → 출구로 한 방향으로 갈 수 있어요.",
+          ],
+        ],
+        [
+          "축제 입구가 붐벼요",
+          "예매한 학생과 현장 구매 학생이 있어요. 줄을 나눠 볼까요?",
+          ["한 줄로 서기", "예매 전용 줄 만들기"],
+          [
+            "안내는 쉬워요. 예매한 친구도 결제가 끝날 때까지 기다려요.",
+            "예매한 친구는 바로 들어가요. 두 줄을 안내할 표지가 필요해요.",
+          ],
+        ],
+      ],
+    },
+    {
+      name: "눈에 띄게 표현하기",
+      track: "시각디자인트랙",
+      course: "크리에이티브워크숍",
+      contrast: 1,
+      tasks: [
+        [
+          "학식 혼잡도를 어떻게 보여 줄까요?",
+          "처음 오는 친구가 줄 길이를 알도록 표시해 보세요.",
+          ["● ● ●", "혼잡 · 18명", "약 12분 대기"],
+          [
+            "한눈에 보이지만 점의 뜻을 함께 알려주면 좋아요.",
+            "사람 수와 혼잡한 정도를 함께 알 수 있어요.",
+            "시간을 예상할 수 있어요. 예상치가 달라질 수도 있어요.",
+          ],
+        ],
+        [
+          "도서관 반납함을 찾고 있어요",
+          "갈림길에서 어떤 표지를 보여 줄까요?",
+          ["반납함 →", "오른쪽으로 20m", "반납함 → 20m"],
+          [
+            "방향이 바로 보여요.",
+            "거리는 알지만 어디로 가는지 설명이 더 필요해요.",
+            "장소와 방향, 거리가 함께 보여요.",
+          ],
+        ],
+      ],
+    },
+  ];
+  const dialog = $("practiceDialog"),
+    body = $("practiceBody"),
+    title = $("practiceTitle");
+  const read = () => plan.practice || {};
+  const ids = activities.flatMap((_, i) => [i * 2, i * 2 + 1]);
+  const valid = (i) => [0, 1, 2].includes(read()[i]);
+  const likes = (i) => [2 * i, 2 * i + 1].filter((j) => read()[j] === 0);
+  const firstTask = Math.floor(Math.random() * activities.length) * 2;
+  const next = () =>
+    ids.filter((i) => !valid(i)).sort((a, b) => (a % 2) - (b % 2))[0];
+  const labels = ["다시 해볼래요", "다른 걸 해볼래요", "아직 모르겠어요"];
+  function update() {
+    const n = ids.filter(valid).length;
+    $("practiceHome").textContent = n
+      ? "내가 해본 활동 " + n + "개 · 이어보기"
+      : "공대에 왔는데 뭘 할지 모르겠어요";
+  }
+  function page(s) {
+    title.textContent = s;
+    body.replaceChildren();
+    dialog.scrollTop = 0;
+    title.focus({ preventScroll: true });
+  }
+  function action(parent, label, fn, primary = false) {
+    const b = btn(parent, label, fn);
+    if (primary) b.className = "primary";
+    return b;
+  }
+  function menu() {
+    page("어떤 방법이 조금 더 재미있을까요?");
+    el(
+      body,
+      "p",
+      "수업 이름을 몰라도 돼요. 한 번 해 보고, 마음이 바뀌면 다른 걸 골라도 돼요.",
+    );
+    const primary = ids.some(valid) ? (next() ?? firstTask) : firstTask;
+    action(
+      body,
+      "하나 해보기 · " + activities[primary >> 1].tasks[primary % 2][0],
+      () => task(primary),
+      true,
+    );
+    const grid = el(body, "div", "", "practiceGrid");
+    activities.forEach((a, i) =>
+      action(grid, a.name, () =>
+        task(i * 2 + (valid(i * 2) && !valid(i * 2 + 1) ? 1 : 0)),
+      ),
+    );
+    if (ids.some(valid))
+      action(body, "내 답과 다음 활동 보기", () => summary());
+  }
+  function task(id) {
+    const a = activities[id >> 1],
+      [q, intro, options, feedback] = a.tasks[id % 2];
+    page(q);
+    el(
+      body,
+      "small",
+      a.name + " · 연습용 상황 · 정답이나 속도는 기록하지 않아요.",
+    );
+    el(body, "p", intro);
+    if (id < 2) {
+      const chart = el(body, "div", "", "practiceChart");
+      chart.setAttribute("aria-hidden", "true");
+      const data = id ? [2, 5, 1] : [4, 18, 7];
+      options.forEach((label, k) => {
+        const line = el(chart, "div", "");
+        el(line, "span", label.split(" · ")[0]);
+        el(line, "i", "").style.width =
+          (data[k] / Math.max(...data)) * 100 + "%";
+        el(line, "b", label.split(" · ")[1]);
+      });
+    }
+    const bar = el(body, "div", "", "practiceOptions"),
+      result = el(body, "div", "");
+    result.setAttribute("aria-live", "polite");
+    const reflect = el(body, "div", "");
+    options.forEach((label, i) =>
+      action(bar, label, () => {
+        [...bar.children].forEach((b, j) =>
+          b.setAttribute("aria-pressed", String(i === j)),
+        );
+        result.className = "practiceResult";
+        result.textContent = feedback[i];
+        reflect.replaceChildren();
+        el(reflect, "h3", "이런 방식으로 한 번 더 해볼래요?");
+        const row = el(reflect, "div", "", "practiceOptions");
+        labels.forEach((s, r) =>
+          action(row, s, () => {
+            plan.practice = { ...read(), [id]: r };
+            save();
+            update();
+            summary(id);
+          }).setAttribute("aria-pressed", String(read()[id] === r)),
+        );
+      }),
+    );
+    action(body, "다른 활동 고르기", menu);
+  }
+  function candidate(index, reason) {
+    const a = activities[index],
+      c = catalog.find(
+        (c) => c[1] === a.track && c[0] === a.course && c[3] === 252,
+      );
+    if (!c) return;
+    const card = el(body, "section", "", "practiceResult");
+    el(card, "small", reason);
+    el(card, "h3", a.track);
+    el(card, "p", a.name + " · 수업 예시 " + a.course);
+    action(card, "수업과 개설 근거 보기", () => {
+      dialog.close();
+      window.seeCourse(a.track, c[0], currentTerm(), true);
+    });
+    action(card, "진로와 계획 살펴보기", () => {
+      dialog.close();
+      window.exitGuide();
+      window.tryMajor(a.track, true, c[0]);
+      btn($("pageActions"), "← 체험 결과", window.openPractice);
+    });
+  }
+  function summary(id) {
+    const positive = activities.map((_, i) => i).filter((i) => likes(i).length);
+    const strong = positive.filter((i) => likes(i).length === 2);
+    const recent = id == null ? null : activities[id >> 1];
+    page(
+      strong.length
+        ? "두 가지 방향을 비교해 보세요"
+        : positive.length
+          ? "한 번 더 해 보고 좁혀 볼까요?"
+          : "아직 결정하지 않아도 돼요",
+    );
+    if (recent) el(body, "p", recent.name + " · " + labels[read()[id]]);
+    if (strong.length) {
+      el(
+        body,
+        "p",
+        "다른 상황에서 두 번 더 해보고 싶다고 한 방식이에요. 적성 점수는 매기지 않아요. 소속과 신청 조건은 트랙 설계에서 따로 확인하세요.",
+      );
+      const first =
+        strong.includes(id >> 1) && id != null ? id >> 1 : strong[0];
+      const second =
+        strong.find((i) => i !== first) ??
+        positive.find((i) => i !== first) ??
+        [activities[first].contrast, 0, 1, 2, 3].find(
+          (i) => i !== first && !valid(2 * i) && !valid(2 * i + 1),
+        );
+      if (second == null)
+        title.textContent = "다시 해보고 싶은 방법을 찾았어요";
+      for (const i of [first, second].filter(Number.isInteger))
+        candidate(
+          i,
+          likes(i).length === 2
+            ? "두 상황에서 선택 · " +
+                activities[i].tasks.map((t) => t[0]).join(" / ")
+            : likes(i).length
+              ? "한 번 더 해보고 싶었던 방법"
+              : "아직 비교하지 않은 다른 방법",
+        );
+    } else if (!positive.length) {
+      el(
+        body,
+        "p",
+        "예를 들어 학식 줄이 4명, 18명, 7명이라면 4명일 때 가면 덜 기다려요. 헷갈렸다면 다른 상황을 해봐도 좋아요.",
+      );
+    }
+    const i =
+      id != null && read()[id] === 0
+        ? id >> 1
+        : positive.find((i) => likes(i).length === 1);
+    if (i != null && likes(i).length === 1 && !valid(likes(i)[0] ^ 1)) {
+      const other = likes(i)[0] ^ 1;
+      action(
+        body,
+        activities[i].name + " · 다른 상황 해보기",
+        () => task(other),
+        true,
+      );
+    }
+    const different =
+      ids.find(
+        (j) => j % 2 === 0 && !valid(j) && (id == null || j >> 1 !== id >> 1),
+      ) ?? next();
+    if (different != null)
+      action(body, "다른 방법 · " + activities[different >> 1].name, () =>
+        task(different),
+      );
+    action(body, "전체 활동 보기", menu);
+    const history = el(body, "details", "");
+    el(history, "summary", "내 답 바꾸기 · 같은 활동은 한 번만 반영해요");
+    ids
+      .filter(valid)
+      .forEach((j) =>
+        action(
+          history,
+          activities[j >> 1].tasks[j % 2][0] + " · " + labels[read()[j]],
+          () => task(j),
+        ),
+      );
+  }
+  $("practiceClose").onclick = () => dialog.close();
+  window.openPractice = () => {
+    dialog.showModal();
+    ids.some(valid) ? summary() : menu();
+  };
+  $("practiceHome").onclick = window.openPractice;
+  $("practiceTracks").onclick = window.openPractice;
+  window.paintPractice = update;
+  update();
 })();
 
 window.updateTrackHome=lab.overview;lab.overview();

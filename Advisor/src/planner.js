@@ -7,6 +7,16 @@ const key = "hsu-road-v1",
   states = ["계획", "신청", "완료", "인정"];
 
 function validExtra(v) {
+  if (
+    v.practice !== undefined &&
+    (!v.practice ||
+      typeof v.practice !== "object" ||
+      Array.isArray(v.practice) ||
+      Object.entries(v.practice).some(
+        ([k, value]) => !/^[0-7]$/.test(k) || ![0, 1, 2].includes(value),
+      ))
+  )
+    return false;
   let majors = ["", ...DB.tracks.map((t) => t[0])],
     check = (m) => majors.includes(m);
   if (v.profile !== undefined) {
@@ -117,6 +127,12 @@ function referenceWarning(row) {
   const year = +(plan.profile?.year || "2026").slice(-2);
   return year < +match[1] || year > +(match[2] || match[1]);
 }
+function facultyExample(r) {
+  return (
+    units(r.kind) === "학점" &&
+    (r.facultyExample === true || r.sourceKey?.includes?.('"교수진 교과 예시"'))
+  );
+}
 function creditReview(rows, profile = plan.profile) {
   const issues = pointIssues(rows, profile);
   const pending = [],
@@ -127,6 +143,7 @@ function creditReview(rows, profile = plan.profile) {
   for (const row of rows) {
     if (row.state !== "인정") continue;
     if (
+      (facultyExample(row) && row.transcriptChecked !== true) ||
       (issues.has(row) && row.pointChecked !== true) ||
       (units(row.kind) === "학점" && !row.amount && row.zeroChecked !== true) ||
       largeCredit(row)
@@ -423,7 +440,7 @@ function reconcile(remote) {
     }
     plan.profile = merged;
     if (attrs.some((k) => mine[k] !== merged[k]))
-      window.trackResetAfterUpdate?.();
+      window.trackResetAfterUpdate?.(mine);
   }
   if (!eq(base.explore, remote.explore)) {
     plan.explore = eq(plan.explore, base.explore)
@@ -438,6 +455,20 @@ function reconcile(remote) {
     );
     window.syncPins?.();
   }
+  if (!eq(base.practice, remote.practice)) {
+    const merged = { ...plan.practice };
+    for (let i = 0; i < 8; i++) {
+      const value = mergeField(
+        base.practice?.[i],
+        plan.practice?.[i],
+        remote.practice?.[i],
+        "체험 답변 " + (i + 1),
+      );
+      if ([0, 1, 2].includes(value)) merged[i] = value;
+    }
+    plan.practice = merged;
+    window.paintPractice?.();
+  }
   if (!eq(base.trackContext, remote.trackContext)) {
     plan.trackContext = mergeTrackContext(
       ...[base, plan, remote].map((p) => ({
@@ -445,7 +476,10 @@ function reconcile(remote) {
         standing: String(currentTerm(p) + 1),
       })),
     );
-    window.syncTrackFields?.(base.trackContext || {}, plan.trackContext);
+    window.syncTrackFields?.(
+      { ...base.trackContext, standing: String(currentTerm(base) + 1) },
+      plan.trackContext,
+    );
   }
   for (const k of [
     "advisor",
@@ -493,7 +527,7 @@ function save(replace = false) {
     savedBase = structuredClone(plan);
     if (changedElsewhere)
       queueMicrotask(() => {
-        syncAcademic();
+        syncAcademic(true);
         render();
         window.reloadGuide?.();
       });
@@ -593,7 +627,28 @@ window.addEventListener("beforeunload", (e) => {
     e.returnValue = "";
   }
 });
+function personalMemo(row) {
+  if (row.separateMemo) return row.memo;
+  const auto = row.courseMemo || (row.sourceKey && window.generatedMemo?.(row));
+  if (!auto) return row.memo;
+  if (row.memo.includes(auto)) return row.memo.replace(auto, "").trim();
+  // Remove only an ordered, complete set of generated lines from older mixed notes.
+  const lines = row.memo.split("\n"),
+    indexes = [];
+  let pos = 0;
+  for (const line of auto.split("\n")) {
+    const i = lines.indexOf(line, pos);
+    if (i < 0) return row.memo;
+    indexes.push(i);
+    pos = i + 1;
+  }
+  return lines
+    .filter((_, i) => !indexes.includes(i))
+    .join("\n")
+    .trim();
+}
 function clearEdit() {
+  $("courseOrigin").hidden = true;
   editOrigin = null;
   dirtyEntry = false;
   $("draftStatus").textContent = "활동 추가 또는 수정 저장을 눌러야 기록돼요.";
@@ -703,13 +758,25 @@ function render() {
     block.setAttribute("aria-label", r.task + " · " + summary(r));
     el(block, "small", summary(r));
     el(block, "b", r.task);
+    if (facultyExample(r))
+      el(
+        block,
+        "small",
+        r.transcriptChecked
+          ? "교수진 예시 · 성적표 대조 완료"
+          : "교수진 예시 · 실제 수강한 과목인지 성적표 대조 필요",
+      );
     const timing = placement(r);
     if (timing) {
       el(block, "b", timing.now);
       const source = el(block, "details", "");
       el(source, "summary", timing.then);
+      if (r.separateMemo) el(source, "p", r.courseMemo);
       el(source, "p", r.memo);
-    } else if (r.memo) el(block, "p", r.memo);
+    } else {
+      if (r.separateMemo) el(block, "small", r.courseMemo);
+      if (r.memo) el(block, "p", r.memo);
+    }
     if (r.state === "계획" || r.state === "신청") {
       const mark = btn(block, "완료로 표시", () => {
         if (editing >= 0) {
@@ -745,6 +812,14 @@ function render() {
       $("area").value = r.area || "미지정";
       for (let k of ["kind", "task", "state", "memo", "amount"])
         $(k).value = r[k];
+      const sourceMemo =
+        r.courseMemo || (r.sourceKey && window.generatedMemo(r));
+      if (sourceMemo) {
+        $("courseOrigin").textContent =
+          "수업 자료 · 유형을 변경하면 연결 해제\n" + sourceMemo;
+        $("courseOrigin").hidden = false;
+        $("memo").value = personalMemo(r);
+      }
       $("bulkCredit").checked = r.bulk === true;
       $("term").selectedIndex = r.term;
       unitUI();
@@ -861,15 +936,17 @@ $("entry").onsubmit = (e) => {
         ["유형과 이수 내역", ["kind", "amount", "major", "area", "bulk"]],
       ];
       const describe = (x, k) =>
-        k === "term"
-          ? terms[x.term]
-          : k === "area"
-            ? x.area || "미지정"
-            : k === "bulk"
-              ? x.bulk
-                ? "일괄 인정"
-                : ""
-              : (x[k] ?? "");
+        k === "memo"
+          ? personalMemo(x)
+          : k === "term"
+            ? terms[x.term]
+            : k === "area"
+              ? x.area || "미지정"
+              : k === "bulk"
+                ? x.bulk
+                  ? "일괄 인정"
+                  : ""
+                : (x[k] ?? "");
       const conflicts = [];
       for (const [label, fields] of groups) {
         const values = (x) => fields.map((k) => describe(x, k));
@@ -879,7 +956,8 @@ $("entry").onsubmit = (e) => {
         if (sameValue(current, old) || sameValue(current, draft)) continue;
         const takeOther = () => {
           for (const k of fields) {
-            if (latestRow[k] === undefined) delete r[k];
+            if (k === "memo") r.memo = personalMemo(latestRow);
+            else if (latestRow[k] === undefined) delete r[k];
             else r[k] = latestRow[k];
           }
         };
@@ -919,6 +997,7 @@ $("entry").onsubmit = (e) => {
       prev.term === r.term &&
       prev.amount === r.amount
     ) {
+      if (prev.transcriptChecked) r.transcriptChecked = true;
       if (prev.pointChecked) r.pointChecked = true;
       if (prev.zeroChecked) r.zeroChecked = true;
     }
@@ -926,15 +1005,16 @@ $("entry").onsubmit = (e) => {
       (units(prev.kind) === "학점") !== (units(r.kind) === "학점");
     if (
       changeType &&
-      prev.sourceKey &&
+      (prev.sourceKey || prev.courseMemo) &&
       !confirm(
         "활동 유형을 바꾸면 수업 원문 연결이 해제돼요. 원래 수업은 다시 담을 수 있어요. 변경할까요?",
       )
     )
       return;
-    if (changeType && (prev.sourceKey || prev.courseMemo)) {
-      const generated = window.generatedMemo(prev);
-      if (generated) r.memo = r.memo.replace(generated, "").trim();
+    if (changeType && prev.courseMemo) r.memo = r.memo.trim();
+    if (!changeType && (prev.courseMemo || prev.sourceKey)) {
+      r.separateMemo = true;
+      r.courseMemo = window.generatedMemo(prev);
     }
     if (
       !changeType &&
@@ -959,6 +1039,8 @@ $("entry").onsubmit = (e) => {
         "referenceOnly",
         "sourceKey",
         "courseMemo",
+        "facultyExample",
+        "separateMemo",
         "sourceTime",
         "batch",
         "preparation",
@@ -1000,9 +1082,10 @@ $("useDemo").onclick = () => {
     n + "건 추가 · 중복은 제외했습니다. 과목별 학점을 직접 입력하세요.";
 };
 $("vision").oninput = save;
-function loadPlan(v) {
+function loadPlan(v, keepForm = false) {
   if (academicReady && currentTerm(v) !== currentTerm()) browsingTerm = null;
   plan = v;
+  window.paintPractice?.();
   window.checkReceipt?.();
   pick = v.pick;
   changed = v.changed;
@@ -1011,7 +1094,7 @@ function loadPlan(v) {
   $("goal").selectedIndex = v.goal;
   $("points").value = v.points;
   $("filter").selectedIndex = 0;
-  clearEdit();
+  if (!keepForm) clearEdit();
   oldDraw();
   render();
   if (academicReady) syncAcademic();

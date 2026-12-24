@@ -18,10 +18,22 @@ function createTrackLab(R) {
   window.trackHomeTerm = (j) => {
     $("standing").value = String(j + 1);
   };
-  window.trackResetAfterUpdate = () => {
-    last = null;
+  window.trackResetAfterUpdate = (previous) => {
     candidate = null;
-    if (!panels[2].hidden) reset(true);
+    if (last !== plan) return;
+    for (const key of ["year", "admit", "route", "first", "second"]) {
+      const control = $(
+        key === "first" || key === "second"
+          ? key
+          : "lab" + key[0].toUpperCase() + key.slice(1),
+      );
+      if (
+        previous[key] !== prof()[key] &&
+        control.value === (previous[key] || "")
+      )
+        control.value = prof()[key] || "";
+    }
+    paint();
   };
   const txt = (parent, text) => el(parent, "p", text);
   const fill = (id, list) => list.forEach((item) => opt(id, item));
@@ -749,6 +761,11 @@ function createTrackLab(R) {
     if (last !== plan) return;
     for (const k of keys) {
       if (before[k] === latest[k]) continue;
+      if (
+        !P.foundation[k] &&
+        $(k).value !== (before[k] ?? $(k).options[0].value)
+      )
+        continue;
       const control = $(k);
       if (P.foundation[k]) {
         if (latest[k] === "B0 미만") failedGrades.add(k);
@@ -765,7 +782,11 @@ function createTrackLab(R) {
   function apply() {
     if (refreshBeforeCommit()) {
       $("trackStatus").textContent =
-        "다른 탭의 변경을 불러왔어요. 학부와 성적을 확인하고 다시 저장하세요.";
+        "다른 탭의 변경을 불러왔어요. 학부와 성적을 다시 확인하세요. " +
+        Object.keys(P.foundation)
+          .filter((k) => failedGrades.has(k))
+          .map((k) => k + " B0 미만 · 해당 트랙 제한")
+          .join(" · ");
       return;
     }
     const v = draft(),

@@ -118,6 +118,8 @@
   function guideMatches() {
     const box = $("fromGuide");
     box.replaceChildren();
+    if (Object.keys(plan.practice || {}).length)
+      btn(box, "내가 해본 활동과 다음 제안 보기", window.openPractice);
     const matches = Object.entries(plan.explore?.done || {}).filter(
       ([i, v]) => v?.like === 0 && experienceData[i]?.choices?.[v.pick],
     );
@@ -184,7 +186,7 @@
       block.scrollIntoView({ block: "center" });
     }
   };
-  window.seeCourse = (major, name, term) => {
+  window.seeCourse = (major, name, term, practice = false) => {
     const fromHome = visible === -1;
     const scene = plan.explore?.index;
     navigate(1);
@@ -194,7 +196,8 @@
     chooseCourseTerm(term);
     $("targetOnly").selectedIndex = 0;
     search();
-    if (fromHome && experienceData[scene]) {
+    if (practice) btn($("pageActions"), "← 체험 결과", window.openPractice);
+    else if (fromHome && experienceData[scene]) {
       const back = btn($("pageActions"), "← 체험으로 돌아가기", () => {
         window.goExperience(scene);
         const link = $("openExperienceCourse") || $("experience");
@@ -298,13 +301,23 @@
         receipt.textContent = "그 뒤 변경된 기록이 있어 되돌릴 수 없어요.";
         return;
       }
+      if (editing >= 0) {
+        $("draftStatus").textContent =
+          "수정 중인 활동을 먼저 저장하거나 취소해 주세요. 입력한 내용은 그대로예요.";
+        $("task").focus();
+        return;
+      }
+      const keepForm = !$("edit").hidden;
       const prior = undo.prev;
       undo = null;
-      loadPlan(prior);
+      loadPlan(prior, keepForm);
       save();
       go(0);
       receipt.hidden = false;
-      receipt.textContent = "저장 전 계획으로 돌아왔어요.";
+      receipt.textContent = keepForm
+        ? "추천 저장만 취소했어요. 작성 중인 내용은 이어서 저장하세요."
+        : "저장 전 계획으로 돌아왔어요.";
+      if (keepForm) $("task").focus();
     });
   };
   window.checkReceipt = () => {

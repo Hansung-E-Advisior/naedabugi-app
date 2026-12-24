@@ -137,9 +137,11 @@ function refresh() {
 
   if (!panels[3].hidden) graduate();
 }
-function syncAcademic() {
+function syncAcademic(keepTrackDraft = false) {
   book.sync();
-  for (let k of [...attrs, "gpa"]) $(k).value = prof()[k];
+  for (let k of [...attrs, "gpa"])
+    if (!keepTrackDraft || !["first", "second"].includes(k))
+      $(k).value = prof()[k];
   explainGpa();
   refresh();
   compareMajors();
@@ -164,8 +166,9 @@ function update() {
   if (profile.year !== prof().year && plan.advisor)
     plan.advisor.base = +profile.year;
   const changed = attrs.some((k) => profile[k] !== prof()[k]);
+  const previous = prof();
   plan.profile = profile;
-  if (changed) window.trackResetAfterUpdate?.();
+  if (changed) window.trackResetAfterUpdate?.(previous);
   book.sync();
   save();
   render();
@@ -407,6 +410,8 @@ function search() {
   results.sort(
     (a, b) =>
       Number(otherCohort(a)) - Number(otherCohort(b)) ||
+      Number(a[2] === "교수진 교과 예시") -
+        Number(b[2] === "교수진 교과 예시") ||
       (subject
         ? Number(canon(b[7]).includes(q)) - Number(canon(a[7]).includes(q))
         : 0) ||
@@ -446,6 +451,14 @@ function search() {
   }
   const shortcuts = $("courseIdeas");
   shortcuts.replaceChildren();
+  if (q && !results.length && window.findPrograms) {
+    const query = $("cq").value,
+      n = window.findPrograms(query);
+    if (n)
+      btn(shortcuts, "전공 탐색 · 관련 분야 " + n + "개 보기", () =>
+        window.findPrograms(query, true),
+      );
+  }
   if (subject)
     el(
       shortcuts,
@@ -907,6 +920,7 @@ function enroll(c) {
     page: c[4] || 1,
   };
   r.courseMemo = r.memo;
+  r.facultyExample = c[2] === "교수진 교과 예시";
   plan.rows.push(r);
   if (!keepDraft) {
     plan.term = term;
@@ -977,6 +991,9 @@ function searchRefs() {
   const seasonal = raw.startsWith("계절학기");
   const input =
     new Map([
+      ["트랙바꾸고싶어요", "트랙변경"],
+      ["수강포기기간", "수강포기"],
+      ["수강취소", "수강신청취소"],
       ["전공바꾸기", "전공변경"],
       ["트랙바꾸기", "트랙변경"],
       ["이번학기수강신청", "수강신청"],
@@ -1000,6 +1017,41 @@ function searchRefs() {
   let box = $("refsList");
   box.replaceChildren();
   if (!id && !q) return refHome(box);
+  if (!id && q === "전공선택") {
+    el(box, "b", "어떤 전공 선택이 궁금한가요?");
+    for (const [title, word] of [
+      ["처음 두 트랙 고르기", "트랙 신청"],
+      ["이미 고른 트랙 바꾸기", "트랙 변경"],
+      ["학부·학과 옮기기", "전과"],
+    ])
+      btn(box, title, () => queryReference(word));
+    el(box, "p", "아래는 전공 선택이라는 표현이 들어간 원문이에요.");
+  }
+  if (!id && raw === "국가장학금") {
+    el(
+      box,
+      "b",
+      "국가장학금 · 해당 학기 신청 자격과 기간은 최신 공지에서 확인하세요.",
+    );
+    el(
+      box,
+      "p",
+      "학교 공지에서 ‘국가장학금’을 검색해 보세요. 여기서는 신청 가능 여부를 확정할 수 없어요.",
+    );
+    const link = el(box, "a", "학교 공지 열기 ↗");
+    Object.assign(link, {
+      href: refs[142][1],
+      target: "_blank",
+      rel: "noopener",
+    });
+    btn(box, "장학금 안내 보기", () => queryReference("장학금"));
+    return;
+  }
+  if (!id && q === "수강포기") {
+    el(box, "b", "정규학기 수강포기 · 해당 학기 날짜를 확인하세요.");
+    refBtn(box, 201, 1, "학부 학사일정");
+    btn(box, "계절학기 안내", () => readDoc(141, 1));
+  }
   if (!id && ["수강철회", "수강신청취소", "수강신청변경"].includes(input)) {
     const intro = el(box, "div", "", "strip");
     el(intro, "b", "지금은 어느 기간인가요?");
@@ -1013,6 +1065,7 @@ function searchRefs() {
     );
     btn(intro, "정정 이후 · 수강포기", () => queryReference("수강포기"));
     refBtn(intro, 201, 1, "학부 학사일정 확인");
+    btn(intro, "계절학기 수강 안내", () => readDoc(141, 1));
     return;
   }
   if (!id && q === "전공변경") {
@@ -1101,17 +1154,19 @@ function searchRefs() {
     refBtn(box, 252, 138, "2026 자기설계전공 절차");
   }
   const preferred =
-    q === "학사일정"
-      ? 201
-      : /^(재수강|수강신청정정)$/.test(q)
-        ? seasonal
-          ? 141
-          : q === "재수강"
-            ? 159
-            : 161
-        : q === "수강포기"
-          ? 164
-          : null;
+    q === "성적이의신청"
+      ? 159
+      : q === "학사일정"
+        ? 201
+        : /^(재수강|수강신청정정)$/.test(q)
+          ? seasonal
+            ? 141
+            : q === "재수강"
+              ? 159
+              : 161
+          : q === "수강포기"
+            ? 164
+            : null;
   const weight = ([i, [title]]) =>
     (preferred === +i ? 200 : 0) +
     (/^수강신청(방법|일정|기간)?$/.test(q) && +i === 161 ? 100 : 0) +
@@ -1404,6 +1459,10 @@ function graduate() {
     });
   }
   for (const r of accepted) {
+    if (facultyExample(r) && r.transcriptChecked) {
+      text(r.task + " · 교수진 예시 · 성적표 대조 완료");
+      decision(r, "transcriptChecked", "성적표 대조 취소");
+    }
     const key =
       r.kind === "비교과"
         ? "pointChecked"
@@ -1429,6 +1488,21 @@ function graduate() {
     );
   }
   for (const r of pending) {
+    if (facultyExample(r) && r.transcriptChecked !== true) {
+      text(
+        terms[r.term] +
+          " · " +
+          r.task +
+          " · 교수진 예시 · 실제 이수 확인 전 합산 보류",
+      );
+      decision(
+        r,
+        "transcriptChecked",
+        "성적표와 대조했어요",
+        r.task + "을 실제로 이수했고 성적표의 과목과 학점이 일치하나요?",
+      );
+      continue;
+    }
     if (r.kind === "비교과") {
       text(
         terms[r.term] +

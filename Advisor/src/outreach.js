@@ -350,9 +350,19 @@ function outreach(months, scenes) {
           "small",
           "확인 대기 " + pending.length + "건 · 확인 전까지 합산 보류",
         );
-        const zero = pending.find(
-          (r) => units(r.kind) === "학점" && !r.amount && !r.zeroChecked,
-        );
+        const zero =
+          pending.includes(row) &&
+          units(row.kind) === "학점" &&
+          !row.amount &&
+          !row.zeroChecked
+            ? row
+            : null;
+        if (pending.length > Number(!!zero))
+          btn(body, "확인 대기 목록 보기", () => {
+            window.exitGuide();
+            go(3);
+            $("progressList").scrollIntoView({ block: "center" });
+          });
         if (zero)
           btn(body, zero.task + " 학점 입력", () => window.editCredit(zero));
       }
