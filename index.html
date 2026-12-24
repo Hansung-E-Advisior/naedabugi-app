@@ -260,7 +260,7 @@ label {
 <a class=brand href="#today" aria-label="내다부기 홈"><svg width="36" height="38" viewBox="0 0 40 40" aria-hidden=true><path d="M3 5Q14 4 18 12V35Q12 28 3 29Z" fill="#64d9bc"/><path d="M37 5Q26 4 22 12V35Q28 28 37 29Z" fill="#fff"/><path d="M20 7V2" stroke="#ffc15f" stroke-width="4"/></svg><b>내다부기</b></a>
 <nav aria-label="주요 메뉴" id=siteNav><a id=toStart href="#today">홈</a><div id=barNav></div></nav>
 <div class=mine><small id=status role=status></small>
-<details id=recordTools><summary>내 기록</summary><div id=fileTools><button id=planPrint>계획 인쇄</button><button id=backup>파일로 백업</button><button id=restore>백업 불러오기</button><input type=file id=file name=file accept=".json" hidden></div></details></div>
+<details id=recordTools><summary>저장·백업</summary><div id=fileTools><small>이 브라우저에만 저장돼요.</small><button id=planPrint>계획 인쇄</button><button id=backup>파일로 백업</button><button id=restore>백업 불러오기</button><input type=file id=file name=file accept=".json" hidden></div></details></div>
 <span hidden id=headTag></span></div>
 </header>
 
@@ -703,9 +703,10 @@ form {
 }
 </style>
 <div id=startHome>
-<section id=welcome aria-labelledby=welcomeTitle><div class=welcomeText><h1 id=welcomeTitle tabindex=-1>이번 학기엔<br>뭘 배울까요?</h1>
-<p>학부를 몰라도 관심 분야부터 볼 수 있어요.</p>
-<form id=startBar><label>입학 연도<select id=startYear name=startYear></select></label><label>입학한 학부<select id=startUnit name=startUnit></select></label><label>지금 학기<select id=startTerm name=startTerm><option>1학년 1학기</option><option>1학년 2학기</option></select></label><button class=primary>트랙 고르기</button></form><button type=button id=tryFirst>모르겠다면 1분 체험</button></div><div class=welcomeArt aria-hidden=true></div></section>
+<section id=welcome aria-labelledby=welcomeTitle><div class=welcomeText><h1 id=welcomeTitle tabindex=-1>이번 학기엔<br><span>뭘 배울까요?</span></h1>
+<p>친구를 돕는 방법부터 골라 볼까요?</p>
+<button type=button id=tryFirst>아직 모르겠어요 · 1분 체험</button>
+<form id=startBar><label>입학 연도<select id=startYear name=startYear></select></label><label>입학한 학부<select id=startUnit name=startUnit></select></label><label>지금 학기<select id=startTerm name=startTerm><option>1학년 1학기</option><option>1학년 2학기</option></select></label><button class=primary>트랙 고르기</button></form></div><div class=welcomeArt aria-hidden=true></div></section>
 <section id=planSample aria-labelledby=sampleTitle><div class=sampleText><h2 id=sampleTitle>학기 계획 예시</h2><p>듣고 싶은 과목만 골라 담을 수 있어요.</p></div><div id=sampleCard></div></section>
 <h2 id=tryTitle>전공을 아직 못 정했다면</h2>
 <div id=resumePlan hidden></div><div id=homeGrid><div id=homeLeft>
@@ -964,7 +965,7 @@ summary {
 <div data-view="계획" id=overview><div class=row><div><b id=pairTitle></b><small id=counts></small></div><div class=actions><button id=planIntro>1분 체험</button><button class=primary id=advisorStart>계획 추천받기</button> <button id=choose>전공 선택하기</button><button id=changeTrack hidden>트랙 변경 절차 확인</button></div><div id=ruleAlert role=status></div></div></div>
 <div data-view="교과목" hidden>
 <p class=sourceNote>개설·수강신청은 학교에서 확인하세요.</p>
-<div class=fields><label>과목명이나 과목코드<input id=cq name=cq type=search autocomplete="off" placeholder="예) 데이터마이닝, 교양필수…"></label><label>담을 학기<select id=cterm name=cterm></select></label></div><details id=courseFilters><summary id=filterLabel>필터</summary><div class=fields><label>전공별 보기<select id=cmajor name=cmajor></select></label><label>자료 종류<select id=ctype name=ctype><option>전체 자료</option><option>가이드 필수·기초</option><option>교수진 교과 예시</option><option>캡스톤 분반</option><option>연계전공</option><option>교양필수</option><option>융합교육과정</option><option>Micro Degree</option><option>편람·학부 교육과정</option></select></label><label>개설·권장 학기<select id=offered name=offered><option>전체 학기</option><option>1학기</option><option>2학기</option><option>학기 미표기</option></select></label><label>권장 시기<select id=targetOnly name=targetOnly><option>모든 학년</option><option>담을 학기와 일치</option></select></label></div><button id=clearQuery>전체 보기</button></details>
+<div class=fields><label>과목명이나 과목코드<input id=cq name=cq type=search autocomplete="off" placeholder="예) 데이터마이닝, 교양필수…"></label><label>담을 학기<select id=cterm name=cterm></select></label></div><details id=courseFilters><summary id=filterLabel>필터</summary><div class=fields><label>전공별 보기<select id=cmajor name=cmajor></select></label><label>자료 종류<select id=ctype name=ctype><option>전체 자료</option><option>가이드 필수·기초</option><option>교수진 교과 예시</option><option>캡스톤 분반</option><option>연계전공</option><option>교양필수</option><option>융합교육과정</option><option>Micro Degree</option><option>편람·학부 교육과정</option></select></label><label>개설·권장 학기<select id=offered name=offered><option>전체 학기</option><option>1학기</option><option>2학기</option><option>학기 미표기</option><option>담을 학기 편성 확인</option></select></label><label>권장 시기<select id=targetOnly name=targetOnly><option>모든 학년</option><option>담을 학기와 일치</option></select></label></div><button id=clearQuery>전체 보기</button></details>
 <div id=courseIdeas class=actions></div><div class=row><span id=found role=status></span></div><div id=matches></div><button id=more>다음 15개 보기</button>
 </div>
 <div data-view="전공 비교" hidden>
@@ -984,16 +985,16 @@ summary {
 <div class=fields><label>제1트랙 (주로 배울 분야)<select id=first name=first></select></label><label>제2트랙 (함께 배울 분야)<select id=second name=second></select></label></div>
 <div id=pairMsg role=status></div>
 </div>
-<div id=planMaker><div class=planStart><h3>지금 할 일 · 수업 계획 세우기</h3><label>계획 시작<select id=begin name=begin></select></label><button class=primary id=generate>계획 미리 보기</button></div><div id=pairHint></div></div>
+<div id=planMaker><div class=planStart><h3>지금 할 일 · 수업 계획 세우기</h3><label>계획 시작<select id=begin name=begin></select></label><button class=primary id=generate>계획 미리 보기</button></div><p id=gradeHelp>성적을 몰라도 수업 계획은 미리 볼 수 있어요.</p><div id=pairHint></div></div>
 <details id=morePairs><summary>함께 배울 다른 분야 보기</summary><div id=pairSuggestions></div></details>
 <div id=preview></div>
-<div id=trackDetail><h3 id=conditionTitle tabindex=-1>이 조합을 신청하려면?</h3><p id=gradeHelp>성적을 몰라도 수업 계획은 미리 볼 수 있어요.</p>
-<div class=fields id=gradeFields>
+<div id=trackDetail><h3 id=conditionTitle tabindex=-1>이 조합을 신청하려면?</h3>
+<details id=gradeOptions><summary>성적과 대체 트랙 입력 (선택)</summary><div class=fields id=gradeFields>
 <label>컴퓨터프로그래밍 (CTE0001)<select id=CTE0001 name=CTE0001></select></label>
 <label>웹프로그래밍기초 (CTE0002)<select id=CTE0002 name=CTE0002></select></label>
 <label>창의융합전공설계<select id=selfGrade name=selfGrade><option value="">미확인</option><option>이수 중</option><option>이수 완료</option><option>미이수</option></select></label>
 <label>대신 고를 트랙 (선택)<select id=fallbackTrack name=fallbackTrack></select></label>
-</div>
+</div></details>
 <div id=trackCheck aria-live=polite></div>
 <div id=trackCareer tabindex=-1></div>
 <div id=trackImpact></div>
@@ -1016,7 +1017,7 @@ summary {
 <div data-view="졸업 점검" hidden>
 <p class=sourceNote>막대에는 인정한 기록만 반영돼요. 졸업 판정은 학교에서 확인하세요.</p>
 <div class=fields><label>학번 기준 연도<select id=year name=year></select></label><label>입학 유형<select id=admit name=admit><option>신입학</option><option>일반편입 3학년</option><option>학사편입 3학년</option><option>외국인편입 2학년</option><option>외국인편입 3학년</option><option>외국인편입 4학년</option><option>기타 · 별도 기준</option></select></label><label>이수 과정<select id=route name=route><option>융합전공Ⅰ</option><option>융합전공Ⅱ</option><option>심화전공</option><option>창의융합대학 심화</option><option>단일 트랙 · 편입</option><option>기타 · 직접 확인</option></select></label><label>누적 평점 (선택)<input id=gpa name=gpa type=number min=0 max=4.5 step=0.01 placeholder="미입력…" autocomplete="off"></label></div>
-<div id=gradNext class=row><span id=gradLabel></span><div class=actions><button data-go=2>트랙 설계</button><button id=addCredit class=primary>이수 내역 기록</button></div></div><div id=progressList aria-live=polite></div><details><summary>졸업 기준 원문 보기</summary><div id=policy></div></details>
+<div id=gradNext class=row><span id=gradLabel></span><div class=actions><button data-go=2>트랙 설계</button><button id=newCredit hidden>새 과목 기록</button><button id=addCredit class=primary>이수 내역 기록</button></div></div><div id=progressList aria-live=polite></div><details><summary>졸업 기준 원문 보기</summary><div id=policy></div></details>
 </div>
 <div data-view="근거 자료" hidden>
 <p class=sourceNote>2026. 12. 21. 수집 기준 · 최신 규정은 학교 원문을 확인하세요.</p>
@@ -1095,10 +1096,12 @@ summary {
 </style>
 <div data-view="맞춤 추천" id=advisor hidden>
 <div class=columns><label>무엇에 관심이 있나요?<input id=job name=job maxlength=48 placeholder="예) 그림, 웹 개발자…" autocomplete="off"></label><label id=scopeField>학부<select id=scope name=scope><option value="">전체 학부·학과</option></select></label><button id=rankNow class=primary>전공 찾기</button></div>
+<button type=button id=foldChoices hidden></button>
 <div id=signals aria-label="관심 분야"></div>
+<div id=interestSummary hidden><span role=status></span><button type=button>선택 해제</button><button type=button id=showInterests class=primary>전공 찾기</button></div>
 <details id=rankHelp><summary>추천 기준</summary>2026 트랙가이드북의 전공 62개를 비교합니다. 직무와 관심 분야를 관련 검색어로 확장합니다. 웹 개발의 경우 웹공학·웹서버·클라우드 등을 사용합니다. 키워드마다 전공명 5점, 졸업 후 진로 4점, 교과목 3점, 역량 2점 중 가장 높은 항목 하나를 합산합니다. 희망 직무와 직접 일치한 단어는 두 배로 계산합니다. 완료·인정한 전공 과목은 과목당 3점씩 최대 9점입니다. 동점은 가이드북 순서로 표시합니다. 점수는 탐색용이며 선발 가능성을 뜻하지 않습니다. 제1트랙은 입학 모집단위, 제2트랙은 신청 자격과 제한을 따로 확인하세요.</details>
 <div id=fromGuide></div><button id=openPlan class=label>트랙을 이미 골랐어요</button>
-<div id=recentSearch></div><div role=status id=rankNote></div><div class=advgrid id=ranks></div><details id=matchingPairs><summary>관련 트랙 조합 보기</summary><div id=pairOptions></div></details>
+<div id=recentSearch></div><div role=status id=rankNote tabindex=-1></div><div class=advgrid id=ranks></div><details id=matchingPairs><summary>관련 트랙 조합 보기</summary><div id=pairOptions></div></details>
 </div>
 
 </div>
@@ -4399,8 +4402,8 @@ body.fresh .sceneCover #campusArt {
 #activities .activity > .activityMore[open] {
   padding-bottom: 14px;
 }
-/* The start bar holds the main button until something is saved. */
-body.fresh #homeGrid #experience button.primary {
+/* Keep one clear next step after an undecided answer. */
+body.fresh #homeGrid #experience button.primary:not(.undecided button) {
   background: white;
   border-color: var(--blue);
   color: var(--blue);
@@ -4809,6 +4812,175 @@ body.settled #homeGrid {
   margin: 8px 0;
   color: var(--warn);
 }
+
+/* Orientation and first steps */
+@media (min-width: 1180px) {
+  #siteNav a { gap: 6px; padding-inline: 9px; }
+  #siteNav a svg { display: block; width: 18px; height: 18px; }
+}
+#startHome #welcome h1 span { color: var(--blue); }
+#startHome #tryFirst {
+  grid-column: 1;
+  margin: 0 0 22px;
+  background: transparent;
+  padding: 4px 0;
+  border: 0;
+  font-weight: 600;
+}
+#startHome #tryFirst::after, #startBar .primary::after {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+  margin: 0 3px 1px 10px;
+}
+#startHome #tryFirst:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (min-width: 941px) {
+  #startHome #welcome { padding-bottom: 32px; }
+  #startHome #welcome h1 { padding-top: 36px; }
+  #startHome #welcome p { margin: 12px 0 4px; }
+  #startHome .welcomeArt { grid-row: 1 / 4; }
+  #startHome #startBar { grid-row: 4; }
+}
+.todoProgress { display:block; width:100%; height:8px; margin:12px 0; accent-color:var(--blue); }
+
+/* Search, selections and results */
+#campus :is(#job,#rq,#cq) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' stroke='%2353637c' stroke-width='2' fill='none' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15 15l6 6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 14px center;
+  padding-left: 44px;
+}
+#campus #signals { gap: 10px; }
+#campus #signals button[aria-pressed=true] {
+  background: var(--ice);
+  color: var(--deep);
+  border-color: var(--blue);
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+#campus #signals button[aria-pressed=true]::before {
+  content: "✓";
+  background: var(--blue);
+  color: white;
+  width: 22px;
+  height: 22px;
+  line-height: 22px;
+  border-radius: 50%;
+}
+#interestSummary:not([hidden]) {
+  display:flex;
+  gap:12px;
+  align-items:center;
+  justify-content:space-between;
+  margin: 12px 0;
+  padding: 8px 14px;
+  background: var(--paper);
+  border-radius:8px;
+  color:var(--deep);
+}
+#interestSummary button { flex:none; min-height:36px; }
+#campus #refsList .refQuestions button {
+  background:white;
+  color:var(--ink);
+  border:1px solid var(--line);
+  gap:12px;
+  padding:16px;
+}
+#refsList .refQuestions svg { color:var(--blue); flex:none; }
+#refsList .refQuestions button::after {
+  content:"";
+  width:8px;
+  height:8px;
+  margin-left:auto;
+  flex:none;
+  border: solid var(--muted);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+#campus :is(#trackOffers .pinGrid > div,#ranks > div) {
+  background:white;
+  border:1px solid var(--edge);
+}
+#campus #trackOffers .pinGrid > div > button { background:var(--ice);color:var(--deep); }
+#campus #preview label.opt { padding-inline:10px; border-radius:8px; }
+#campus #preview label.opt:has(input:checked) { background:var(--ice);color:var(--deep); }
+#campus #preview label.opt:focus-within {outline:2px solid var(--blue);outline-offset:2px;}
+#campus #matches .result { padding-inline:12px; }
+#plannerBody #terms.hasRecords button.unplanned {
+  background:var(--paper);
+  border:1px dashed var(--edge);
+  color:var(--muted);
+}
+#plannerBody #terms.hasRecords button[aria-pressed=true] {
+  background:var(--ice);
+  border-color:var(--blue);
+  box-shadow:inset 0 0 0 1px var(--blue);
+}
+#campus #progressList .meter.totalCredits {
+  background:var(--paper);
+  border-radius:8px;
+  border:0;
+}
+#campus #progressList .meter.totalCredits b { font-size:18px; color:var(--deep); }
+#campus #progressList .meter progress { height: 14px; }
+#campus #progressList .creditValues { font-variant-numeric:tabular-nums; }
+@media (min-width: 941px) {
+  #campus #progressList .meter { padding-inline:16px; }
+}
+@media (hover:hover) {
+  #campus #refsList .refQuestions button:hover,
+  #campus #signals button[aria-pressed=false]:hover,
+  #plannerBody #terms.hasRecords button.unplanned:hover,
+  #campus #matches .result:is(:hover,:focus-within) {
+    background:var(--ice);
+    border-color:var(--blue);
+  }
+  #campus :is(#trackOffers .pinGrid > div,#ranks > div):is(:hover,:focus-within) { border-color:var(--blue); }
+  #campus #trackOffers .pinGrid > div > button:hover { background:var(--blue); color:white; }
+}
+#interestSummary span { flex:1; }
+#interestSummary { flex-wrap:wrap; }
+#interestSummary #showInterests { display:none; }
+#signals.expanded ~ #interestSummary #showInterests { display:inline-flex; align-items:center; }
+#campus #advisor :is(#fromGuide > button.label,#openPlan) {
+  padding-inline:14px;
+  margin:4px 8px 4px 0;
+  border:1px solid var(--edge);
+  background:white;
+  color:var(--deep);
+  text-decoration:none;
+}
+#campus #advisor :is(#fromGuide > button.label,#openPlan):hover {background:var(--ice);}
+
+/* The short exercise is the starting point even without a department. */
+#startHome #tryFirst, #startHome #experience .undecided button.primary {
+  background:var(--blue);
+  color:white;
+  border-radius:8px;
+  padding:10px 18px;
+  min-height:44px;
+}
+#startHome #tryFirst:hover { background:var(--deep); text-decoration:none; }
+#startHome #startBar .primary { background:var(--ice); color:var(--deep); border:1px solid var(--edge); }
+#startHome #startBar .primary:hover { border-color:var(--blue); }
+#campus #foldChoices { margin-top:14px; color:var(--deep); }
+#campus #rankNote:focus-visible {outline:2px solid var(--blue);outline-offset:2px;}
+#campus #gradeOptions {padding-block:8px;}
+#campus #gradeOptions summary {color:var(--deep);cursor:pointer;}
+#campus #gradeHelp {display:block;}
+#campus #confirmedOnly {flex:none; min-height:40px; font-size:14px;}
+#campus #confirmedOnly[aria-pressed=true] {background:var(--blue);color:white;}
+#campus #matches .courseIdentity > a {display:inline-flex;align-items:center;min-height:28px;font-size:14px;}
+#fileTools small {display:block;color:var(--muted);padding:8px;}
+@media (min-width:1151px) {
+  #plannerBody #terms.hasRecords { align-items:start; }
+  #plannerBody #terms.hasRecords button.unplanned {min-height:48px;height:auto;justify-content:center;}
+  #plannerBody #terms.hasRecords button.unplanned::after {display:none;}
+}
+#campus #gradNext #addCredit {white-space:normal;overflow-wrap:anywhere;max-width:100%;}
 </style><div id=report></div>
 <dialog id=practiceDialog aria-labelledby=practiceTitle><div class=row><strong>1분 체험 · 일상에서 시작하기</strong><button id=practiceClose>오늘은 여기까지</button></div><h2 id=practiceTitle tabindex=-1></h2><div id=practiceBody></div></dialog>
 <script>
@@ -4911,6 +5083,23 @@ const visuals = (() => {
       if (test.test(name)) return graphic;
     return "course";
   }
+  // Illustrative exercises, not official assignments or ranking inputs.
+  function exercise(name, course = "") {
+    const examples = {
+      web:"동아리 모집 페이지 만들기", phone:"시간표 앱 화면 만들기",
+      data:"매출표에서 인기 상품 찾기", shop:"축제 가게의 가격 정하기",
+      game:"게임 캐릭터의 이동 규칙 만들기", film:"학교 소개 영상 편집하기",
+      art:"공연 포스터 그리기", screen:"수강신청 화면 다시 그리기",
+      talk:"새내기를 위한 안내문 쓰기", map:"통학 경로를 지도에 표시하기",
+      list:"학교 규칙의 개선점 찾기", photo:"동네의 옛 사진으로 전시 꾸리기",
+      gear:"덜 흔들리는 거치대 설계하기", chip:"빛에 반응하는 회로 그리기",
+      shield:"계정 보호 체크리스트 만들기", robot:"로봇 이동 경로 짜기",
+      hanger:"계절별 의상 조합하기", horn:"축제 홍보 문구 비교하기",
+      dish:"식당 메뉴 구성하기", coin:"동아리 예산 나누기",
+      flow:"배송 순서 정하기", build:"전시 공간 배치하기"
+    };
+    return examples[subject(name)] || examples[subject(course)] || "첫 수업에서 풀고 싶은 문제 적기";
+  }
   function art(id) {
     const node = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     node.setAttribute("viewBox", "0 0 200 130");
@@ -4946,7 +5135,7 @@ const visuals = (() => {
       el(names, "small", (done(r) ? "✓ " : "") + r.task);
     if (rows.length > 3) el(names, "small", "외 " + (rows.length - 3) + "건");
   }
-  return { art, subject, pair, term, scenes };
+  return { art, subject, pair, term, scenes, exercise };
 })();
 
 const key = "hsu-road-v1",
@@ -5767,7 +5956,9 @@ function render() {
       (r) => r.term === plan.term && units(r.kind) === "학점",
     ),
     unknown = courses.filter((r) => !+r.amount && !r.zeroChecked).length;
-  $("termCredits").textContent = courses.length
+  $("termCredits").textContent = unknown && unknown === courses.length
+    ? "담은 학점 확인 전 (학점 미확인 " + unknown + "과목)"
+    : courses.length
     ? "담은 학점 " +
       courses.reduce((sum, r) => sum + +r.amount, 0) +
       (unknown ? " (학점 미확인 " + unknown + "과목)" : "")
@@ -5817,7 +6008,7 @@ function render() {
       });
       mark.className = "markDone todoTick";
       mark.setAttribute("aria-pressed", String(finished));
-      mark.setAttribute("aria-label", r.task + " 완료");
+      mark.setAttribute("aria-label", r.task + (units(r.kind) === "학점" ? " 이수 완료" : " 활동 완료"));
     }
     // Name, type and credits are enough to scan; the rest opens on request.
     const body = el(block, "details", "", "activityMore");
@@ -6810,9 +7001,11 @@ function search() {
       !targetOnly &&
       !$("offered").selectedIndex &&
       !showAllCourses;
-  results = catalog.filter(
-    (c) =>
-      (!$("offered").selectedIndex ||
+  const exactOnly = $("offered").selectedIndex === 4;
+  $("confirmedOnly")?.setAttribute("aria-pressed", String(exactOnly));
+  const matchesFilters = (c) =>
+      (exactOnly ? fromRow(c) !== 2 && book.info(c).times.includes(book.exact(term)) :
+       !$("offered").selectedIndex ||
         ($("offered").selectedIndex === 3
           ? !semesters(c).length
           : semesters(c).includes($("offered").selectedIndex))) &&
@@ -6820,7 +7013,8 @@ function search() {
       (!m ||
         (m === "my"
           ? [prof().first, prof().second].map(canon).includes(canon(c[1]))
-          : canon(m) === canon(c[1]))) &&
+          : canon(m) === canon(c[1])));
+  results = catalog.filter((c) => matchesFilters(c) &&
       ((required
         ? c[2] === "교양필수"
         : words.some((w) => canon(c[0] + c[1] + c[7] + c[8]).includes(w))) ||
@@ -6948,6 +7142,7 @@ function search() {
   }
   const shortcuts = $("courseIdeas");
   shortcuts.replaceChildren();
+  if (exactOnly) el(shortcuts, "small", "편성표 일치만 표시 · 자료가 없는 수업은 학교 시간표에서 확인하세요.");
   if (q && !results.length && window.findPrograms) {
     const query = $("cq").value,
       n = window.findPrograms(query);
@@ -7071,7 +7266,7 @@ function search() {
   $("matches").replaceChildren();
   paintFilters();
   foundLabel = results.length
-    ? (starter ? "추천 예시 " : "검색 결과 ") +
+    ? (starter ? (term === 1 && results.every(c => !unitOf(c[1])) && results.every(c => /교양|선필교/.test(c[2])) ? "교양 추천 예시 " : "추천 예시 ") : "검색 결과 ") +
       results.length.toLocaleString("ko-KR") +
       "건"
     : "조건에 맞는 수업이 없어요.";
@@ -7085,6 +7280,30 @@ function search() {
           ? "필터를 줄여 보세요."
           : "수집 자료에 없는 수업도 있어요.",
       );
+      const alternatives = new Map([
+        ["엑셀", ["스프레드시트","데이터분석","데이터 분석"]],
+        ["excel", ["스프레드시트","데이터분석"]],
+        ["파이썬", ["python","프로그래밍"]],
+        ["영상편집", ["영상제작","영상"]],
+        ["포토샵", ["그래픽","디자인"]]
+      ]);
+      for (const word of alternatives.get(q) || []) {
+        const hits = new Set(catalog.filter(c => matchesFilters(c) &&
+          (!targetOnly || book.info(c).slots.includes(term)) &&
+          canon(c[0]+c[1]+c[7]+c[8]).includes(canon(word))).map(courseKey));
+        if (!hits.size) continue;
+        btn(shortcuts, word + " 검색 · " + hits.size + "건", () => {
+          $("cq").value = word;
+          search();
+          $("cq").focus();
+        });
+        break;
+      }
+      btn(shortcuts, "검색어만 지우기", () => {
+        $("cq").value = "";
+        search();
+        $("cq").focus();
+      });
       const link = el(shortcuts, "a", "학교 시간표 조회");
       link.href = $("bookPanel").querySelector("a").href;
       link.target = "_blank";
@@ -7223,6 +7442,12 @@ function appendResults() {
     if (facts.length) el(info, "small", facts.join(" · "));
     const level = courseLevel(c, term);
     if (level) el(info, "small", level, "levelHint");
+    if (term === 1 && (fromRow(c) === 2 || !a.times.includes(book.exact(term)))) {
+      const timetable = el(info, "a", "개설 확인 · 학교 시간표");
+      timetable.href = $("bookPanel").querySelector("a").href;
+      timetable.target = "_blank";
+      timetable.rel = "noopener";
+    }
     const about = el(info, "details", "", "courseAbout");
     el(about, "summary", "자세히");
     if (required && c[6])
@@ -7600,11 +7825,19 @@ function quickAnswer(box, [title, topic]) {
 }
 function refHome(box) {
   const quick = el(box, "div", "", "refQuestions");
-  for (const [title] of refQuestions)
-    btn(quick, title, () => {
+  const shortcuts = ["majors", "courses", "explore", "graduation"];
+  refQuestions.forEach(([title], index) => {
+    const question = btn(quick, title, () => {
+      try {
+        history.replaceState({screen:4,question:index}, "", location.href);
+        history.pushState({screen:4}, "", location.href);
+      } catch {}
       queryReference(title);
       box.querySelector(".quickAnswer h3")?.focus();
     });
+    const icon = document.querySelector(`#barNav [href="#${shortcuts[index]}"] svg`);
+    if (icon) question.prepend(icon.cloneNode(true));
+  });
   el(box, "h3", "주제별 자료").setAttribute("aria-level", 2);
   const groups = new Map();
   for (const [key, [title]] of Object.entries(refs)) {
@@ -8128,6 +8361,7 @@ function graduate() {
       ? planned(label, unit)
       : 0;
     let x = el(box, "div", "", "meter");
+    x.classList.toggle("totalCredits", label === "총 취득");
     x.classList.toggle("targetOnly", !accepted.length && !!total);
     el(x, "b", label);
     const waiting =
@@ -8171,12 +8405,22 @@ function graduate() {
   const finishedRows = plan.rows
     .filter((r) => r.state === "완료" && units(r.kind) === "학점")
     .sort((a, b) => a.term - b.term);
-  if (finishedRows.length > 1) creditSheet(box, finishedRows);
   const finished = finishedRows[0];
-  if (finishedRows.length === 1)
-    btn(box, finished.task + " 학점 입력", () =>
-      window.recordCredit(finished),
-    ).className = "creditNext";
+  const primary = $("addCredit");
+  const single = finishedRows.length === 1;
+  primary.classList.toggle("creditNext", single);
+  primary.textContent = single
+    ? finished.task + " 학점 입력"
+    : finished ? "완료 과목 학점 입력" : "이수 내역 기록";
+  $("newCredit").hidden = !finished;
+  if (finishedRows.length > 1) creditSheet(box, finishedRows);
+  primary.onclick = () => {
+    if (!finished) return $("newCredit").click();
+    if (single) return window.recordCredit(finished);
+    const form = box.querySelector(".creditSheet");
+    if (form.hidden) box.querySelector(".creditBatch").click();
+    else form.querySelector("input").focus();
+  };
   const unknownCredits = plan.rows.filter(
     (r) =>
       ["계획", "신청", "완료"].includes(r.state) &&
@@ -9062,7 +9306,7 @@ function createTrackLab(R) {
         "small",
         topic
           ? "내가 좋아한 활동 · " + topic
-          : "진로 예: " + (t.q.career || t.q.kind),
+          : "활동 예시 · " + visuals.exercise(t.x, t.y),
       );
       el(card, "b", t.x + " + " + t.y);
       const sample = [t.x, t.y]
@@ -9070,6 +9314,7 @@ function createTrackLab(R) {
         .filter(Boolean);
       const extra = el(card, "details", "");
       el(extra, "summary", sample.length ? "수업 예시와 5분 체험 보기" : "5분 체험 보기");
+      if (t.q.career) txt(extra, "진로 예시 · " + t.q.career);
       if (sample.length) txt(extra, "수업 예시 · " + sample.join(", "));
       el(
         extra,
@@ -9557,6 +9802,7 @@ function createTrackLab(R) {
     $("gradeHelp").hidden = !check.codes.length;
     $("gradeFields").hidden =
       !check.codes.length && !P.quota[v.second] && v.first !== P.special;
+    $("gradeOptions").hidden = $("gradeFields").hidden;
     $("morePairs").open = !!v.first && !v.second;
     if (!v.first) recommend($("trackOffers"), v, c);
     else $("trackOffers").replaceChildren();
@@ -10366,6 +10612,7 @@ const choices = [...new Set([...featured, ...Object.keys(groups)])].map(
     const b = btn($("signals"), label, () => {
       b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
       forgetSuggestion();
+      rememberExplore(false);
       // After the first search, keep results in step with the chosen interests.
       if (searched && (interests().length || job.value.trim())) suggest();
     });
@@ -10379,7 +10626,34 @@ const toggleChoices = btn($("signals"), "더 보기", () => {
   toggleChoices.setAttribute("aria-expanded", String(expanded));
   $("signals").classList.toggle("expanded", expanded);
   toggleChoices.textContent = expanded ? "접기" : "더 보기";
+  $("foldChoices").hidden = !expanded;
+  updateFold();
 });
+$("foldChoices").onclick = () => {
+  toggleChoices.click();
+  toggleChoices.focus();
+};
+function updateFold() {
+  $("foldChoices").textContent = "접기 · " + interests().length + "개 선택";
+}
+const draftKey = "naedabugi.explore." + location.pathname;
+function rememberExplore(results) {
+  try {
+    sessionStorage.setItem(draftKey, JSON.stringify({
+      job: job.value, scope: scope.value, interests: interests(), results
+    }));
+  } catch {}
+}
+window.resumeExplore = () => {
+  let draft;
+  try { draft = JSON.parse(sessionStorage.getItem(draftKey)); } catch {}
+  if (!draft || !Array.isArray(draft.interests) || typeof draft.job !== "string") return;
+  job.value = draft.job.slice(0,48);
+  if ([...scope.options].some(o => o.value === draft.scope)) scope.value = draft.scope;
+  choices.forEach(b => b.setAttribute("aria-pressed", draft.interests.includes(b.textContent)));
+  reset();
+  if (draft.results) $("rankNow").click();
+};
 toggleChoices.setAttribute("aria-expanded", "false");
 const interests = () =>
   choices
@@ -10630,7 +10904,22 @@ function labelPlan() {
   $("generate").classList.toggle("primary", !preview.children.length);
   $("trackDetail").classList.toggle("previewing", !!preview.children.length);
 }
+const summary = $("interestSummary");
+$("showInterests").onclick = () => $("rankNow").click();
+summary.querySelector("button").onclick = () => {
+  choices.forEach(b => b.setAttribute("aria-pressed", "false"));
+  reset();
+  rememberExplore(false);
+  if (searched && job.value.trim()) suggest();
+  choices[0].focus();
+};
 function reset() {
+  const selected = interests();
+  updateFold();
+  summary.hidden = !selected.length;
+  summary.querySelector("span").textContent = selected.length
+    ? "관심 분야 " + selected.length + "개 선택"
+    : "";
   note.replaceChildren();
   cards.replaceChildren();
   $("pairOptions").replaceChildren();
@@ -10638,8 +10927,17 @@ function reset() {
   $("rankHelp").hidden = true;
   $("advisor").classList.toggle("ranked", !!scope.value);
 }
-job.oninput = scope.onchange = forgetSuggestion;
+job.oninput = scope.onchange = () => {
+  forgetSuggestion();
+  rememberExplore(false);
+};
 job.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !e.isComposing && job.value) {
+    job.value = "";
+    reset();
+    rememberExplore(false);
+    if (searched && interests().length) suggest();
+  }
   if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
     e.preventDefault();
     $("rankNow").click();
@@ -10713,6 +11011,7 @@ function alternatives(rankings) {
   }
 }
 function suggest() {
+  rememberExplore(true);
   searched = true;
   forgetSuggestion();
   const raw = canon(job.value),
@@ -10729,6 +11028,7 @@ function suggest() {
     btn(note, "다시 입력", () => {
       job.value = "";
       forgetSuggestion();
+      rememberExplore(false);
       job.focus();
     });
     return;
@@ -10738,9 +11038,9 @@ function suggest() {
     el(
       note,
       "p",
-      "학부를 몰라도 돼요. 생활 속 문제 하나를 풀어 보고 다음 활동을 골라요. 소속만으로 전공을 고르지 않아요.",
+      "생활 속 문제 하나를 풀고 다음 활동을 골라요.",
     );
-    btn(note, "공대 1분 체험", () => window.openPractice());
+    btn(note, "공대 1분 체험", () => window.openPractice()).className = "primary practiceStart";
     btn(note, "학부로 조건 확인", () => go(2));
     return;
   }
@@ -10984,12 +11284,11 @@ function suggest() {
         el(card, "p", "관련 키워드 · " + t.hits[0], "rankLead");
     }
     if (lessons.length)
-      el(card, "p", "수업 · " + lessons[0], "rankCourses");
+      el(card, "p", "활동 예시 · " + visuals.exercise(t.n, lessons[0]), "rankCourses");
     const why = el(card, "details", "", "rankReasons");
     el(why, "summary", "더 보기 (일치 점수 " + t.score + "점)");
     el(why, "small", t.col);
-    if (lessons.length > 1)
-      el(why, "small", "다른 수업 · " + lessons.slice(1).join(", "));
+    if (lessons.length) el(why, "small", "수업 · " + lessons.join(", "));
     if (job && !t.reasons.slice(0, 3).includes(job)) el(why, "small", job);
     for (const r of t.reasons.slice(0, 3)) el(why, "small", r);
     if (t.hits.length) el(why, "small", "일치한 표현 · " + t.hits.join(", "));
@@ -11347,6 +11646,7 @@ $("generate").onclick = () => {
     }
     btn(box, "조건과 학점 확인", () => {
       invalidate();
+      $("gradeOptions").open = true;
       $("conditionTitle").focus({ preventScroll: true });
       $("conditionTitle").scrollIntoView({ block: "start" });
     });
@@ -11711,8 +12011,8 @@ $("generate").onclick = () => {
               : terms[selected[0].term]) +
             " 계획 " +
             selected.length +
-            "건 저장."
-          : "내 트랙 저장 · " + focus + "　계획 " + selected.length + "건 추가",
+            "건 저장. 학교 신청은 별도예요."
+          : "내 트랙 저장 · " + focus + "　계획 " + selected.length + "건 추가 · 학교 신청은 별도예요.",
       only && major && !prof().first && !scenario.check.errors.length
         ? {
             ask: "트랙은 아직 미정이에요.",
@@ -11798,11 +12098,12 @@ $("generate").onclick = () => {
     apply.disabled = !only && blocked;
     if (chosen.length)
       apply.textContent =
+        (only && major ? "계획만 · " : "") +
         (range.length > 1 ? range.length + "개 학기" : range[0]) +
         "에 " +
         (blocked ? "준비 활동 " : "") +
         chosen.length +
-        "건 담기" +
+        (only ? "건 담기" : "건 + 트랙 저장") +
         (needsCourse && !credits ? " (활동만)" : "");
     else {
       const changed = A.value !== prof().first || B.value !== prof().second;
@@ -12223,7 +12524,7 @@ function startGuide(scenes) {
     el(
       journey,
       "small",
-      n + "개 체험 · 관심 가는 활동 " + liked.length + "개",
+      n + "개 체험" + (liked.length ? " · 관심 가는 활동 " + liked.length + "개" : "함"),
       "fine",
     );
     Object.entries(state.done).forEach(([i, v]) => {
@@ -12577,6 +12878,7 @@ function startGuide(scenes) {
       action(talk, "전공설계 상담 방법 보기", () => readDoc(252, 24));
     }
     const nav = el(stage, "div", "", "row");
+    nav.classList.toggle("undecided", d.like === 1);
     action(
       nav,
       n < count ? "다음 상황" : "체험 다시 둘러보기",
@@ -12684,7 +12986,7 @@ function startGuide(scenes) {
     card.replaceChildren();
     const department = picked && (TR.plus(picked) || TR.global(picked));
     const copy = [
-      "이번 학기엔<br>뭘 배울까요?",
+      "이번 학기엔<br><span>뭘 배울까요?</span>",
       "우리 학과 수업과 문의처를 확인하세요.",
       "학과 계획 보기",
       "우리 학과 수업",
@@ -12700,7 +13002,6 @@ function startGuide(scenes) {
       document.querySelector(".welcomeText > p").textContent =
         "내 학부에서 고를 수 있는 트랙을 비교해 보세요.";
     }
-    $("tryFirst").hidden = !!department;
     if (department) {
       el(card, "b", picked + " · 학과 수업 예시");
       const courses = departmentExamples(picked);
@@ -13141,12 +13442,15 @@ function outreach(months, scenes) {
       if (checklist.length > 1 && row.term !== currentTerm())
         el(body, "small", headline);
       if (checklist.length > 1) {
-        const help = el(body, "small", "원을 눌러 완료하고 다시 눌러 취소해요. 학점은 졸업 점검에서 따로 기록해요.", "todoHelp");
+        const progress = el(body, "progress", "", "todoProgress");
+        progress.max = checklist.length;
+        progress.value = checklist.filter(r => !open(r)).length;
+        progress.setAttribute("aria-label", "이번 학기 완료한 할 일");
+        const help = el(body, "small", "수업이나 활동을 마쳤을 때 완료, 다시 눌러 취소해요. 학점은 졸업 점검에서 기록해요.", "todoHelp");
         help.id = "todoHelp";
         const list = el(body, "ul", "", "todoList");
-        const first = checklist.filter(open).concat(
-          checklist.filter((r) => !open(r)),
-        );
+        // Keep the same target under the pointer when a student toggles a row.
+        const first = checklist;
         const expanded = expandedTerm === currentTerm();
         for (const r of expanded ? first : first.slice(0, 8)) {
           const item = el(list, "li", "");
@@ -13159,8 +13463,7 @@ function outreach(months, scenes) {
               r.previousState = r.state;
               r.state = "완료";
             }
-            // Keep the just-completed row reachable when it moves below the fold.
-            if (first.length > 8) expandedTerm = currentTerm();
+
             save();
             render();
             paint();
@@ -13172,11 +13475,17 @@ function outreach(months, scenes) {
           tick.dataset.row = plan.rows.indexOf(r);
           tick.disabled = r.state === "인정";
           tick.setAttribute("aria-pressed", String(!open(r)));
-          tick.setAttribute("aria-label", r.task + (tick.disabled ? " 학점 인정 기록" : " 완료"));
+          if (tick.disabled) tick.setAttribute("aria-label", r.task + " 인정 기록");
           tick.setAttribute("aria-describedby", help.id);
-          tick.title = tick.disabled ? "인정 기록은 학기 계획에서 수정하세요" : open(r) ? "완료로 표시" : "완료 취소";
+          if (tick.disabled) tick.title = "인정 기록은 학기 계획에서 수정하세요";
           btn(item, r.task, () => window.seeActivity(r)).className = "label";
-          el(item, "small", r.kind);
+          const action = units(r.kind) === "학점" ? "이수 완료" : "활동 완료";
+          const state = tick.disabled ? "인정" : r.state === "신청" ? "신청 · 진행 중" : r.state === "완료" ? action : r.kind;
+          el(item, "small", state);
+          if (!tick.disabled) {
+            tick.title = action + (open(r) ? "로 표시" : " 취소");
+            tick.setAttribute("aria-label", r.task + " " + action);
+          }
         }
         if (first.length > 8) {
           const more = btn(body, expanded ? "8건만 보기" : "나머지 " + (first.length - 8) + "건 보기", () => {
@@ -13246,6 +13555,8 @@ function outreach(months, scenes) {
         btn(body, "트랙 조건 다시 확인", () => {
           window.exitGuide();
           lab.review(first, second, true, row.preparation);
+          $("gradeOptions").open = true;
+          $("conditionTitle").focus();
         });
         btn(body, "상담 방법", () => readDoc(252, 24));
       }
@@ -13655,7 +13966,10 @@ const lab=createTrackLab(TR);
       ([i, v]) => v?.like === 0 && experienceData[i]?.choices?.[v.pick],
     );
     if (!matches.length) {
-      btn(box, "모르겠다면 1분 체험", () => navigate(-1)).className = "label";
+      btn(box, "모르겠다면 1분 체험", () => {
+        navigate(-1);
+        $("tryAgain").click();
+      }).className = "label";
       return;
     }
     el(box, "small", "다시 해보고 싶은 활동에서 이어지는 전공");
@@ -13897,6 +14211,8 @@ const lab=createTrackLab(TR);
     try {
       navigate(i);
       restoreFields(i, route.query);
+      if (i === 4 && e.state?.question != null)
+        $("refsList").querySelectorAll(".refQuestions button")[e.state.question]?.focus();
     } finally {
       historyMove = false;
     }
@@ -13934,7 +14250,7 @@ const lab=createTrackLab(TR);
   }
   $("planIntro").onclick = () => navigate(-1);
   $("addItem").onclick = () => add(false);
-  $("addCredit").onclick = () => {
+  $("newCredit").onclick = () => {
     navigate(0);
     add(true);
   };
@@ -13945,8 +14261,20 @@ const lab=createTrackLab(TR);
   const resultRow = $("found").parentElement;
   resultRow.id = "courseShelf";
   resultRow.prepend(destination);
+  const confirmed = document.createElement("button");
+  confirmed.id = "confirmedOnly";
+  confirmed.type = "button";
+  confirmed.textContent = "편성 확인만";
+  confirmed.title = "담을 학기 편성표에 있는 과목만 보기";
+  confirmed.onclick = () => {
+    $("offered").selectedIndex = $("offered").selectedIndex === 4 ? 0 : 4;
+    search();
+  };
+  destination.after(confirmed);
   $("rankNow").addEventListener("click", () => {
-    $("rankNote").scrollIntoView({ block: "start" });
+    const result = $("rankNote");
+    result.focus({preventScroll:true});
+    result.scrollIntoView({ block: "start" });
   });
   // Move focus without replacing the screen name in the address.
   document.querySelector(".skip").onclick = (e) => {
@@ -13961,6 +14289,8 @@ const lab=createTrackLab(TR);
     historyMove = true;
     navigate(initial.screen);
     restoreFields(initial.screen, initial.query);
+    if (initial.screen === 5 && performance.getEntriesByType("navigation")[0]?.type === "reload")
+      window.resumeExplore();
     historyMove = false;
     try {
       history.replaceState(
