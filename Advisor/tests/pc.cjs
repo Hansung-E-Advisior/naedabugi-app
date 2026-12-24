@@ -117,6 +117,37 @@ const { chromium } = require("playwright-core"),
     assert.equal(await names(), before);
   };
 
+  const home = async () => {
+    const p = await open();
+    // Start, a real plan, then the exercise, each clearly apart.
+    const box = (s) => p.locator(s).boundingBox();
+    const [start, sample, card, title] = [
+      await box("#welcome"), await box("#planSample"), await box("#sampleCard"), await box("#tryTitle"),
+    ];
+    assert.equal(Math.round(sample.y - start.y - start.height), 96);
+    assert(title.y > card.y + card.height + 80);
+    // The sample lists what the planner really suggests for the chosen unit.
+    const names = (s) =>
+      p.locator(s).allInnerTexts().then((l) => l.map((t) => t.trim()).sort());
+    await p.selectOption("#startUnit", "사회과학부");
+    assert.match(await p.innerText("#sampleCard"), /사회과학부 예시/);
+    assert.match(await p.innerText("#sampleCard"), /학부에 확인하세요/);
+    await p.selectOption("#startUnit", "컴퓨터공학부");
+    const shown = await names("#sampleCard li b");
+    assert.equal(shown.length, 6);
+    await p.click("#startBar button");
+    await p.selectOption("#first", "웹공학트랙");
+    await p.click("#generate");
+    await p.click("#saveFirst");
+    const planned = await p.evaluate(() =>
+      plan.rows.filter((r) => ["전공", "교양"].includes(r.kind)).map((r) => r.task).sort(),
+    );
+    assert.deepEqual(shown, planned);
+    await p.click("#toStart");
+    assert(await p.isHidden("#planSample"));
+    assert(await p.isHidden("#tryTitle"));
+  };
+
   const later = async () => {
     const p = await open();
     await p.selectOption("#startYear", "2027");
@@ -138,7 +169,7 @@ const { chromium } = require("playwright-core"),
     assert.match(first, /컴퓨터공학부 공통/);
     assert.doesNotMatch(first, /웹공학트랙/);
   };
-  await Promise.all([search(), plan(), later()]);
+  await Promise.all([search(), plan(), home(), later()]);
   assert.deepEqual(errors, []);
   await browser.close();
   console.log("Desktop walkthrough passed");

@@ -180,7 +180,7 @@ const { chromium } = require("playwright-core"),
     });
     await nav(0);
     assert(await p.getByText("아직 채우지 못한 준비용").isVisible());
-    assert(await p.getByText("학점 미확인", { exact: true }).isVisible());
+    assert(await p.locator("#activities").getByText("학점 미확인", { exact: true }).isVisible());
     const credit = p.getByText("성적표 보고 인정 학점 입력", { exact: true });
     assert(!(await credit.isVisible()));
     await p.locator("#activities summary", { hasText: "마친 과목" }).click();

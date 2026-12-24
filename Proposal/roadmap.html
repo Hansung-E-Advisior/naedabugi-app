@@ -706,6 +706,8 @@ form {
 <section id=welcome aria-labelledby=welcomeTitle><div class=welcomeText><h1 id=welcomeTitle tabindex=-1>한성대 첫 학기부터<br>졸업까지 짜 보세요</h1>
 <p>입학한 학부를 고르면 들을 수 있는 트랙과 이번 학기 수업을 보여드려요.</p>
 <form id=startBar><label>입학 연도<select id=startYear name=startYear></select></label><label>입학한 학부<select id=startUnit name=startUnit></select></label><label>지금 학기<select id=startTerm name=startTerm><option>1학년 1학기</option><option>1학년 2학기</option></select></label><button class=primary>트랙 고르기</button></form></div><div class=welcomeArt aria-hidden=true></div></section>
+<section id=planSample aria-labelledby=sampleTitle><div class=sampleText><h2 id=sampleTitle>학부를 고르면<br>첫 학기 계획이 나와요</h2><p>필수 교양과 학부 권장 과목을 모아 보여드려요. 담은 뒤에는 자유롭게 바꿀 수 있어요.</p></div><div id=sampleCard></div></section>
+<h2 id=tryTitle>전공을 아직 못 정했다면</h2>
 <div id=resumePlan hidden></div><div id=homeGrid><div id=homeLeft>
 <div class=layout><section id=experience tabindex=-1 aria-label="오늘의 체험"></section></div>
 <section id=nextWeek><b>내가 해본 일</b><div id=journey></div></section>
@@ -4441,6 +4443,105 @@ body.fresh #homeGrid #experience button.primary {
   margin-top: 0;
   padding-top: 0;
   border-top: 0;
+}
+
+/* First screen, desktop: start, a real plan, then the exercise. */
+#planSample,
+#tryTitle {
+  display: none;
+}
+@media (min-width: 941px) {
+  body.fresh #planSample {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 56px;
+    align-items: center;
+    margin: 0 0 96px;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+  body.fresh #startHome #welcome {
+    margin-bottom: 96px;
+  }
+  body.fresh #startHome :is(#sampleTitle, #tryTitle) {
+    display: block;
+    margin: 0;
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: -0.03em;
+  }
+  body.fresh #startHome #tryTitle {
+    margin-bottom: 32px;
+  }
+  .sampleText p {
+    max-width: 30ch;
+    margin: 16px 0 0;
+    color: var(--muted);
+    font-size: 18px;
+  }
+  #sampleCard {
+    padding: 24px 28px;
+    border: 1px solid var(--edge);
+    border-radius: 14px;
+    background: white;
+  }
+  .sampleHead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 14px;
+  }
+  .sampleHead b {
+    font-size: 22px;
+  }
+  .sampleHead span,
+  #sampleCard li span,
+  #sampleCard > p {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  #sampleCard ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  #sampleCard li {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) auto 80px;
+    align-items: center;
+    gap: 14px;
+    min-height: 52px;
+    border-top: 1px solid var(--line);
+  }
+  #sampleCard li i {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--edge);
+    border-radius: 50%;
+  }
+  #sampleCard li span:last-child {
+    text-align: right;
+  }
+  #sampleCard > p {
+    margin: 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+}
+@media (min-width: 941px) {
+  #sampleCard {
+    padding-bottom: 12px;
+  }
+  body.fresh #homeGrid #experience .sceneCover {
+    min-height: 0;
+    padding: 20px 24px;
+  }
+  body.fresh #homeGrid #experience .sceneCover :is(h2, h3, b) {
+    font-size: 22px;
+  }
 }
 </style><div id=report></div>
 <dialog id=practiceDialog aria-labelledby=practiceTitle><div class=row><strong>1분 체험 · 일상에서 시작하기</strong><button id=practiceClose>오늘은 여기까지</button></div><h2 id=practiceTitle tabindex=-1></h2><div id=practiceBody></div></dialog>
@@ -11434,6 +11535,7 @@ function startGuide(scenes) {
     $("welcome").hidden = !fresh;
     $("startYear").value = prof().year;
     $("startUnit").value = plan.trackContext?.entryUnit || "";
+    if (fresh) drawSample();
     const termList = $("startTerm");
     while (termList.options.length > 2) termList.remove(2);
     if (state.term > 1) termList.add(new Option(terms[state.term]));
@@ -11804,8 +11906,40 @@ function startGuide(scenes) {
       ...plan.trackContext,
       entryUnit: $("startUnit").value,
     };
+    drawSample();
     save();
   };
+  // The same courses the planner suggests for a first semester, by unit.
+  function drawSample() {
+    const picked = $("startUnit").value,
+      unit = picked && !TR.plus(picked) && !TR.global(picked) ? picked : "컴퓨터공학부",
+      seen = new Set(),
+      majors = catalog.filter(
+        (c) =>
+          fromRow(c) === 8 &&
+          unitOf(c[1]) === unit &&
+          !seen.has(c[0]) &&
+          seen.add(c[0]),
+      ),
+      shared = catalog.filter(
+        (c) => c[2] === "교양필수" && c[8] === "24학번" && autoEnrolled(c),
+      ),
+      card = $("sampleCard");
+    card.replaceChildren();
+    const head = el(card, "div", "", "sampleHead");
+    el(head, "b", "1학년 1학기");
+    el(head, "span", unit + " 예시 (2026학번)");
+    const list = el(card, "ul", "");
+    for (const c of [...majors, ...shared]) {
+      const row = el(list, "li", "");
+      el(row, "i", "").setAttribute("aria-hidden", "true");
+      el(row, "b", c[0]);
+      el(row, "span", majors.includes(c) ? "전공" : "교양");
+      el(row, "span", c[6] ? c[6] + "학점" : "학점 미확인");
+    }
+    if (!majors.length)
+      el(card, "p", "1학년 1학기 전공 과목은 학부에 확인하세요.");
+  }
   $("startBar").onsubmit = (e) => {
     e.preventDefault();
     lab.start($("startUnit").value);

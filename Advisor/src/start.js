@@ -304,6 +304,7 @@ function startGuide(scenes) {
     $("welcome").hidden = !fresh;
     $("startYear").value = prof().year;
     $("startUnit").value = plan.trackContext?.entryUnit || "";
+    if (fresh) drawSample();
     const termList = $("startTerm");
     while (termList.options.length > 2) termList.remove(2);
     if (state.term > 1) termList.add(new Option(terms[state.term]));
@@ -674,8 +675,40 @@ function startGuide(scenes) {
       ...plan.trackContext,
       entryUnit: $("startUnit").value,
     };
+    drawSample();
     save();
   };
+  // The same courses the planner suggests for a first semester, by unit.
+  function drawSample() {
+    const picked = $("startUnit").value,
+      unit = picked && !TR.plus(picked) && !TR.global(picked) ? picked : "컴퓨터공학부",
+      seen = new Set(),
+      majors = catalog.filter(
+        (c) =>
+          fromRow(c) === 8 &&
+          unitOf(c[1]) === unit &&
+          !seen.has(c[0]) &&
+          seen.add(c[0]),
+      ),
+      shared = catalog.filter(
+        (c) => c[2] === "교양필수" && c[8] === "24학번" && autoEnrolled(c),
+      ),
+      card = $("sampleCard");
+    card.replaceChildren();
+    const head = el(card, "div", "", "sampleHead");
+    el(head, "b", "1학년 1학기");
+    el(head, "span", unit + " 예시 (2026학번)");
+    const list = el(card, "ul", "");
+    for (const c of [...majors, ...shared]) {
+      const row = el(list, "li", "");
+      el(row, "i", "").setAttribute("aria-hidden", "true");
+      el(row, "b", c[0]);
+      el(row, "span", majors.includes(c) ? "전공" : "교양");
+      el(row, "span", c[6] ? c[6] + "학점" : "학점 미확인");
+    }
+    if (!majors.length)
+      el(card, "p", "1학년 1학기 전공 과목은 학부에 확인하세요.");
+  }
   $("startBar").onsubmit = (e) => {
     e.preventDefault();
     lab.start($("startUnit").value);
