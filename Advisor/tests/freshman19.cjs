@@ -291,7 +291,8 @@ const { chromium } = require("playwright-core"),
     3,
     "three choices",
   );
-  await has("#experience", /다른 방법/);
+  await has("#experience", /다음 상황/);
+  await has("#experience", /같은 상황 다시 풀기/);
   await shot("13");
   await c("#experience .talkHelp summary");
   await has("#experience", /교수님이나 상담 선생님/);

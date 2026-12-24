@@ -732,6 +732,9 @@ function createTrackLab(R) {
     ])
       $(id).hidden = !v.first;
     if (R.plus(c.entryUnit)) $("trackDetail").hidden = true;
+    $("conditionTitle").textContent = check.codes.length || v.first === P.special
+      ? "성적이 나온 뒤 확인할 조건"
+      : "트랙 신청 조건";
     $("gradeHelp").hidden = !check.codes.length;
     $("gradeFields").hidden =
       !check.codes.length && !P.quota[v.second] && v.first !== P.special;

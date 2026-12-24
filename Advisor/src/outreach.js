@@ -293,6 +293,7 @@ function outreach(months, scenes) {
   }
   let prior = "",
     previous = null;
+  let expandedTerm = -1;
   function paint() {
     const resume = $("resumePlan"),
       latest = plan.rows.at(-1);
@@ -346,11 +347,14 @@ function outreach(months, scenes) {
       if (checklist.length > 1 && row.term !== currentTerm())
         el(body, "small", headline);
       if (checklist.length > 1) {
+        const help = el(body, "small", "원을 눌러 완료하고 다시 눌러 취소해요. 학점은 졸업 점검에서 따로 기록해요.", "todoHelp");
+        help.id = "todoHelp";
         const list = el(body, "ul", "", "todoList");
         const first = checklist.filter(open).concat(
           checklist.filter((r) => !open(r)),
         );
-        for (const r of first.slice(0, 8)) {
+        const expanded = expandedTerm === currentTerm();
+        for (const r of expanded ? first : first.slice(0, 8)) {
           const item = el(list, "li", "");
           const tick = btn(item, "", () => {
             if (editing >= 0) return window.seeActivity(plan.rows[editing]);
@@ -361,6 +365,8 @@ function outreach(months, scenes) {
               r.previousState = r.state;
               r.state = "완료";
             }
+            // Keep the just-completed row reachable when it moves below the fold.
+            if (first.length > 8) expandedTerm = currentTerm();
             save();
             render();
             paint();
@@ -372,12 +378,21 @@ function outreach(months, scenes) {
           tick.dataset.row = plan.rows.indexOf(r);
           tick.disabled = r.state === "인정";
           tick.setAttribute("aria-pressed", String(!open(r)));
-          tick.setAttribute("aria-label", r.task + " 완료");
+          tick.setAttribute("aria-label", r.task + (tick.disabled ? " 학점 인정 기록" : " 완료"));
+          tick.setAttribute("aria-describedby", help.id);
+          tick.title = tick.disabled ? "인정 기록은 학기 계획에서 수정하세요" : open(r) ? "완료로 표시" : "완료 취소";
           btn(item, r.task, () => window.seeActivity(r)).className = "label";
           el(item, "small", r.kind);
         }
-        if (first.length > 8)
-          el(body, "small", "외 " + (first.length - 8) + "건");
+        if (first.length > 8) {
+          const more = btn(body, expanded ? "8건만 보기" : "나머지 " + (first.length - 8) + "건 보기", () => {
+            expandedTerm = expanded ? -1 : currentTerm();
+            paint();
+            $("todoMore").focus();
+          });
+          more.id = "todoMore";
+          more.setAttribute("aria-expanded", String(expanded));
+        }
       }
       if (row !== latest && batch.length === 1)
         el(

@@ -356,6 +356,8 @@ function startGuide(scenes) {
       "eyebrow",
     );
     el(top, "small", n ? n + "개 체험 기록" : "");
+    if (revising || (state.done[i] && choice !== null))
+      el(stage, "small", "두 번째 답을 고르면 이전 답이 바뀌어요.", "answerChange");
     if (choice !== null) {
       const picked = s.choices[choice];
       el(stage, "h2", picked[2]);
@@ -432,6 +434,7 @@ function startGuide(scenes) {
           choice = null;
           persist();
           draw();
+          stage.focus();
         });
       else
         action(row, "둘 다 모르겠어요 · 다른 상황 보기", () => {
@@ -567,11 +570,11 @@ function startGuide(scenes) {
         action(talk, "1:1 상담 방법 보기", () => readDoc(252, 24));
       }
       if (d.like === 1 && exampleCourse) {
-        el(stage, "p", "다른 상황을 해보거나 관련 수업부터 봐도 돼요.");
+        el(stage, "p", "다음 상황으로 넘어가도 이 답은 남아요.");
       }
       const other = document.createElement("details");
       other.className = "talkHelp";
-      el(other, "summary", "다른 방법");
+      el(other, "summary", "상담 방법 보기");
       if (left) {
         const upcoming = Array.from(
           { length: count },
@@ -579,10 +582,6 @@ function startGuide(scenes) {
         ).find((k) => !state.done[k]);
         if (d.like !== 1)
           el(stage, "p", "다음 상황 · " + scenes[upcoming].title);
-        action(other, "같은 상황에서 다른 방법 보기", () => {
-          choice = 1 - d.pick;
-          draw();
-        });
       } else {
         const likes = Object.entries(state.done).filter(
           ([, v]) => v.like === 0,
@@ -631,7 +630,7 @@ function startGuide(scenes) {
     const nav = el(stage, "div", "", "row");
     action(
       nav,
-      n < count ? "다른 체험 해보기" : "체험 다시 둘러보기",
+      n < count ? "다음 상황" : "체험 다시 둘러보기",
       next,
       d.like ? "primary" : "link",
     );
@@ -639,7 +638,7 @@ function startGuide(scenes) {
       action(nav, "「" + exampleCourse[0] + "」 수업 살펴보기", () =>
         window.seeCourse(name, exampleCourse[0], state.term),
       );
-    action(nav, "내 답 바꾸기", () => {
+    action(nav, "같은 상황 다시 풀기", () => {
       revising = true;
       draw();
       stage.focus();

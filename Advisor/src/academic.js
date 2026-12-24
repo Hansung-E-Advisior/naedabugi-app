@@ -418,7 +418,8 @@ const requiredMemo = (c) =>
     : "듣는 학기와 학점은 학교에서 확인");
 const unitOf = (n) => (findTrack(n)?.[2] ? TR.unit(n) : "");
 let showAllCourses = false,
-  courseGroups = new Map();
+  courseGroups = new Map(),
+  courseOwners = new Map();
 function otherCohort(c) {
   if (fromRow(c) !== 5 || requiredCourses().includes(c)) return false;
   const range = c[8].match(/(\d{2})(?:~(\d{2}))?학번/);
@@ -702,6 +703,13 @@ function search() {
   }
   courseGroups = groups;
   results = Array.from(groups.values(), (g) => g[0]);
+  // Detect distinct sources across all result pages, without merging sections.
+  courseOwners = new Map();
+  for (const c of results) {
+    const key = canon(c[0]);
+    if (!courseOwners.has(key)) courseOwners.set(key, new Set());
+    courseOwners.get(key).add(c[1]);
+  }
   offset = 0;
   $("matches").replaceChildren();
   paintFilters();
@@ -845,15 +853,17 @@ function appendResults() {
       el(tags, "small", c[8] + " 표 기준 학점");
     tags.before(el(info, "b", c[0]));
     let owner = null;
-    el(
-      info,
-      "small",
-      // A course the whole unit recommends is not one track's course.
+    const origin =
       (fromRow(c) === 8 && unitOf(c[1]) ? unitOf(c[1]) + " 공통" : c[1]) +
-        (owners.length > 1 && fromRow(c) !== 8 ? " 외 " + (owners.length - 1) + "개 전공" : "") +
-        (c[6] ? " · " + c[6] + "학점" : "") +
-        (required && prof().year !== "2026" ? " (이전 학번 표)" : ""),
-    );
+      (owners.length > 1 && fromRow(c) !== 8 ? " 외 " + (owners.length - 1) + "개 전공" : "");
+    const distinguish = courseOwners.get(canon(c[0]))?.size > 1;
+    if (distinguish) tags.prepend(el(info, "span", origin, "courseOrigin"));
+    const facts = [
+      !distinguish && origin,
+      c[6] && c[6] + "학점",
+      required && prof().year !== "2026" && "이전 학번 표",
+    ].filter(Boolean);
+    if (facts.length) el(info, "small", facts.join(" · "));
     const level = courseLevel(c, term);
     if (level) el(info, "small", level, "levelHint");
     const about = el(info, "details", "", "courseAbout");
@@ -1200,10 +1210,44 @@ const refQuestions = [
   ["전공을 바꾸려면?", "전공 변경"],
   ["졸업하려면 몇 학점이 필요한가요?", "졸업요건"],
 ];
+// A common question has one primary source. Keyword searches keep the full list.
+function quickAnswer(box, [title, topic]) {
+  const panel = el(box, "section", "", "quickAnswer");
+  const heading = el(panel, "h3", title);
+  heading.tabIndex = -1;
+  const paragraph = (s) => el(panel, "p", s);
+  const actions = document.createElement("div");
+  actions.className = "actions";
+  if (topic === "트랙") {
+    paragraph("트랙은 전공으로 공부할 분야예요. 보통 두 개를 고르고, 소속에 따라 선택 조건이 달라요.");
+    refBtn(actions, 252, 6, "전공 트랙제 · 가이드북 6쪽");
+    btn(actions, "내 학부 조건 확인", () => go(2));
+  } else if (topic === "수강신청 방법") {
+    paragraph("종합정보시스템에서 교무 → 수강신청으로 들어가세요. 이번 학기 신청 기간은 학사 공지를 확인하세요.");
+    refBtn(actions, 161, 1, "수강신청 일정과 방법 원문");
+  } else if (topic === "전공 변경") {
+    paragraph("학부를 옮길 때는 전과, 이수 중인 트랙만 바꿀 때는 트랙 변경을 확인하세요.");
+    refBtn(actions, 252, 167, "변경 절차 · 가이드북 167쪽");
+    btn(actions, "학부·학과 옮기기 · 전과", () => queryReference("전과"));
+    btn(actions, "이수 트랙 바꾸기 · 트랙 변경", () => queryReference("트랙 변경"));
+  } else {
+    paragraph("졸업 학점은 입학 연도와 이수 과정에 따라 달라요. 내 기준을 먼저 확인하세요.");
+    refBtn(actions, 252, 8, "졸업 학점 · 가이드북 8쪽");
+    btn(actions, "내 기준 점검", () => go(3));
+  }
+  panel.append(actions);
+  btn(panel, "전체 자료로 돌아가기", () => {
+    queryReference("");
+    $("refsList").querySelectorAll(".refQuestions button")[refQuestions.findIndex(([q]) => q === title)]?.focus();
+  }).className = "label";
+}
 function refHome(box) {
   const quick = el(box, "div", "", "refQuestions");
-  for (const [title, q] of refQuestions)
-    btn(quick, title, () => queryReference(q));
+  for (const [title] of refQuestions)
+    btn(quick, title, () => {
+      queryReference(title);
+      box.querySelector(".quickAnswer h3")?.focus();
+    });
   el(box, "h3", "주제별 자료").setAttribute("aria-level", 2);
   const groups = new Map();
   for (const [key, [title]] of Object.entries(refs)) {
@@ -1277,6 +1321,10 @@ function searchRefs() {
   box.replaceChildren();
   $("refTopics").hidden = !id && !q;
   if (!id && !q) return refHome(box);
+  if (!id && shortcut) {
+    $("refTopics").hidden = true;
+    return quickAnswer(box, shortcut);
+  }
   if (!id && q === "전공선택") {
     el(box, "b", "어떤 전공 선택이 궁금한가요?");
     for (const [title, word] of [

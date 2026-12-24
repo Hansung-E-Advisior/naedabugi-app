@@ -1247,3 +1247,28 @@ body.settled #homeGrid {
   font-size: 14px;
   white-space: nowrap;
 }
+
+#resumePlan .todoHelp {
+  display: block;
+  margin: 6px 0 12px;
+  color: var(--muted);
+}
+#campus #matches .courseTags .courseOrigin {
+  color: var(--deep);
+  font-weight: 600;
+  font-size: 16px;
+}
+#campus .quickAnswer {
+  margin-top: 24px;
+  padding: 20px;
+  background: var(--ice);
+  border-radius: 14px;
+}
+#campus .quickAnswer .actions { margin: 16px 0 8px }
+#campus .quickAnswer h3 {scroll-margin-top: 100px}
+#campus #planMaker h3 { margin: 0 12px 10px 0 }
+#experience .answerChange {
+  display: block;
+  margin: 8px 0;
+  color: var(--warn);
+}
