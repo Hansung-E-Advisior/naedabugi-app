@@ -740,7 +740,7 @@ function render() {
       "span",
       arr.length
         ? arr.filter(done).length + " / " + arr.length + " 완료"
-        : "계획 없음",
+        : "",
     );
   });
   $("semester").textContent = terms[plan.term];
@@ -878,7 +878,7 @@ function render() {
       "p",
       $("filter").selectedIndex
         ? "해당 유형의 활동이 없습니다."
-        : "아직 담은 활동이 없어요. 수업을 찾거나 동아리, 상담 같은 활동을 직접 기록해 보세요.",
+        : "이 학기에 담은 활동이 없어요.",
     );
   $("useDemo").hidden = false;
   $("hint").textContent = "가상 활동 3건이 2학년 1학기 계획에 추가됩니다.";

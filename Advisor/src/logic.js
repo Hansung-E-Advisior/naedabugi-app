@@ -48,14 +48,30 @@ function forgetSuggestion() {
   suggested = "";
   reset();
 }
-const choices = Object.keys(groups).map((label) => {
-  const b = btn($("signals"), label, () => {
-    b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
-    forgetSuggestion();
-  });
-  b.setAttribute("aria-pressed", "false");
-  return b;
+const featured = [
+  "웹 개발",
+  "데이터·AI",
+  "영상·콘텐츠",
+  "경영·창업",
+  "예술·공연",
+];
+const choices = [...new Set([...featured, ...Object.keys(groups)])].map(
+  (label) => {
+    const b = btn($("signals"), label, () => {
+      b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
+      forgetSuggestion();
+    });
+    b.setAttribute("aria-pressed", "false");
+    return b;
+  },
+);
+const toggleChoices = btn($("signals"), "더 보기", () => {
+  const expanded = toggleChoices.getAttribute("aria-expanded") !== "true";
+  toggleChoices.setAttribute("aria-expanded", String(expanded));
+  $("signals").classList.toggle("expanded", expanded);
+  toggleChoices.textContent = expanded ? "접기" : "더 보기";
 });
+toggleChoices.setAttribute("aria-expanded", "false");
 const interests = () =>
   choices
     .filter((b) => b.getAttribute("aria-pressed") === "true")
@@ -295,7 +311,8 @@ function invalidate() {
 function reset() {
   note.replaceChildren();
   cards.replaceChildren();
-  $("matchingPairs").replaceChildren();
+  $("pairOptions").replaceChildren();
+  $("matchingPairs").open = false;
   invalidate();
 }
 job.oninput = scope.onchange = forgetSuggestion;
@@ -396,7 +413,7 @@ $("rankNow").onclick = () => {
       .map((t) => [t.n, t.score]),
   );
   if (preferences.size)
-    lab.recommend($("matchingPairs"), prof(), lab.current(), preferences);
+    lab.recommend($("pairOptions"), prof(), lab.current(), preferences);
   const results = rankings.filter(
     (t) =>
       t.score &&
@@ -475,7 +492,7 @@ $("rankNow").onclick = () => {
     results.length +
     "개 전공 중 " +
     Math.min(3, results.length) +
-    "개 · 관심사와 이수 기록 기준";
+    "개";
   if (term === "개발자") {
     el(
       note,
@@ -562,19 +579,37 @@ $("rankNow").onclick = () => {
             : "관련 수업·진로 기준"),
       );
     el(card, "small", t.col);
-    for (const r of t.reasons.slice(0, 3)) el(card, "small", r);
-    if (t.hits.length) el(card, "small", "일치한 표현 · " + t.hits.join(", "));
+    const lead = t.reasons[0] || "";
+    el(
+      card,
+      "p",
+      lead.length > 44 ? lead.slice(0, 44) + "…" : lead,
+      "rankLead",
+    );
+    const why = el(card, "details", "", "rankReasons");
+    el(why, "summary", "추천 근거와 신청 조건");
+    for (const r of t.reasons.slice(0, 3)) el(why, "small", r);
+    if (t.hits.length) el(why, "small", "일치한 표현 · " + t.hits.join(", "));
     const limits = TR.inspect(
       { ...prof(), first: t.n, second: "", route: "융합전공Ⅰ" },
       lab.current(),
     );
-    el(card, "small", limits.notes.join(" ") || "소속과 신청 시기 확인 필요");
-    btn(card, "소속 입력·조건 확인", () => {
-      lab.review(t.n, "", true);
-      $("entryUnit").focus();
-    });
-    refBtn(card, 252, t.p, "졸업 후 진로 ↗");
-    refBtn(card, 252, t.p + 1, "역량·교과 근거 ↗");
+    if (TR.global(t.n))
+      el(card, "small", "외국인 대상 · 소속 확인 필요", "rankWarning");
+
+    el(why, "small", limits.notes.join(" ") || "소속과 신청 시기 확인 필요");
+    btn(
+      card,
+      limits.codes?.length
+        ? "소속 입력 · 기초 성적 확인"
+        : "소속 입력 · 조건 확인",
+      () => {
+        lab.review(t.n, "", true);
+        $("entryUnit").focus();
+      },
+    ).className = "label checkEligibility";
+    refBtn(why, 252, t.p, "졸업 후 진로 ↗");
+    refBtn(why, 252, t.p + 1, "역량·교과 근거 ↗");
     const bar = el(card, "div", "", "actions");
     btn(bar, "제1전공 선택", () => {
       if (t.n === B.value) {
@@ -660,13 +695,7 @@ $("rankNow").onclick = () => {
     );
   else if (!tied && !TR.global(results[0].n) && results[0].n !== B.value) {
     suggested = A.value = results[0].n;
-    el(
-      note,
-      "p",
-      "일치 점수가 가장 높은 " +
-        A.value +
-        "을 제1전공 후보로 표시했어요. 내 전공은 바뀌지 않아요.",
-    );
+    el(note, "p", "자동 선택 · " + A.value + " · 최고 일치 점수");
   } else if (TR.global(results[0].n))
     el(
       note,
@@ -874,11 +903,7 @@ $("generate").onclick = () => {
   btn(title, "전공·시작 학기 바꾸기", () => $("majorA").focus());
   const intro = el(preview, "div", "", "draftIntro");
   el(intro, "b", terms[p.start] + "부터 살펴보세요");
-  el(
-    intro,
-    "p",
-    "관심 있는 것만 체크하고 한 학기만 담아 보세요. 전공은 그대로 유지돼요. 실제 수강신청은 학교에서 따로 해요.",
-  );
+  el(intro, "p", "담을 활동을 선택하세요. 실제 수강신청은 학교에서 따로 해요.");
 
   if (!coursesOnly && affected.moved.length)
     el(
@@ -911,17 +936,28 @@ $("generate").onclick = () => {
           ? "선택 제한 · 학기별 탐색만 가능"
           : "트랙 신청 전 확인",
     );
-    gates.forEach((note) => el(box, "div", note));
+    const important = gates.filter(
+      (n) => scenario.check.errors.includes(n) || /B0|제한|자격|불가/.test(n),
+    );
+    important.forEach((n) => el(box, "div", n));
+    const rest = gates.filter((n) => !important.includes(n));
+    if (rest.length) {
+      const d = el(box, "details", "");
+      el(d, "summary", "추가 확인 사항 " + rest.length + "개");
+      rest.forEach((n) => el(d, "p", n));
+    }
     btn(box, "트랙 설계에서 조건 확인", () =>
       lab.review(A.value, B.value, true),
     );
   }
   const quickMsg = el(preview, "p", "");
   quickMsg.setAttribute("role", "status");
+  const glossary = el(preview, "details", "");
+  el(glossary, "summary", "개설·선수 미확인이란?");
   el(
-    preview,
-    "small",
-    "‘개설 미확인’은 그 학기에 수업이 열릴지, ‘선수 조건 미확인’은 먼저 들어야 할 수업이 있는지 학교에서 확인해야 한다는 뜻이에요.",
+    glossary,
+    "p",
+    "수업이 열리는지, 먼저 들어야 할 수업이 있는지 학교 시간표와 강의계획서에서 확인하세요.",
   );
   if (issues.length) {
     const omitted = el(preview, "details", "");

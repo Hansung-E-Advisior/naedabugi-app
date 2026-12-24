@@ -128,12 +128,13 @@ function refresh() {
     [v.first, v.second].filter(Boolean).join(" + ") ||
     (plan.rows.length
       ? "내가 담은 수업과 활동 · " + plan.rows.length + "건"
-      : "관심 가는 수업 하나부터 담아 보세요.");
+      : "나의 계획");
   $("choose").textContent = v.first ? "탐색 조합 수정" : "두 트랙 설계";
   $("changeTrack").hidden = !v.first;
+  $("plannerBody").classList.toggle("emptyPlan", !plan.rows.length);
   $("counts").textContent = plan.rows.length
-    ? "여기에 담은 수업은 학교에서 따로 수강신청해야 해요."
-    : "아는 과목이 없으면 오늘의 체험에서 관련 수업을 찾아보세요.";
+    ? "실제 수강신청은 학교에서 따로 하세요."
+    : "";
 
   if (!panels[3].hidden) graduate();
 }
@@ -467,12 +468,6 @@ function search() {
         subject.join(" / ") +
         " · 같은 이름의 다른 자료도 함께 표시해요.",
     );
-  if (q && term < 2 && results.length)
-    el(
-      shortcuts,
-      "small",
-      "1학년 · 과목명에 기초·입문 등이 있는 수업부터 표시해요. 실제 대상 학년은 강의계획서에서 확인하세요.",
-    );
   const related = {
     글쓰기: "사고와 표현",
     컴프: "컴퓨터프로그래밍",
@@ -529,23 +524,19 @@ function search() {
       search();
     });
   if (starter) {
+    const choices = el(shortcuts, "details", "", "courseOptions");
+    el(choices, "summary", "교양·전체 자료");
     if (!results.some((c) => fromRow(c) === 5))
       el(
-        shortcuts,
+        choices,
         "small",
-        prof().year +
-          "학번 교양 기준은 이 목록에서 확인할 수 없어요. 다른 학번 자료는 참고용이에요.",
+        prof().year + "학번 교양 기준 미확인 · 타 학번 자료는 참고용",
       );
-    el(
-      shortcuts,
-      "b",
-      terms[term] + " 권장 예시 · 소속과 학번 조건을 확인하세요",
-    );
-    btn(shortcuts, "학번별 교양 자료", () => {
+    btn(choices, "학번별 교양 자료", () => {
       $("cmajor").value = "교양";
       search();
     });
-    btn(shortcuts, "전체 자료 보기", () => {
+    btn(choices, "전체 자료 보기", () => {
       showAllCourses = true;
       search();
     });
@@ -560,9 +551,7 @@ function search() {
     el(
       shortcuts,
       "small",
-      examples.length
-        ? "내 전공과 관심 활동에서 이어서 찾기"
-        : "과목명이 낯설면 주제를 골라 보세요.",
+      examples.length ? "내 전공과 관심 활동에서 이어서 찾기" : "",
     );
     for (const label of examples.length
       ? examples
@@ -585,9 +574,9 @@ function search() {
   offset = 0;
   $("matches").replaceChildren();
   $("found").textContent = results.length
-    ? "검색 결과 " +
+    ? (starter ? "추천 예시 " : "검색 결과 ") +
       results.length.toLocaleString("ko-KR") +
-      "건 · 분반과 전공별로 표시"
+      "건"
     : "조건에 맞는 수업이 없어요. 전체 보기로 조건을 지우거나 직접 기록하세요.";
   if (!results.length)
     btn($("found"), "직접 기록하기", () => {
@@ -660,6 +649,7 @@ function appendResults() {
           : c[2],
     );
     el(info, "b", c[0]);
+    el(info, "small", c[1] + (c[6] ? " · " + c[6] + "학점" : ""));
     el(
       info,
       "small",
@@ -678,26 +668,23 @@ function appendResults() {
         $("cterm").focus();
       });
     }
+    const about = el(info, "details", "", "courseAbout");
+    el(about, "summary", c[5] ? "교과목 소개" : "강의계획서 확인");
+    if (c[5]) el(about, "p", c[5]);
     if (!c[5] || fromRow(c) === 8) {
-      el(
-        info,
-        "small",
-        "수업 소개 자료 없음 · 시간표에서 과목명으로 강의계획서를 확인하세요.",
-      );
-      const link = el(info, "a", "학교 시간표 조회 ↗");
+      const link = el(about, "a", "학교 시간표 조회 ↗");
       link.href = $("bookPanel").querySelector("a").href;
       link.target = "_blank";
       link.rel = "noopener";
-    } else el(info, "small", c[5].slice(0, 110));
-
-    el(info, "small", courseLabel(c) + (c[6] ? " · " + c[6] + "학점" : ""));
-    if (book.listing(c)) el(info, "small", book.listing(c));
-    if (book.info(c).ref === 252) refBtn(info, 252, 147, "가이드북 선수 근거");
-    if (c[5]) {
-      let det = el(info, "details", "");
-      el(det, "summary", "교과목 소개");
-      el(det, "p", c[5]);
     }
+    el(about, "small", courseLabel(c) + (c[6] ? " · " + c[6] + "학점" : ""));
+    const summary = book.listing(c);
+    if (summary) {
+      if (a.slots.length || a.times.length || a.needs.length)
+        about.before(el(document.createDocumentFragment(), "small", summary));
+      else el(about, "small", summary);
+    }
+    if (book.info(c).ref === 252) refBtn(about, 252, 147, "가이드북 선수 근거");
     refBtn(item, c[3], c[4] || 1, c[4] ? "원문 " + c[4] + "쪽" : "원문");
     const moreSources = courseGroups.get(courseKey(c))?.slice(1);
     if (moreSources?.length) {
@@ -959,7 +946,7 @@ function refHome(box) {
   const quick = el(box, "div", "", "refQuestions");
   for (const [title, q] of refQuestions)
     btn(quick, title, () => queryReference(q));
-  el(box, "h3", "전체 자료 · 주제별로 보기");
+  el(box, "h3", "주제별 자료");
   const groups = new Map();
   for (const [key, [title]] of Object.entries(refs)) {
     const topic = /트랙|전공|전부|소속|학과/.test(title)
@@ -1016,6 +1003,7 @@ function searchRefs() {
     id = $("refChoice").value;
   let box = $("refsList");
   box.replaceChildren();
+  $("refTopics").hidden = !id && !q;
   if (!id && !q) return refHome(box);
   if (!id && q === "전공선택") {
     el(box, "b", "어떤 전공 선택이 궁금한가요?");
@@ -1347,7 +1335,7 @@ function graduate() {
       x,
       "span",
       !accepted.length && total
-        ? "기록 전"
+        ? ""
         : value + (total ? " / " + total : "") + unit,
     );
     if (total) {
@@ -1369,10 +1357,7 @@ function graduate() {
       );
     } else el(x, "small", "개별 확인");
   }
-  if (!accepted.length) {
-    text(
-      "성적표가 아직 없다면 입학 연도와 입학 유형부터 확인하세요. 계획·완료는 인정 학점에 포함되지 않아요.",
-    );
+  if (!accepted.length && plan.rows.length) {
     btn(box, "담아 둔 활동 확인", () => go(0));
   }
   if (yr > 2026 || a === 6) {
@@ -1415,7 +1400,7 @@ function graduate() {
     total = points = lib = null;
     split = [];
   }
-  el(box, "div", v.year + "학번 · " + v.admit + " · " + v.route, "strip");
+
   if (yr > 2026 || a === 6)
     text("적용 기준 확인이 필요해 목표 수치를 표시하지 않습니다.");
   if (yr === 2025)
@@ -1433,10 +1418,6 @@ function graduate() {
   if (yr < 2016 && a < 3)
     text(
       "15학번까지 일반 졸업 기준에서 비교과 의무 점수가 없습니다. 구 교육과정 적용 여부를 확인하세요.",
-    );
-  if (yr >= 2024 && yr <= 2026 && yr !== 2025 && a < 2)
-    text(
-      "교양필수 13학점 · 선택필수교양 15학점(4개 이상 영역) · 자율선택 3학점 이상을 별도로 대조하세요.",
     );
   const pointsWaiting = pending.filter((r) => r.kind === "비교과");
   if (pointsWaiting.length)
@@ -1668,7 +1649,17 @@ function graduate() {
     text(
       "전공 귀속이나 이수 구분을 확인할 과목이 있습니다. 활동 수정에서 성적표 기준으로 분류하세요.",
     );
-  text(
+  const extra = el(box, "details", "", "graduationGuide");
+  el(extra, "summary", "교양·추가 졸업 요건 확인");
+  if (yr >= 2024 && yr <= 2026 && yr !== 2025 && a < 2)
+    el(
+      extra,
+      "p",
+      "교양필수 13학점 · 선택필수교양 15학점(4개 이상 영역) · 자율선택 3학점 이상을 별도로 대조하세요.",
+    );
+  el(
+    extra,
+    "p",
     "등록 상태, 전공별 시험·논문·작품, 교양 영역, 포인트 이월, 외국인 어학 기준 및 과정 선택 자격은 별도로 확인하세요. 각 전공의 인증기준은 공식 졸업 사정과 다를 수 있습니다.",
   );
 }

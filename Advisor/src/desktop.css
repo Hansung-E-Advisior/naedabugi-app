@@ -413,15 +413,15 @@
   #homeRight > .row {
     padding: 2px 0;
   }
-  #startHome #season {
+  #termPicker #season {
     background: #e3e9f4;
     border-radius: 11px;
   }
-  #startHome #season button {
+  #termPicker #season button {
     color: #4c5f80;
     padding: 9px 12px;
   }
-  #startHome #season button[aria-pressed="true"] {
+  #termPicker #season button[aria-pressed="true"] {
     color: #234fc9;
     background: white;
     box-shadow: 0 1px 5px #1029511a;
@@ -1176,4 +1176,409 @@
 }
 .practiceChart b {
   text-align: right;
+}
+
+/* Short first views. Keep the same controls on small screens. */
+#campus
+  #signals:not(.expanded)
+  button:nth-child(n + 6):not(:last-child):not([aria-pressed="true"]) {
+  display: none;
+}
+#campus #signals button:last-child {
+  border: none;
+  color: #284eae;
+  background: transparent;
+}
+#campus .rankReasons,
+#campus .courseAbout {
+  margin: 8px 0;
+}
+#campus .rankReasons summary,
+#campus .courseAbout summary,
+#homeGrid .sceneHint summary {
+  color: #415875;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+#campus #ranks .rankLead {
+  line-height: 1.55;
+  font-size: 15px;
+  color: #354962;
+  margin: 10px 0;
+}
+#campus #ranks .rankWarning {
+  color: #864410;
+  font-weight: 650;
+}
+#campus #ranks .actions {
+  margin-top: auto;
+}
+#campus #ranks > div {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+#campus #ranks .rankReasons button {
+  display: block;
+}
+#campus #ranks .rankReasons small {
+  display: block;
+  margin-bottom: 8px;
+}
+#campus #refTopics[hidden] {
+  display: none;
+}
+#campus #unitHint:empty,
+#campus #counts:empty,
+#courseIdeas small:empty {
+  display: none;
+}
+#campus .sourceNote {
+  margin-top: 0;
+}
+#homeGrid #experience .sceneCover {
+  border-radius: 16px;
+}
+#termPicker {
+  justify-content: flex-end;
+  gap: 12px;
+}
+#homeGrid #experience .sceneHint {
+  max-width: 100%;
+}
+#homeGrid #experience .sceneHint p {
+  white-space: pre-line;
+  margin: 8px 0;
+}
+#homeGrid #experience .sceneHint[open] {
+  flex-basis: 100%;
+}
+#homeGrid #experience .sceneHint summary {
+  padding: 9px 0;
+}
+@media (min-width: 941px) {
+  body {
+    background: #f7f9fc;
+  }
+  body[data-screen="today"] #pageTitle,
+  body[data-screen="today"] main #startHome {
+    max-width: 830px;
+    margin-inline: auto;
+  }
+  body[data-screen="today"] #pageTitle {
+    margin-bottom: 22px;
+  }
+  body[data-screen="today"] #pageActions {
+    display: none;
+  }
+  #termPicker b {
+    font-size: 14px;
+    color: #53647c;
+  }
+  #homeGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  #homeGrid #homeLeft .layout {
+    margin: 0;
+  }
+  #homeGrid #experience {
+    border: 1px solid #e1e7f0;
+    box-shadow: 0 6px 24px #293e6206;
+    padding: 28px 32px 16px;
+  }
+  #homeGrid #experience .rail {
+    display: none;
+  }
+  #homeGrid #experience > .row:first-of-type {
+    margin: 0;
+  }
+  #homeGrid .sceneCover {
+    min-height: 175px;
+    margin: 16px 0 24px;
+    padding: 24px 32px;
+    background: #ebf1ff;
+  }
+  #homeGrid .sceneCover h2 {
+    font-size: 30px;
+    max-width: 48%;
+    margin: 0;
+  }
+  #homeGrid .dayCampus {
+    width: 54%;
+  }
+  #homeGrid #experience .choiceTitle {
+    font-size: 19px;
+    margin: 16px 0;
+  }
+  #homeGrid #experience .answer {
+    padding: 13px 18px;
+    min-height: 62px;
+    margin: 10px 0;
+    border-color: #dae2ef;
+  }
+  #homeGrid #experience .row:last-child {
+    margin: 8px 0 0;
+  }
+  #homeGrid #homeRight {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  #homeRight #homeNotices,
+  #homeRight #weekMore {
+    grid-column: 1/-1;
+    box-shadow: none;
+    background: transparent;
+    border: none;
+    border-top: 1px solid #dfe6ef;
+    border-radius: 0;
+    padding: 0;
+  }
+  #homeRight #homeNotices {
+    order: 4;
+  }
+  #homeRight #weekMore {
+    order: 5;
+  }
+  #homeRight #homeNotices > summary,
+  #homeRight #weekMore > summary {
+    font-size: 15px;
+    color: #475971;
+    padding: 10px 4px;
+  }
+  #homeRight #homeLinks {
+    display: block;
+    order: 3;
+    margin: 0;
+  }
+  #homeRight #journeyTracks.simple {
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  #homeRight #journeyTracks:not(.simple) {
+    order: -1;
+    grid-column: 1/-1;
+    padding: 16px 22px;
+  }
+  #homeRight:has(#journeyTracks:not(.simple)) {
+    grid-template-columns: 1fr 1fr;
+  }
+  #homeGrid #homeRight :is(#practiceHome, #planShortcut),
+  #homeGrid #homeRight #journeyTracks.simple button {
+    background: white;
+    border: 1px solid #dfe5ee;
+    color: #354b6a;
+    width: 100%;
+    height: 100%;
+    min-height: 52px;
+    padding: 10px;
+    font-size: 15px;
+    margin: 0;
+    border-radius: 12px;
+  }
+  #homeGrid #homeRight :is(#practiceHome, #planShortcut):hover,
+  #homeGrid #homeRight #journeyTracks.simple button:hover {
+    color: #2248aa;
+    background: #eff4ff;
+    border-color: #a0b9ee;
+  }
+  #startHome #miniStatus:empty {
+    display: none;
+  }
+  #campus [data-view],
+  #plannerBody section {
+    box-shadow: none;
+    border-color: #e1e7f0;
+  }
+  #campus [data-view] > .sourceNote,
+  #campus #trackIntro {
+    font-size: 15px;
+    color: #50627d;
+    margin: 0 0 20px;
+  }
+  #campus [data-view]:has(#cq) > .fields {
+    grid-template-columns: 1.5fr 1.25fr 1fr 1fr 1fr;
+    gap: 12px;
+  }
+  #campus [data-view]:has(#cq) > .fields label {
+    min-width: 0;
+  }
+  #campus [data-view]:has(#cq) > .fields select {
+    padding-inline: 9px;
+    text-overflow: ellipsis;
+  }
+  #campus #courseIdeas {
+    gap: 8px;
+    margin: 12px 0 20px;
+  }
+  #campus #courseIdeas button {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 14px;
+  }
+  #campus #trackSettings {
+    background: #f5f7fb;
+    border: 0;
+    padding: 20px 24px;
+  }
+  #campus #practiceTracks,
+  #campus #trackOffers:has(> button):not(:has(.pinGrid)) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0;
+  }
+  #campus #practiceTracks {
+    margin-right: 8px;
+    background: white;
+    border-color: #dce4f0;
+    color: #304f86;
+    padding: 10px 14px;
+  }
+  #campus #practiceTracks[hidden] {
+    display: none;
+  }
+  #campus #advisor > .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    margin: 0 0 16px;
+  }
+  #campus #advisor #fromGuide:not(:empty) {
+    margin: 0 0 10px;
+  }
+  #campus #rankHelp {
+    float: right;
+    max-width: 55%;
+    margin: 10px 0;
+    font-size: 14px;
+  }
+  #campus #rankHelp[open] {
+    float: none;
+    max-width: none;
+    margin: 16px 0;
+  }
+  #campus #advisor #rankNote {
+    clear: both;
+  }
+  #campus #planMaker {
+    background: transparent;
+    border: 0;
+    border-top: 1px solid #e1e8f2;
+    border-radius: 0;
+    margin-top: 28px;
+    padding: 24px 0 0;
+  }
+  #campus #rankNow {
+    padding-inline: 28px;
+  }
+  #campus #ranks .actions button {
+    padding: 10px;
+    flex: 1 1 105px;
+  }
+  #campus .refQuestions {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  #campus .archiveLink {
+    display: block;
+    margin: 16px 0;
+  }
+  #plannerBody.emptyPlan .common {
+    display: none;
+  }
+  #plannerBody .common {
+    background: white;
+    color: #233956;
+  }
+  #plannerBody .common :is(b, span) {
+    color: #233956;
+  }
+  #plannerBody .common progress {
+    height: 7px;
+  }
+  #plannerBody #terms button {
+    min-height: 60px;
+  }
+  #campus #overview #pairTitle {
+    font-size: 18px;
+  }
+}
+#pageTitle #termPicker[hidden],
+#campus #matchingPairs:has(#pairOptions:empty),
+#plannerBody #terms button span:empty {
+  display: none;
+}
+#campus #advisor #fromGuide:not(:empty) {
+  margin: 0 0 0 14px;
+  vertical-align: middle;
+}
+#campus #advisor #rankHelp,
+#campus #ranks details.rankReasons,
+#homeGrid #experience details.sceneHint {
+  padding-top: 0;
+  border-top: none;
+}
+#campus #ranks button.checkEligibility {
+  align-self: flex-start;
+  font-size: 14px;
+  text-align: left;
+  padding: 4px 0;
+  margin: 0 0 10px;
+  min-height: 36px;
+}
+#campus #ranks .rankReasons {
+  margin: 6px 0;
+}
+#campus #ranks .rankReasons summary {
+  padding: 6px 0;
+}
+#campus #advisor #matchingPairs {
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+#campus #advisor #matchingPairs > summary {
+  padding: 12px 0;
+  color: #284eae;
+  font-weight: 650;
+}
+#termPicker[hidden] {
+  display: none;
+}
+#pageTitle #pageActions:empty {
+  display: none;
+}
+#campus #courseIdeas .courseOptions {
+  order: 5;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: none;
+}
+#campus #courseIdeas .courseOptions[open] {
+  flex-basis: 100%;
+}
+#campus #courseIdeas .courseOptions summary {
+  font-size: 14px;
+  color: #425777;
+  cursor: pointer;
+  padding: 8px 0;
+}
+#campus #courseIdeas .courseOptions small {
+  margin: 8px 0;
+}
+#campus #courseIdeas .courseOptions button {
+  margin-right: 8px;
+}
+@media (min-width: 941px) {
+  #campus .result .courseAbout {
+    border: 0;
+    padding-top: 0;
+  }
+  #plannerBody #terms button:has(span:empty) {
+    min-height: 44px;
+  }
 }

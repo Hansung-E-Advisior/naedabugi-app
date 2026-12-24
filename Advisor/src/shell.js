@@ -60,6 +60,7 @@
     $("demoMore").hidden = i !== 2;
     $("screenTitle").textContent = home ? "오늘의 한 걸음" : pages[i];
     document.title = $("screenTitle").textContent + " | 내다부기";
+    $("termPicker").hidden = !home;
     $("pageActions").replaceChildren();
     if (home) {
       const stamp = new Intl.DateTimeFormat("ko-KR", {
@@ -70,7 +71,8 @@
       }).format(new Date());
       el($("pageActions"), "small", stamp);
     } else {
-      btn($("pageActions"), "오늘의 안내 보기", () => navigate(-1));
+      if (plan.rows.length)
+        btn($("pageActions"), "오늘로 돌아가기", () => navigate(-1));
     }
     controls.forEach((b, n) => {
       const active = n === (home ? 6 : i);
@@ -79,7 +81,8 @@
       else b.removeAttribute("aria-current");
     });
     document.body.dataset.screen = routes[home ? 6 : i];
-    $("recordTools").open = !home || !!plan.rows.length;
+    if (!home && (plan.rows.length || prof().first || dirtyEntry))
+      $("recordTools").open = true;
     if (home) lab.overview();
     if (i === 2) lab.reset();
     if (i === 5) guideMatches();
@@ -105,7 +108,7 @@
       accepted = review.accepted.length;
     $("gradLabel").textContent = accepted
       ? "인정 내역 " + accepted + "건을 반영했어요."
-      : "성적표가 아직 없다면 아래 숫자는 졸업 목표로만 보세요.";
+      : "아래는 졸업 목표예요.";
     if (review.pending.length)
       $("gradLabel").textContent =
         "인정 반영 " +
@@ -124,9 +127,7 @@
       ([i, v]) => v?.like === 0 && experienceData[i]?.choices?.[v.pick],
     );
     if (!matches.length) {
-      btn(box, "아직 모르겠어요 · 1분 체험부터 하기 →", () =>
-        navigate(-1),
-      ).className = "label";
+      btn(box, "모르겠다면 1분 체험 →", () => navigate(-1)).className = "label";
       return;
     }
     el(box, "small", "다시 해보고 싶은 활동에서 이어지는 전공");
@@ -378,7 +379,6 @@
   $("demoMore").append($("useDemo"), $("hint"));
   $("bookPanel").before(
     $("planMaker").querySelector(":scope > .row"),
-    $("planMaker").querySelector(":scope > small"),
     $("planMaker").querySelector(".advgrid"),
     $("pairHint"),
   );

@@ -12,7 +12,7 @@
 @media print{#report{overflow-wrap:anywhere}}
 </style>
 <main>
-<div class=row id=pageTitle><h1 id=screenTitle tabindex=-1>오늘</h1><div id=pageActions></div></div>
+<div class=row id=pageTitle><h1 id=screenTitle tabindex=-1>오늘</h1><div id=pageActions></div><div class=row id=termPicker hidden><b>내 학기</b><div id=season aria-label="지금 다니는 학기"><button>1학년 1학기</button><button>1학년 2학기</button></div></div></div>
 @@OUTREACH@@<div id=reachTop></div>@@START@@
 <div id=advanced hidden><div id=road>
 <style>
@@ -51,29 +51,28 @@ button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
 </style>
 <div id=campus>
 
-<div data-view="계획" id=overview><div class=row><div><b id=pairTitle></b><small id=counts></small></div><div class=actions><button id=planIntro>1분 체험으로 수업 찾기</button><button class=primary id=advisorStart>추천받아 계획 만들기</button> <button id=choose>전공 선택하기</button><button id=changeTrack hidden>이수 중인 트랙 변경 검토</button></div><div id=ruleAlert role=status></div></div></div>
+<div data-view="계획" id=overview><div class=row><div><b id=pairTitle></b><small id=counts></small></div><div class=actions><button id=planIntro>1분 체험</button><button class=primary id=advisorStart>계획 추천받기</button> <button id=choose>전공 선택하기</button><button id=changeTrack hidden>이수 중인 트랙 변경 검토</button></div><div id=ruleAlert role=status></div></div></div>
 <div data-view="교과목" hidden>
-<div class=row><h2>어떤 수업을 들어볼까요?</h2><button data-go=0>학기 계획 보기 →</button></div><p>계획에 담은 뒤 학교 시간표에서 실제 개설 여부를 확인하세요. 여기에서 수강신청이 되지는 않아요.</p>
-<div class=fields><label>과목명 · 과목코드<input id=cq type=search autocomplete="off" placeholder="예) 데이터마이닝…"></label><label>전공별 보기<select id=cmajor></select></label><label>자료 종류<select id=ctype><option>전체 자료</option><option>가이드 필수·기초</option><option>교수진 교과 예시</option><option>캡스톤 분반</option><option>연계전공</option><option>교양필수</option><option>융합교육과정</option><option>Micro Degree</option><option>편람·학부 교육과정</option></select></label><label>개설·권장 학기 (모든 학년)<select id=offered><option>전체 학기</option><option>1학기</option><option>2학기</option><option>학기 미표기</option></select></label><label>권장 시기<select id=targetOnly><option>모든 학년</option><option>담을 학기와 일치</option></select></label><label>담을 학기<select id=cterm></select></label></div>
+<p class=sourceNote>계획에 담은 뒤 실제 개설과 수강신청은 학교에서 확인하세요.</p>
+<div class=fields><label>과목명 · 과목코드<input id=cq type=search autocomplete="off" placeholder="예) 데이터마이닝…"></label><label>전공별 보기<select id=cmajor></select></label><label>자료 종류<select id=ctype><option>전체 자료</option><option>가이드 필수·기초</option><option>교수진 교과 예시</option><option>캡스톤 분반</option><option>연계전공</option><option>교양필수</option><option>융합교육과정</option><option>Micro Degree</option><option>편람·학부 교육과정</option></select></label><label>개설·권장 학기<select id=offered><option>전체 학기</option><option>1학기</option><option>2학기</option><option>학기 미표기</option></select></label><label>권장 시기<select id=targetOnly><option>모든 학년</option><option>담을 학기와 일치</option></select></label><label>담을 학기<select id=cterm></select></label></div>
 <div id=courseIdeas class=actions></div><div class=row><span id=found role=status></span><button id=ctlNotice hidden>담은 학기 보기 →</button><button id=clearQuery>전체 보기</button></div><div id=matches></div><button id=more>다음 15개 보기</button>
 </div>
 <div data-view="전공 비교" hidden>
 @@TRACKUI@@
 </div>
 <div data-view="졸업 점검" hidden>
-<h2>졸업까지 얼마나 남았나요?</h2>
-<p>성적표와 대조해 ‘인정’으로 기록한 과목과 활동만 합산해요. 아래 기준과 실제 졸업 사정 결과는 다를 수 있어요.</p>
+<p class=sourceNote>‘인정’ 기록만 합산한 예상치예요. 졸업 여부는 학교에서 확인하세요.</p>
 <div class=fields><label>학번 기준 연도<select id=year></select></label><label>입학 유형<select id=admit><option>신입학</option><option>일반편입 3학년</option><option>학사편입 3학년</option><option>외국인편입 2학년</option><option>외국인편입 3학년</option><option>외국인편입 4학년</option><option>기타 · 별도 기준</option></select></label><label>이수 과정<select id=route><option>융합전공Ⅰ</option><option>융합전공Ⅱ</option><option>심화전공</option><option>창의융합대학 심화</option><option>단일 트랙 · 편입</option><option>기타 · 직접 확인</option></select></label><label>누적 평점 (선택)<input id=gpa type=number min=0 max=4.5 step=0.01 placeholder="미입력…" autocomplete="off"></label></div>
-<div id=gradNext class=row><span id=gradLabel></span><div class=actions><button data-go=2>트랙 설계</button><button id=addCredit class=primary>이수 내역 기록</button></div></div><div id=progressList aria-live=polite></div><div id=policy></div>
+<div id=gradNext class=row><span id=gradLabel></span><div class=actions><button data-go=2>트랙 설계</button><button id=addCredit class=primary>이수 내역 기록</button></div></div><div id=progressList aria-live=polite></div><details><summary>졸업 기준 원문 보기</summary><div id=policy></div></details>
 </div>
 <div data-view="근거 자료" hidden>
-<h2>학교 자료에서 직접 찾아보기</h2><p>2026년 12월 21일 수집본입니다. 학번별 예외, 개편 사항과 과목명은 원문을 우선 확인하세요.</p>
-<div class=fields><label>문서 제목 · 본문<input id=rq type=search placeholder="예) 트랙 선택, 장학금, 졸업" autocomplete="off"></label><label>자료 선택<select id=refChoice></select></label></div><small>공식 안내와 교육과정 자료를 우선 수록했습니다. 추가 게시글과 이전 자료는 <a href="../HSP-Library/index.html">작업 폴더의 전체 자료실</a>에서 확인하세요.</small><div class=actions id=refTopics></div><div id=refsList></div>
+<p class=sourceNote>2026. 12. 21. 수집 기준 · 최신 규정은 학교 원문을 확인하세요.</p>
+<div class=fields><label>문서 제목 · 본문<input id=rq type=search placeholder="예) 트랙 선택, 장학금, 졸업" autocomplete="off"></label><label>자료 선택<select id=refChoice></select></label></div><div class=actions id=refTopics></div><div id=refsList></div><small class=archiveLink><a href="../HSP-Library/index.html">작업 폴더의 전체 자료실</a> ↗</small>
 </div>
 @@UI@@
 </div>
 <dialog id=reader aria-label="학교 자료"><div class=row><a id=original target=_blank rel=noopener hidden>원본 PDF 열기 ↗</a><a id=official target=_blank rel=noopener>학교 원문 ↗</a><button id=closeDoc>닫기</button></div><h2 id=docTitle></h2><pre id=docText></pre></dialog>
-<div id=plannerBody><section class=common><div class=row><b id=track></b><span id=summaryLine></span></div><progress id=bar aria-label="전체 활동 완료율" max=1 value=0></progress><small>직접 기록한 활동 기준입니다. 학교의 이수 인정 여부는 별도로 확인하세요.</small></section>
+<div id=plannerBody><section class=common><div class=row><b id=track></b><span id=summaryLine></span></div><progress id=bar aria-label="전체 활동 완료율" max=1 value=0></progress></section>
 <div id=terms aria-label="학기 선택"></div>
 <div id=workspace><section><div class=row><h2 id=semester></h2><select id=filter aria-label="활동 유형 필터"><option>전체 유형</option></select></div>
 <div class=actions id=addButtons><button class=primary id=addCourse>수업 찾기</button><button id=addItem>직접 기록하기</button></div><div id=activities></div><button id=useDemo hidden>트랙 비교안의 3개 활동 가져오기</button><small id=hint></small></section>

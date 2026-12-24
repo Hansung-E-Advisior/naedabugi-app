@@ -21,7 +21,7 @@
 @media print{#report{overflow-wrap:anywhere}}
 </style>
 <main>
-<div class=row id=pageTitle><h1 id=screenTitle tabindex=-1>오늘</h1><div id=pageActions></div></div>
+<div class=row id=pageTitle><h1 id=screenTitle tabindex=-1>오늘</h1><div id=pageActions></div><div class=row id=termPicker hidden><b>내 학기</b><div id=season aria-label="지금 다니는 학기"><button>1학년 1학기</button><button>1학년 2학기</button></div></div></div>
 <style>
 #reach{max-width:990px;margin:18px auto 0;overflow-wrap:anywhere}
 #reach .lead{background:#113950;color:white;border-radius:16px;padding:19px 23px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:15px;align-items:center}
@@ -68,7 +68,7 @@
 #startHome p{color:#425d71;line-height:1.7}
 #startHome .eyebrow{font-size:14px;color:var(--teal);font-weight:750}
 #startHome .sw{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
-#startHome #season{background:#e2ebef;padding:4px;border-radius:12px}
+#termPicker #season{background:#e2ebef;padding:4px;border-radius:12px}
 #season button{font-size:14px;border:0;background:none;color:#3b5469}
 #season button[aria-pressed=true]{background:white;color:#0a675e;box-shadow:0 1px 4px #102d4514}
 #startHome .layout{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(0,1fr);gap:18px;align-items:start;margin:20px 0}
@@ -116,18 +116,18 @@
 #startHome #reachBottom summary{font-size:14px}
 #reachTop:not(:empty){max-width:990px;margin:auto}
 #reachTop.guideTop{max-width:750px}
-@media(max-width:550px){#startHome #experience .answer{font-size:16px;padding:12px}#startHome #experience .choiceTitle{font-size:16px}#startHome #experience .sample{margin:12px 0}#startHome #season button{padding:6px 8px;font-size:13px}#startHome>.row:first-child{gap:5px}}
+@media(max-width:550px){#startHome #experience .answer{font-size:16px;padding:12px}#startHome #experience .choiceTitle{font-size:16px}#startHome #experience .sample{margin:12px 0}#termPicker #season button{padding:6px 8px;font-size:13px}#startHome>.row:first-child{gap:5px}}
 </style>
 <div id=startHome>
 <div id=resumePlan hidden></div><div id=homeGrid><div id=homeLeft>
 <div class=layout><section id=experience tabindex=-1 aria-label="오늘의 체험"></section></div>
 <section id=nextWeek><b>내가 해본 일</b><div id=journey></div></section>
 </div><div id=homeRight>
-<div class=row><b>내 학기</b><div id=season aria-label="지금 다니는 학기"><button>1학년 1학기</button><button>1학년 2학기</button></div></div>
 
-<b class=altStart>다른 방법으로 시작</b><button id=practiceHome>공대에 왔는데 뭘 할지 모르겠어요</button><div id=journeyTracks></div><details id=homeNotices><summary>이번 달 안내와 알림 설정</summary><div id=reachBottom></div></details>
-<div class=actions id=homeLinks><button id=planShortcut>학기 계획 보기 →</button><button data-go=5>관심사로 찾기 →</button></div>
-<details id=weekMore><summary>이번 주에 할 일과 내 메모</summary><section id=schoolSteps></section></details>
+
+<button id=practiceHome>공대에 왔는데 뭘 할지 모르겠어요</button><div id=journeyTracks></div><details id=homeNotices><summary>일정과 알림</summary><div id=reachBottom></div></details>
+<div class=actions id=homeLinks><button id=planShortcut>학기 계획 →</button></div>
+<details id=weekMore><summary>이번 주 메모</summary><section id=schoolSteps></section></details>
 </div></div><button id=toPlan hidden>계획 보기</button>
 <small id=miniStatus role=status></small>
 <details><summary>트랙과 비교과가 뭔가요?</summary><p>트랙은 전공 분야를 따라 공부할 수 있게 묶어 둔 수업 과정이에요. 비교과는 정규 수업 밖에서 참여하는 특강이나 멘토링 같은 활동을 말해요. 이 화면의 체험은 혼자 해보는 연습이라 학점이나 비교과 포인트가 생기지 않아요.</p></details>
@@ -218,24 +218,24 @@ button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
 </style>
 <div id=campus>
 
-<div data-view="계획" id=overview><div class=row><div><b id=pairTitle></b><small id=counts></small></div><div class=actions><button id=planIntro>1분 체험으로 수업 찾기</button><button class=primary id=advisorStart>추천받아 계획 만들기</button> <button id=choose>전공 선택하기</button><button id=changeTrack hidden>이수 중인 트랙 변경 검토</button></div><div id=ruleAlert role=status></div></div></div>
+<div data-view="계획" id=overview><div class=row><div><b id=pairTitle></b><small id=counts></small></div><div class=actions><button id=planIntro>1분 체험</button><button class=primary id=advisorStart>계획 추천받기</button> <button id=choose>전공 선택하기</button><button id=changeTrack hidden>이수 중인 트랙 변경 검토</button></div><div id=ruleAlert role=status></div></div></div>
 <div data-view="교과목" hidden>
-<div class=row><h2>어떤 수업을 들어볼까요?</h2><button data-go=0>학기 계획 보기 →</button></div><p>계획에 담은 뒤 학교 시간표에서 실제 개설 여부를 확인하세요. 여기에서 수강신청이 되지는 않아요.</p>
-<div class=fields><label>과목명 · 과목코드<input id=cq type=search autocomplete="off" placeholder="예) 데이터마이닝…"></label><label>전공별 보기<select id=cmajor></select></label><label>자료 종류<select id=ctype><option>전체 자료</option><option>가이드 필수·기초</option><option>교수진 교과 예시</option><option>캡스톤 분반</option><option>연계전공</option><option>교양필수</option><option>융합교육과정</option><option>Micro Degree</option><option>편람·학부 교육과정</option></select></label><label>개설·권장 학기 (모든 학년)<select id=offered><option>전체 학기</option><option>1학기</option><option>2학기</option><option>학기 미표기</option></select></label><label>권장 시기<select id=targetOnly><option>모든 학년</option><option>담을 학기와 일치</option></select></label><label>담을 학기<select id=cterm></select></label></div>
+<p class=sourceNote>계획에 담은 뒤 실제 개설과 수강신청은 학교에서 확인하세요.</p>
+<div class=fields><label>과목명 · 과목코드<input id=cq type=search autocomplete="off" placeholder="예) 데이터마이닝…"></label><label>전공별 보기<select id=cmajor></select></label><label>자료 종류<select id=ctype><option>전체 자료</option><option>가이드 필수·기초</option><option>교수진 교과 예시</option><option>캡스톤 분반</option><option>연계전공</option><option>교양필수</option><option>융합교육과정</option><option>Micro Degree</option><option>편람·학부 교육과정</option></select></label><label>개설·권장 학기<select id=offered><option>전체 학기</option><option>1학기</option><option>2학기</option><option>학기 미표기</option></select></label><label>권장 시기<select id=targetOnly><option>모든 학년</option><option>담을 학기와 일치</option></select></label><label>담을 학기<select id=cterm></select></label></div>
 <div id=courseIdeas class=actions></div><div class=row><span id=found role=status></span><button id=ctlNotice hidden>담은 학기 보기 →</button><button id=clearQuery>전체 보기</button></div><div id=matches></div><button id=more>다음 15개 보기</button>
 </div>
 <div data-view="전공 비교" hidden>
 <div class="row"><h2>어떤 분야를 함께 배워볼까요?</h2><button id=trackReset>저장한 조합으로 돌아가기</button></div>
-<p id=trackIntro>한성대에서 전공으로 공부할 분야를 ‘트랙’이라고 해요. 1학년에는 여러 분야를 경험해 보고, 보통 2학년이 되기 전에 두 분야를 골라요.</p>
+<p id=trackIntro>트랙은 전공 분야예요. 보통 입학한 학부에서 하나, 교내에서 하나 더 골라요.</p>
 <div id=trackSaved class=strip></div>
 <div id=trackSettings>
-<div class=row><h3>입학한 학부만 알아도 시작할 수 있어요</h3><button id=noUnit>학부를 몰라요</button></div>
+<div class=row><h3>입학 정보</h3><button id=noUnit>학부를 몰라요</button></div>
 <div class=fields><label>입학한 학부·학과<select id=entryUnit></select></label><label>지금 다니는 학기<select id=standing></select></label></div>
 <label id=globalConfirm hidden><input type=checkbox id=globalEligible> 글로벌인재대학 소속 외국인 학생으로 신청 대상임을 확인했습니다.</label><details id=trackExtra><summary id=extraTitle></summary><div class=fields><label>주간·야간<select id=shift><option value="">아직 모름</option><option>주간</option><option>야간</option></select></label><label>지금 할 일<select id=trackMode><option value=choose>처음 선택하기</option><option value=change>기존 트랙 변경 검토</option></select></label>
 <label>입학 연도<select id=labYear></select></label><label>입학 유형<select id=labAdmit></select></label><label>전공 이수 방식<select id=labRoute></select></label></div>
 <small>융합전공Ⅰ은 두 트랙에서 각각 39학점을 이수하는 방식이에요. 학과나 입학 유형에 따라 기준이 달라요.</small></details>
 <p id=unitHint></p></div>
-<button id=practiceTracks>학부나 진로가 아직 막연해요 · 1분 체험</button><div id=trackOffers></div><div id=trackPick>
+<button id=practiceTracks>공대생 체험</button><div id=trackOffers></div><div id=trackPick>
 <div class=row><h3 id=pickTitle tabindex=-1>직접 고르기</h3><button id=backOffers>다른 조합 보기</button></div>
 <div id=trackSteps class=actions><button id=fastPreview class=primary>이번 학기 계획 미리 보기</button><button id=seeConditions>선택 조건 확인</button><button id=seeCareer>수업과 진로 보기</button></div>
 <div class=fields><label>제1트랙 · 주로 배울 분야<select id=first></select></label><label>제2트랙 · 함께 배울 분야<select id=second></select></label></div>
@@ -258,14 +258,13 @@ button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
 
 </div>
 <div data-view="졸업 점검" hidden>
-<h2>졸업까지 얼마나 남았나요?</h2>
-<p>성적표와 대조해 ‘인정’으로 기록한 과목과 활동만 합산해요. 아래 기준과 실제 졸업 사정 결과는 다를 수 있어요.</p>
+<p class=sourceNote>‘인정’ 기록만 합산한 예상치예요. 졸업 여부는 학교에서 확인하세요.</p>
 <div class=fields><label>학번 기준 연도<select id=year></select></label><label>입학 유형<select id=admit><option>신입학</option><option>일반편입 3학년</option><option>학사편입 3학년</option><option>외국인편입 2학년</option><option>외국인편입 3학년</option><option>외국인편입 4학년</option><option>기타 · 별도 기준</option></select></label><label>이수 과정<select id=route><option>융합전공Ⅰ</option><option>융합전공Ⅱ</option><option>심화전공</option><option>창의융합대학 심화</option><option>단일 트랙 · 편입</option><option>기타 · 직접 확인</option></select></label><label>누적 평점 (선택)<input id=gpa type=number min=0 max=4.5 step=0.01 placeholder="미입력…" autocomplete="off"></label></div>
-<div id=gradNext class=row><span id=gradLabel></span><div class=actions><button data-go=2>트랙 설계</button><button id=addCredit class=primary>이수 내역 기록</button></div></div><div id=progressList aria-live=polite></div><div id=policy></div>
+<div id=gradNext class=row><span id=gradLabel></span><div class=actions><button data-go=2>트랙 설계</button><button id=addCredit class=primary>이수 내역 기록</button></div></div><div id=progressList aria-live=polite></div><details><summary>졸업 기준 원문 보기</summary><div id=policy></div></details>
 </div>
 <div data-view="근거 자료" hidden>
-<h2>학교 자료에서 직접 찾아보기</h2><p>2026년 12월 21일 수집본입니다. 학번별 예외, 개편 사항과 과목명은 원문을 우선 확인하세요.</p>
-<div class=fields><label>문서 제목 · 본문<input id=rq type=search placeholder="예) 트랙 선택, 장학금, 졸업" autocomplete="off"></label><label>자료 선택<select id=refChoice></select></label></div><small>공식 안내와 교육과정 자료를 우선 수록했습니다. 추가 게시글과 이전 자료는 <a href="../HSP-Library/index.html">작업 폴더의 전체 자료실</a>에서 확인하세요.</small><div class=actions id=refTopics></div><div id=refsList></div>
+<p class=sourceNote>2026. 12. 21. 수집 기준 · 최신 규정은 학교 원문을 확인하세요.</p>
+<div class=fields><label>문서 제목 · 본문<input id=rq type=search placeholder="예) 트랙 선택, 장학금, 졸업" autocomplete="off"></label><label>자료 선택<select id=refChoice></select></label></div><div class=actions id=refTopics></div><div id=refsList></div><small class=archiveLink><a href="../HSP-Library/index.html">작업 폴더의 전체 자료실</a> ↗</small>
 </div>
 <style>
 .actions,#signals{display:flex;flex-wrap:wrap;gap:7px}
@@ -286,13 +285,11 @@ button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
 @media(max-width:740px){#campus .advgrid{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div data-view="맞춤 추천" id=advisor hidden>
-<h2>관심 있는 분야를 골라 보세요</h2>
-<p>아는 단어 하나면 충분해요. 완료하거나 인정받은 전공 수업도 함께 살펴볼게요.</p>
-<div class=actions><button data-go=2>입학 학부로 두 트랙 설계 →</button></div><div id=fromGuide></div><div class=columns><label>희망 직무 또는 키워드 · 선택 사항<input id=job maxlength=48 placeholder="웹 개발자, 브랜드 기획, 금융 분석"></label><label>관심 학부로 좁히기<select id=scope><option value="">전체 학부·학과</option></select></label></div>
+<div class=columns><label>무엇에 관심이 있나요?<input id=job maxlength=48 placeholder="예) 그림, 웹 개발자"></label><label>학부<select id=scope><option value="">전체 학부·학과</option></select></label></div>
 <div id=signals aria-label="관심 분야"></div>
-<details><summary>추천 기준과 자료 범위</summary>2026 트랙가이드북의 전공 62개를 비교합니다. 직무와 관심 분야를 관련 검색어로 확장합니다. 웹 개발의 경우 웹공학·웹서버·클라우드 등을 사용합니다. 키워드마다 전공명 5점, 졸업 후 진로 4점, 교과목 3점, 역량 2점 중 가장 높은 항목 하나를 합산합니다. 희망 직무와 직접 일치한 단어는 두 배로 계산합니다. 완료·인정한 전공 과목은 과목당 3점씩 최대 9점입니다. 동점은 가이드북 순서로 표시합니다. 점수는 탐색용이며 선발 가능성을 뜻하지 않습니다. 제1전공은 입학 모집단위, 제2전공은 신청 자격과 제한을 따로 확인하세요.</details>
-<button id=rankNow class=primary>나에게 맞는 전공 찾기</button>
-<div id=recentSearch></div><div role=status id=rankNote></div><div class=advgrid id=ranks></div><div id=matchingPairs></div>
+<details id=rankHelp><summary>추천 기준</summary>2026 트랙가이드북의 전공 62개를 비교합니다. 직무와 관심 분야를 관련 검색어로 확장합니다. 웹 개발의 경우 웹공학·웹서버·클라우드 등을 사용합니다. 키워드마다 전공명 5점, 졸업 후 진로 4점, 교과목 3점, 역량 2점 중 가장 높은 항목 하나를 합산합니다. 희망 직무와 직접 일치한 단어는 두 배로 계산합니다. 완료·인정한 전공 과목은 과목당 3점씩 최대 9점입니다. 동점은 가이드북 순서로 표시합니다. 점수는 탐색용이며 선발 가능성을 뜻하지 않습니다. 제1전공은 입학 모집단위, 제2전공은 신청 자격과 제한을 따로 확인하세요.</details>
+<button id=rankNow class=primary>전공 찾기</button><div id=fromGuide></div>
+<div id=recentSearch></div><div role=status id=rankNote></div><div class=advgrid id=ranks></div><details id=matchingPairs><summary>관련 트랙 조합 보기</summary><div id=pairOptions></div></details>
 <div id=planMaker><details id=bookPanel><summary>수강편람 · 개설 학기와 선수과목 설정</summary>
 <p>2026학년도 융합교과와 1·2학기 캡스톤 편성표, 컴퓨터공학부 이수 과정, 트랙가이드북을 사용합니다. 새 편람은 이 브라우저에 파일로 등록합니다.</p>
 <div class=actions><a target="_blank" rel=noopener href="https://info.hansung.ac.kr/jsp_21/student/kyomu/siganpyo_aui.jsp?viewMode=oc">학교 시간표 조회 ↗</a><a target="_blank" rel=noopener href="sources/cse.png">컴퓨터공학부 이수 과정 ↗</a><button id=guideRule>필수 선수 근거</button></div>
@@ -305,7 +302,7 @@ button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
 </details>
 
 <div class=row><h3>전공별 학기 계획 미리 보기</h3><button id=pairRules class=label>전공 선택 기준 보기 ↗</button></div>
-<small>추천 결과에서 고르거나 직접 선택하세요. 기존 전공은 우선 유지합니다.</small>
+
 <div class=advgrid><label>제1트랙 후보<select id=majorA></select></label><label>제2트랙 후보<select id=majorB></select></label><label>계획 시작<select id=begin></select></label></div>
 <div id=pairHint></div>
 <button class=primary id=generate>학기별 계획 미리 보기 →</button>
@@ -314,7 +311,7 @@ button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
 
 </div>
 <dialog id=reader aria-label="학교 자료"><div class=row><a id=original target=_blank rel=noopener hidden>원본 PDF 열기 ↗</a><a id=official target=_blank rel=noopener>학교 원문 ↗</a><button id=closeDoc>닫기</button></div><h2 id=docTitle></h2><pre id=docText></pre></dialog>
-<div id=plannerBody><section class=common><div class=row><b id=track></b><span id=summaryLine></span></div><progress id=bar aria-label="전체 활동 완료율" max=1 value=0></progress><small>직접 기록한 활동 기준입니다. 학교의 이수 인정 여부는 별도로 확인하세요.</small></section>
+<div id=plannerBody><section class=common><div class=row><b id=track></b><span id=summaryLine></span></div><progress id=bar aria-label="전체 활동 완료율" max=1 value=0></progress></section>
 <div id=terms aria-label="학기 선택"></div>
 <div id=workspace><section><div class=row><h2 id=semester></h2><select id=filter aria-label="활동 유형 필터"><option>전체 유형</option></select></div>
 <div class=actions id=addButtons><button class=primary id=addCourse>수업 찾기</button><button id=addItem>직접 기록하기</button></div><div id=activities></div><button id=useDemo hidden>트랙 비교안의 3개 활동 가져오기</button><small id=hint></small></section>
@@ -1945,15 +1942,15 @@ main #startHome {
   #homeRight > .row {
     padding: 2px 0;
   }
-  #startHome #season {
+  #termPicker #season {
     background: #e3e9f4;
     border-radius: 11px;
   }
-  #startHome #season button {
+  #termPicker #season button {
     color: #4c5f80;
     padding: 9px 12px;
   }
-  #startHome #season button[aria-pressed="true"] {
+  #termPicker #season button[aria-pressed="true"] {
     color: #234fc9;
     background: white;
     box-shadow: 0 1px 5px #1029511a;
@@ -2708,6 +2705,411 @@ main #startHome {
 }
 .practiceChart b {
   text-align: right;
+}
+
+/* Short first views. Keep the same controls on small screens. */
+#campus
+  #signals:not(.expanded)
+  button:nth-child(n + 6):not(:last-child):not([aria-pressed="true"]) {
+  display: none;
+}
+#campus #signals button:last-child {
+  border: none;
+  color: #284eae;
+  background: transparent;
+}
+#campus .rankReasons,
+#campus .courseAbout {
+  margin: 8px 0;
+}
+#campus .rankReasons summary,
+#campus .courseAbout summary,
+#homeGrid .sceneHint summary {
+  color: #415875;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+#campus #ranks .rankLead {
+  line-height: 1.55;
+  font-size: 15px;
+  color: #354962;
+  margin: 10px 0;
+}
+#campus #ranks .rankWarning {
+  color: #864410;
+  font-weight: 650;
+}
+#campus #ranks .actions {
+  margin-top: auto;
+}
+#campus #ranks > div {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+#campus #ranks .rankReasons button {
+  display: block;
+}
+#campus #ranks .rankReasons small {
+  display: block;
+  margin-bottom: 8px;
+}
+#campus #refTopics[hidden] {
+  display: none;
+}
+#campus #unitHint:empty,
+#campus #counts:empty,
+#courseIdeas small:empty {
+  display: none;
+}
+#campus .sourceNote {
+  margin-top: 0;
+}
+#homeGrid #experience .sceneCover {
+  border-radius: 16px;
+}
+#termPicker {
+  justify-content: flex-end;
+  gap: 12px;
+}
+#homeGrid #experience .sceneHint {
+  max-width: 100%;
+}
+#homeGrid #experience .sceneHint p {
+  white-space: pre-line;
+  margin: 8px 0;
+}
+#homeGrid #experience .sceneHint[open] {
+  flex-basis: 100%;
+}
+#homeGrid #experience .sceneHint summary {
+  padding: 9px 0;
+}
+@media (min-width: 941px) {
+  body {
+    background: #f7f9fc;
+  }
+  body[data-screen="today"] #pageTitle,
+  body[data-screen="today"] main #startHome {
+    max-width: 830px;
+    margin-inline: auto;
+  }
+  body[data-screen="today"] #pageTitle {
+    margin-bottom: 22px;
+  }
+  body[data-screen="today"] #pageActions {
+    display: none;
+  }
+  #termPicker b {
+    font-size: 14px;
+    color: #53647c;
+  }
+  #homeGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  #homeGrid #homeLeft .layout {
+    margin: 0;
+  }
+  #homeGrid #experience {
+    border: 1px solid #e1e7f0;
+    box-shadow: 0 6px 24px #293e6206;
+    padding: 28px 32px 16px;
+  }
+  #homeGrid #experience .rail {
+    display: none;
+  }
+  #homeGrid #experience > .row:first-of-type {
+    margin: 0;
+  }
+  #homeGrid .sceneCover {
+    min-height: 175px;
+    margin: 16px 0 24px;
+    padding: 24px 32px;
+    background: #ebf1ff;
+  }
+  #homeGrid .sceneCover h2 {
+    font-size: 30px;
+    max-width: 48%;
+    margin: 0;
+  }
+  #homeGrid .dayCampus {
+    width: 54%;
+  }
+  #homeGrid #experience .choiceTitle {
+    font-size: 19px;
+    margin: 16px 0;
+  }
+  #homeGrid #experience .answer {
+    padding: 13px 18px;
+    min-height: 62px;
+    margin: 10px 0;
+    border-color: #dae2ef;
+  }
+  #homeGrid #experience .row:last-child {
+    margin: 8px 0 0;
+  }
+  #homeGrid #homeRight {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  #homeRight #homeNotices,
+  #homeRight #weekMore {
+    grid-column: 1/-1;
+    box-shadow: none;
+    background: transparent;
+    border: none;
+    border-top: 1px solid #dfe6ef;
+    border-radius: 0;
+    padding: 0;
+  }
+  #homeRight #homeNotices {
+    order: 4;
+  }
+  #homeRight #weekMore {
+    order: 5;
+  }
+  #homeRight #homeNotices > summary,
+  #homeRight #weekMore > summary {
+    font-size: 15px;
+    color: #475971;
+    padding: 10px 4px;
+  }
+  #homeRight #homeLinks {
+    display: block;
+    order: 3;
+    margin: 0;
+  }
+  #homeRight #journeyTracks.simple {
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  #homeRight #journeyTracks:not(.simple) {
+    order: -1;
+    grid-column: 1/-1;
+    padding: 16px 22px;
+  }
+  #homeRight:has(#journeyTracks:not(.simple)) {
+    grid-template-columns: 1fr 1fr;
+  }
+  #homeGrid #homeRight :is(#practiceHome, #planShortcut),
+  #homeGrid #homeRight #journeyTracks.simple button {
+    background: white;
+    border: 1px solid #dfe5ee;
+    color: #354b6a;
+    width: 100%;
+    height: 100%;
+    min-height: 52px;
+    padding: 10px;
+    font-size: 15px;
+    margin: 0;
+    border-radius: 12px;
+  }
+  #homeGrid #homeRight :is(#practiceHome, #planShortcut):hover,
+  #homeGrid #homeRight #journeyTracks.simple button:hover {
+    color: #2248aa;
+    background: #eff4ff;
+    border-color: #a0b9ee;
+  }
+  #startHome #miniStatus:empty {
+    display: none;
+  }
+  #campus [data-view],
+  #plannerBody section {
+    box-shadow: none;
+    border-color: #e1e7f0;
+  }
+  #campus [data-view] > .sourceNote,
+  #campus #trackIntro {
+    font-size: 15px;
+    color: #50627d;
+    margin: 0 0 20px;
+  }
+  #campus [data-view]:has(#cq) > .fields {
+    grid-template-columns: 1.5fr 1.25fr 1fr 1fr 1fr;
+    gap: 12px;
+  }
+  #campus [data-view]:has(#cq) > .fields label {
+    min-width: 0;
+  }
+  #campus [data-view]:has(#cq) > .fields select {
+    padding-inline: 9px;
+    text-overflow: ellipsis;
+  }
+  #campus #courseIdeas {
+    gap: 8px;
+    margin: 12px 0 20px;
+  }
+  #campus #courseIdeas button {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 14px;
+  }
+  #campus #trackSettings {
+    background: #f5f7fb;
+    border: 0;
+    padding: 20px 24px;
+  }
+  #campus #practiceTracks,
+  #campus #trackOffers:has(> button):not(:has(.pinGrid)) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0;
+  }
+  #campus #practiceTracks {
+    margin-right: 8px;
+    background: white;
+    border-color: #dce4f0;
+    color: #304f86;
+    padding: 10px 14px;
+  }
+  #campus #practiceTracks[hidden] {
+    display: none;
+  }
+  #campus #advisor > .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    margin: 0 0 16px;
+  }
+  #campus #advisor #fromGuide:not(:empty) {
+    margin: 0 0 10px;
+  }
+  #campus #rankHelp {
+    float: right;
+    max-width: 55%;
+    margin: 10px 0;
+    font-size: 14px;
+  }
+  #campus #rankHelp[open] {
+    float: none;
+    max-width: none;
+    margin: 16px 0;
+  }
+  #campus #advisor #rankNote {
+    clear: both;
+  }
+  #campus #planMaker {
+    background: transparent;
+    border: 0;
+    border-top: 1px solid #e1e8f2;
+    border-radius: 0;
+    margin-top: 28px;
+    padding: 24px 0 0;
+  }
+  #campus #rankNow {
+    padding-inline: 28px;
+  }
+  #campus #ranks .actions button {
+    padding: 10px;
+    flex: 1 1 105px;
+  }
+  #campus .refQuestions {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  #campus .archiveLink {
+    display: block;
+    margin: 16px 0;
+  }
+  #plannerBody.emptyPlan .common {
+    display: none;
+  }
+  #plannerBody .common {
+    background: white;
+    color: #233956;
+  }
+  #plannerBody .common :is(b, span) {
+    color: #233956;
+  }
+  #plannerBody .common progress {
+    height: 7px;
+  }
+  #plannerBody #terms button {
+    min-height: 60px;
+  }
+  #campus #overview #pairTitle {
+    font-size: 18px;
+  }
+}
+#pageTitle #termPicker[hidden],
+#campus #matchingPairs:has(#pairOptions:empty),
+#plannerBody #terms button span:empty {
+  display: none;
+}
+#campus #advisor #fromGuide:not(:empty) {
+  margin: 0 0 0 14px;
+  vertical-align: middle;
+}
+#campus #advisor #rankHelp,
+#campus #ranks details.rankReasons,
+#homeGrid #experience details.sceneHint {
+  padding-top: 0;
+  border-top: none;
+}
+#campus #ranks button.checkEligibility {
+  align-self: flex-start;
+  font-size: 14px;
+  text-align: left;
+  padding: 4px 0;
+  margin: 0 0 10px;
+  min-height: 36px;
+}
+#campus #ranks .rankReasons {
+  margin: 6px 0;
+}
+#campus #ranks .rankReasons summary {
+  padding: 6px 0;
+}
+#campus #advisor #matchingPairs {
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+#campus #advisor #matchingPairs > summary {
+  padding: 12px 0;
+  color: #284eae;
+  font-weight: 650;
+}
+#termPicker[hidden] {
+  display: none;
+}
+#pageTitle #pageActions:empty {
+  display: none;
+}
+#campus #courseIdeas .courseOptions {
+  order: 5;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: none;
+}
+#campus #courseIdeas .courseOptions[open] {
+  flex-basis: 100%;
+}
+#campus #courseIdeas .courseOptions summary {
+  font-size: 14px;
+  color: #425777;
+  cursor: pointer;
+  padding: 8px 0;
+}
+#campus #courseIdeas .courseOptions small {
+  margin: 8px 0;
+}
+#campus #courseIdeas .courseOptions button {
+  margin-right: 8px;
+}
+@media (min-width: 941px) {
+  #campus .result .courseAbout {
+    border: 0;
+    padding-top: 0;
+  }
+  #plannerBody #terms button:has(span:empty) {
+    min-height: 44px;
+  }
 }
 </style><div id=report></div>
 <dialog id=practiceDialog aria-labelledby=practiceTitle><div class=row><strong>1분 체험 · 일상에서 시작하기</strong><button id=practiceClose>오늘은 여기까지</button></div><h2 id=practiceTitle tabindex=-1></h2><div id=practiceBody></div></dialog>
@@ -3470,7 +3872,7 @@ function render() {
       "span",
       arr.length
         ? arr.filter(done).length + " / " + arr.length + " 완료"
-        : "계획 없음",
+        : "",
     );
   });
   $("semester").textContent = terms[plan.term];
@@ -3608,7 +4010,7 @@ function render() {
       "p",
       $("filter").selectedIndex
         ? "해당 유형의 활동이 없습니다."
-        : "아직 담은 활동이 없어요. 수업을 찾거나 동아리, 상담 같은 활동을 직접 기록해 보세요.",
+        : "이 학기에 담은 활동이 없어요.",
     );
   $("useDemo").hidden = false;
   $("hint").textContent = "가상 활동 3건이 2학년 1학기 계획에 추가됩니다.";
@@ -4098,12 +4500,13 @@ function refresh() {
     [v.first, v.second].filter(Boolean).join(" + ") ||
     (plan.rows.length
       ? "내가 담은 수업과 활동 · " + plan.rows.length + "건"
-      : "관심 가는 수업 하나부터 담아 보세요.");
+      : "나의 계획");
   $("choose").textContent = v.first ? "탐색 조합 수정" : "두 트랙 설계";
   $("changeTrack").hidden = !v.first;
+  $("plannerBody").classList.toggle("emptyPlan", !plan.rows.length);
   $("counts").textContent = plan.rows.length
-    ? "여기에 담은 수업은 학교에서 따로 수강신청해야 해요."
-    : "아는 과목이 없으면 오늘의 체험에서 관련 수업을 찾아보세요.";
+    ? "실제 수강신청은 학교에서 따로 하세요."
+    : "";
 
   if (!panels[3].hidden) graduate();
 }
@@ -4437,12 +4840,6 @@ function search() {
         subject.join(" / ") +
         " · 같은 이름의 다른 자료도 함께 표시해요.",
     );
-  if (q && term < 2 && results.length)
-    el(
-      shortcuts,
-      "small",
-      "1학년 · 과목명에 기초·입문 등이 있는 수업부터 표시해요. 실제 대상 학년은 강의계획서에서 확인하세요.",
-    );
   const related = {
     글쓰기: "사고와 표현",
     컴프: "컴퓨터프로그래밍",
@@ -4499,23 +4896,19 @@ function search() {
       search();
     });
   if (starter) {
+    const choices = el(shortcuts, "details", "", "courseOptions");
+    el(choices, "summary", "교양·전체 자료");
     if (!results.some((c) => fromRow(c) === 5))
       el(
-        shortcuts,
+        choices,
         "small",
-        prof().year +
-          "학번 교양 기준은 이 목록에서 확인할 수 없어요. 다른 학번 자료는 참고용이에요.",
+        prof().year + "학번 교양 기준 미확인 · 타 학번 자료는 참고용",
       );
-    el(
-      shortcuts,
-      "b",
-      terms[term] + " 권장 예시 · 소속과 학번 조건을 확인하세요",
-    );
-    btn(shortcuts, "학번별 교양 자료", () => {
+    btn(choices, "학번별 교양 자료", () => {
       $("cmajor").value = "교양";
       search();
     });
-    btn(shortcuts, "전체 자료 보기", () => {
+    btn(choices, "전체 자료 보기", () => {
       showAllCourses = true;
       search();
     });
@@ -4530,9 +4923,7 @@ function search() {
     el(
       shortcuts,
       "small",
-      examples.length
-        ? "내 전공과 관심 활동에서 이어서 찾기"
-        : "과목명이 낯설면 주제를 골라 보세요.",
+      examples.length ? "내 전공과 관심 활동에서 이어서 찾기" : "",
     );
     for (const label of examples.length
       ? examples
@@ -4555,9 +4946,9 @@ function search() {
   offset = 0;
   $("matches").replaceChildren();
   $("found").textContent = results.length
-    ? "검색 결과 " +
+    ? (starter ? "추천 예시 " : "검색 결과 ") +
       results.length.toLocaleString("ko-KR") +
-      "건 · 분반과 전공별로 표시"
+      "건"
     : "조건에 맞는 수업이 없어요. 전체 보기로 조건을 지우거나 직접 기록하세요.";
   if (!results.length)
     btn($("found"), "직접 기록하기", () => {
@@ -4630,6 +5021,7 @@ function appendResults() {
           : c[2],
     );
     el(info, "b", c[0]);
+    el(info, "small", c[1] + (c[6] ? " · " + c[6] + "학점" : ""));
     el(
       info,
       "small",
@@ -4648,26 +5040,23 @@ function appendResults() {
         $("cterm").focus();
       });
     }
+    const about = el(info, "details", "", "courseAbout");
+    el(about, "summary", c[5] ? "교과목 소개" : "강의계획서 확인");
+    if (c[5]) el(about, "p", c[5]);
     if (!c[5] || fromRow(c) === 8) {
-      el(
-        info,
-        "small",
-        "수업 소개 자료 없음 · 시간표에서 과목명으로 강의계획서를 확인하세요.",
-      );
-      const link = el(info, "a", "학교 시간표 조회 ↗");
+      const link = el(about, "a", "학교 시간표 조회 ↗");
       link.href = $("bookPanel").querySelector("a").href;
       link.target = "_blank";
       link.rel = "noopener";
-    } else el(info, "small", c[5].slice(0, 110));
-
-    el(info, "small", courseLabel(c) + (c[6] ? " · " + c[6] + "학점" : ""));
-    if (book.listing(c)) el(info, "small", book.listing(c));
-    if (book.info(c).ref === 252) refBtn(info, 252, 147, "가이드북 선수 근거");
-    if (c[5]) {
-      let det = el(info, "details", "");
-      el(det, "summary", "교과목 소개");
-      el(det, "p", c[5]);
     }
+    el(about, "small", courseLabel(c) + (c[6] ? " · " + c[6] + "학점" : ""));
+    const summary = book.listing(c);
+    if (summary) {
+      if (a.slots.length || a.times.length || a.needs.length)
+        about.before(el(document.createDocumentFragment(), "small", summary));
+      else el(about, "small", summary);
+    }
+    if (book.info(c).ref === 252) refBtn(about, 252, 147, "가이드북 선수 근거");
     refBtn(item, c[3], c[4] || 1, c[4] ? "원문 " + c[4] + "쪽" : "원문");
     const moreSources = courseGroups.get(courseKey(c))?.slice(1);
     if (moreSources?.length) {
@@ -4929,7 +5318,7 @@ function refHome(box) {
   const quick = el(box, "div", "", "refQuestions");
   for (const [title, q] of refQuestions)
     btn(quick, title, () => queryReference(q));
-  el(box, "h3", "전체 자료 · 주제별로 보기");
+  el(box, "h3", "주제별 자료");
   const groups = new Map();
   for (const [key, [title]] of Object.entries(refs)) {
     const topic = /트랙|전공|전부|소속|학과/.test(title)
@@ -4986,6 +5375,7 @@ function searchRefs() {
     id = $("refChoice").value;
   let box = $("refsList");
   box.replaceChildren();
+  $("refTopics").hidden = !id && !q;
   if (!id && !q) return refHome(box);
   if (!id && q === "전공선택") {
     el(box, "b", "어떤 전공 선택이 궁금한가요?");
@@ -5317,7 +5707,7 @@ function graduate() {
       x,
       "span",
       !accepted.length && total
-        ? "기록 전"
+        ? ""
         : value + (total ? " / " + total : "") + unit,
     );
     if (total) {
@@ -5339,10 +5729,7 @@ function graduate() {
       );
     } else el(x, "small", "개별 확인");
   }
-  if (!accepted.length) {
-    text(
-      "성적표가 아직 없다면 입학 연도와 입학 유형부터 확인하세요. 계획·완료는 인정 학점에 포함되지 않아요.",
-    );
+  if (!accepted.length && plan.rows.length) {
     btn(box, "담아 둔 활동 확인", () => go(0));
   }
   if (yr > 2026 || a === 6) {
@@ -5385,7 +5772,7 @@ function graduate() {
     total = points = lib = null;
     split = [];
   }
-  el(box, "div", v.year + "학번 · " + v.admit + " · " + v.route, "strip");
+
   if (yr > 2026 || a === 6)
     text("적용 기준 확인이 필요해 목표 수치를 표시하지 않습니다.");
   if (yr === 2025)
@@ -5403,10 +5790,6 @@ function graduate() {
   if (yr < 2016 && a < 3)
     text(
       "15학번까지 일반 졸업 기준에서 비교과 의무 점수가 없습니다. 구 교육과정 적용 여부를 확인하세요.",
-    );
-  if (yr >= 2024 && yr <= 2026 && yr !== 2025 && a < 2)
-    text(
-      "교양필수 13학점 · 선택필수교양 15학점(4개 이상 영역) · 자율선택 3학점 이상을 별도로 대조하세요.",
     );
   const pointsWaiting = pending.filter((r) => r.kind === "비교과");
   if (pointsWaiting.length)
@@ -5638,7 +6021,17 @@ function graduate() {
     text(
       "전공 귀속이나 이수 구분을 확인할 과목이 있습니다. 활동 수정에서 성적표 기준으로 분류하세요.",
     );
-  text(
+  const extra = el(box, "details", "", "graduationGuide");
+  el(extra, "summary", "교양·추가 졸업 요건 확인");
+  if (yr >= 2024 && yr <= 2026 && yr !== 2025 && a < 2)
+    el(
+      extra,
+      "p",
+      "교양필수 13학점 · 선택필수교양 15학점(4개 이상 영역) · 자율선택 3학점 이상을 별도로 대조하세요.",
+    );
+  el(
+    extra,
+    "p",
     "등록 상태, 전공별 시험·논문·작품, 교양 영역, 포인트 이월, 외국인 어학 기준 및 과정 선택 자격은 별도로 확인하세요. 각 전공의 인증기준은 공식 졸업 사정과 다를 수 있습니다.",
   );
 }
@@ -6117,13 +6510,7 @@ function createTrackLab(R) {
       }),
     );
     if (unknown && !activity.size && !browse) {
-      el(box, "b", "학부도 관심 분야도 아직 모르겠다면");
-      txt(
-        box,
-        "친구에게 길을 알려주는 방법처럼 일상 속 선택 하나로 관련 수업을 찾아보세요.",
-      );
-      btn(box, "1분 체험으로 시작하기", () => $("toStart").click()).className =
-        "primary";
+      btn(box, "일상 속 선택으로 찾기", () => $("toStart").click());
       btn(box, "조합 예시부터 보기", showExamples);
       return;
     }
@@ -6143,15 +6530,10 @@ function createTrackLab(R) {
       box,
       "small",
       unknown
-        ? "학부 제한을 확인하기 전의 예시예요. 조합을 눌러 어떤 수업이 있는지 살펴보세요."
-        : "가이드북에 나온 조합이에요. 눌러서 수업과 조건을 확인해 보세요. 선택은 나중에 바꿀 수 있어요.",
-    );
-    el(
-      box,
-      "small",
-      scores || activity.size
-        ? "관심사 또는 체험과 연결된 조합을 먼저 보여줘요."
-        : "가이드북에 나온 예시예요. 개인 적합도 순위는 없어요.",
+        ? "소속 확인 전 · 가이드북 예시"
+        : activity.size || scores
+          ? "관심 활동을 반영한 예시"
+          : "가이드북 예시 · 적합도 순위 아님",
     );
     const grid = el(box, "div", "", "pinGrid");
     const pages = Math.ceil(pool.length / 3);
@@ -6168,16 +6550,6 @@ function createTrackLab(R) {
           : "진로 예시 · " + (t.q.career || t.q.kind),
       );
       el(card, "b", t.x + " + " + t.y);
-      el(
-        card,
-        "small",
-        topic
-          ? "체험 연계"
-          : scores
-            ? "관심 일치 · " +
-              [t.x, t.y].filter((n) => scores.get(n)).join(", ")
-            : "가이드북 예시 · " + t.q.kind,
-      );
       const sample = [t.x, t.y]
         .map((n) => evidence(n)?.courses[0])
         .filter(Boolean);
@@ -6187,8 +6559,10 @@ function createTrackLab(R) {
           ? "수업 예시 · " + sample.join(", ")
           : t.q.career || "두 전공의 교과 비교",
       );
+      const extra = el(card, "details", "");
+      el(extra, "summary", "5분 체험 보기");
       el(
-        card,
+        extra,
         "small",
         sample.length > 1
           ? "5분 체험 · 「" +
@@ -6617,6 +6991,7 @@ function createTrackLab(R) {
       " · " +
       v.route +
       (c.trackMode === "change" ? " · 변경 검토" : "");
+    $("practiceTracks").hidden = !!c.entryUnit || !!v.first;
     $("noUnit").hidden = !!c.entryUnit || browse || !!v.first;
     $("trackPick").hidden = R.plus(c.entryUnit);
     $("trackIntro").hidden = R.plus(c.entryUnit);
@@ -6663,8 +7038,8 @@ function createTrackLab(R) {
       c.entryUnit === P.free
         ? "상상력인재학부는 제1트랙으로 소속이 정해져요. 자기설계전공을 고르면 기존 소속을 유지해요."
         : c.entryUnit
-          ? "입학 모집단위와 주야간 조건에 맞지 않는 후보는 흐리게 표시해요."
-          : "모든 분야를 탐색할 수 있어요. 모집단위를 입력해야 소속 기준을 확인할 수 있어요.";
+          ? "선택이 제한된 후보는 흐리게 표시해요."
+          : "";
     for (const [slot, select] of [
       [1, a],
       [2, b],
@@ -6913,7 +7288,19 @@ function createTrackLab(R) {
     box.replaceChildren();
     const v = prof(),
       c = plan.trackContext || {};
-    const intro = v.first ? label(v) : "트랙이 뭔가요?";
+    const semester = Number(c.standing) || (plan.explore?.term || 0) + 1;
+    box.classList.toggle("simple", !v.first && semester === 1);
+    if (!v.first && semester === 1) {
+      btn(box, "내 학부 트랙 보기 →", () =>
+        $("barNav").querySelector('[data-screen-index="2"]').click(),
+      );
+      return;
+    }
+    const intro = v.first
+      ? label(v)
+      : semester === 2
+        ? "2학기 트랙 선택"
+        : "트랙 선택";
     el(box, "b", intro);
     const impactNow = impact(v);
     txt(
@@ -6923,26 +7310,20 @@ function createTrackLab(R) {
             impactNow.parts
               .map((x) => x.name + " · " + x.credits + "학점 인정")
               .join(" / ")
-        : "한성대에서 전공으로 배울 분야예요. 보통 입학한 학부에서 하나, 교내에서 하나 더 골라요.",
+        : "보통 입학한 학부에서 하나, 교내에서 하나 더 골라요.",
     );
-    const semester = Number(c.standing) || (plan.explore?.term || 0) + 1;
     el(
       box,
       "small",
       semester === 1
         ? "1학기 · 관심 있는 분야를 가볍게 체험해 보세요."
         : semester === 2
-          ? "2학기 · 11월 트랙 선택 공지와 자격 조건을 확인하세요."
+          ? "신청 대상과 기간은 해당 학기 공지에서 확인하세요."
           : semester <= 7
             ? "3~7학기 · 트랙 변경 전 학점 차이를 확인하세요."
             : "졸업 전 실제 인정 학점을 확인하세요.",
     );
     if (semester === 2 && !v.second) {
-      el(
-        box,
-        "p",
-        "이번 학기 트랙 선택 대상인지 확인하세요. 신청 기간과 마감은 해당 학기 공지를 기준으로 해요.",
-      );
       const link = el(box, "a", "학교 공지에서 신청 대상과 기간 확인 ↗");
       Object.assign(link, {
         href: refs[142][1],
@@ -7413,14 +7794,30 @@ function forgetSuggestion() {
   suggested = "";
   reset();
 }
-const choices = Object.keys(groups).map((label) => {
-  const b = btn($("signals"), label, () => {
-    b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
-    forgetSuggestion();
-  });
-  b.setAttribute("aria-pressed", "false");
-  return b;
+const featured = [
+  "웹 개발",
+  "데이터·AI",
+  "영상·콘텐츠",
+  "경영·창업",
+  "예술·공연",
+];
+const choices = [...new Set([...featured, ...Object.keys(groups)])].map(
+  (label) => {
+    const b = btn($("signals"), label, () => {
+      b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
+      forgetSuggestion();
+    });
+    b.setAttribute("aria-pressed", "false");
+    return b;
+  },
+);
+const toggleChoices = btn($("signals"), "더 보기", () => {
+  const expanded = toggleChoices.getAttribute("aria-expanded") !== "true";
+  toggleChoices.setAttribute("aria-expanded", String(expanded));
+  $("signals").classList.toggle("expanded", expanded);
+  toggleChoices.textContent = expanded ? "접기" : "더 보기";
 });
+toggleChoices.setAttribute("aria-expanded", "false");
 const interests = () =>
   choices
     .filter((b) => b.getAttribute("aria-pressed") === "true")
@@ -7660,7 +8057,8 @@ function invalidate() {
 function reset() {
   note.replaceChildren();
   cards.replaceChildren();
-  $("matchingPairs").replaceChildren();
+  $("pairOptions").replaceChildren();
+  $("matchingPairs").open = false;
   invalidate();
 }
 job.oninput = scope.onchange = forgetSuggestion;
@@ -7761,7 +8159,7 @@ $("rankNow").onclick = () => {
       .map((t) => [t.n, t.score]),
   );
   if (preferences.size)
-    lab.recommend($("matchingPairs"), prof(), lab.current(), preferences);
+    lab.recommend($("pairOptions"), prof(), lab.current(), preferences);
   const results = rankings.filter(
     (t) =>
       t.score &&
@@ -7840,7 +8238,7 @@ $("rankNow").onclick = () => {
     results.length +
     "개 전공 중 " +
     Math.min(3, results.length) +
-    "개 · 관심사와 이수 기록 기준";
+    "개";
   if (term === "개발자") {
     el(
       note,
@@ -7927,19 +8325,37 @@ $("rankNow").onclick = () => {
             : "관련 수업·진로 기준"),
       );
     el(card, "small", t.col);
-    for (const r of t.reasons.slice(0, 3)) el(card, "small", r);
-    if (t.hits.length) el(card, "small", "일치한 표현 · " + t.hits.join(", "));
+    const lead = t.reasons[0] || "";
+    el(
+      card,
+      "p",
+      lead.length > 44 ? lead.slice(0, 44) + "…" : lead,
+      "rankLead",
+    );
+    const why = el(card, "details", "", "rankReasons");
+    el(why, "summary", "추천 근거와 신청 조건");
+    for (const r of t.reasons.slice(0, 3)) el(why, "small", r);
+    if (t.hits.length) el(why, "small", "일치한 표현 · " + t.hits.join(", "));
     const limits = TR.inspect(
       { ...prof(), first: t.n, second: "", route: "융합전공Ⅰ" },
       lab.current(),
     );
-    el(card, "small", limits.notes.join(" ") || "소속과 신청 시기 확인 필요");
-    btn(card, "소속 입력·조건 확인", () => {
-      lab.review(t.n, "", true);
-      $("entryUnit").focus();
-    });
-    refBtn(card, 252, t.p, "졸업 후 진로 ↗");
-    refBtn(card, 252, t.p + 1, "역량·교과 근거 ↗");
+    if (TR.global(t.n))
+      el(card, "small", "외국인 대상 · 소속 확인 필요", "rankWarning");
+
+    el(why, "small", limits.notes.join(" ") || "소속과 신청 시기 확인 필요");
+    btn(
+      card,
+      limits.codes?.length
+        ? "소속 입력 · 기초 성적 확인"
+        : "소속 입력 · 조건 확인",
+      () => {
+        lab.review(t.n, "", true);
+        $("entryUnit").focus();
+      },
+    ).className = "label checkEligibility";
+    refBtn(why, 252, t.p, "졸업 후 진로 ↗");
+    refBtn(why, 252, t.p + 1, "역량·교과 근거 ↗");
     const bar = el(card, "div", "", "actions");
     btn(bar, "제1전공 선택", () => {
       if (t.n === B.value) {
@@ -8025,13 +8441,7 @@ $("rankNow").onclick = () => {
     );
   else if (!tied && !TR.global(results[0].n) && results[0].n !== B.value) {
     suggested = A.value = results[0].n;
-    el(
-      note,
-      "p",
-      "일치 점수가 가장 높은 " +
-        A.value +
-        "을 제1전공 후보로 표시했어요. 내 전공은 바뀌지 않아요.",
-    );
+    el(note, "p", "자동 선택 · " + A.value + " · 최고 일치 점수");
   } else if (TR.global(results[0].n))
     el(
       note,
@@ -8239,11 +8649,7 @@ $("generate").onclick = () => {
   btn(title, "전공·시작 학기 바꾸기", () => $("majorA").focus());
   const intro = el(preview, "div", "", "draftIntro");
   el(intro, "b", terms[p.start] + "부터 살펴보세요");
-  el(
-    intro,
-    "p",
-    "관심 있는 것만 체크하고 한 학기만 담아 보세요. 전공은 그대로 유지돼요. 실제 수강신청은 학교에서 따로 해요.",
-  );
+  el(intro, "p", "담을 활동을 선택하세요. 실제 수강신청은 학교에서 따로 해요.");
 
   if (!coursesOnly && affected.moved.length)
     el(
@@ -8276,17 +8682,28 @@ $("generate").onclick = () => {
           ? "선택 제한 · 학기별 탐색만 가능"
           : "트랙 신청 전 확인",
     );
-    gates.forEach((note) => el(box, "div", note));
+    const important = gates.filter(
+      (n) => scenario.check.errors.includes(n) || /B0|제한|자격|불가/.test(n),
+    );
+    important.forEach((n) => el(box, "div", n));
+    const rest = gates.filter((n) => !important.includes(n));
+    if (rest.length) {
+      const d = el(box, "details", "");
+      el(d, "summary", "추가 확인 사항 " + rest.length + "개");
+      rest.forEach((n) => el(d, "p", n));
+    }
     btn(box, "트랙 설계에서 조건 확인", () =>
       lab.review(A.value, B.value, true),
     );
   }
   const quickMsg = el(preview, "p", "");
   quickMsg.setAttribute("role", "status");
+  const glossary = el(preview, "details", "");
+  el(glossary, "summary", "개설·선수 미확인이란?");
   el(
-    preview,
-    "small",
-    "‘개설 미확인’은 그 학기에 수업이 열릴지, ‘선수 조건 미확인’은 먼저 들어야 할 수업이 있는지 학교에서 확인해야 한다는 뜻이에요.",
+    glossary,
+    "p",
+    "수업이 열리는지, 먼저 들어야 할 수업이 있는지 학교 시간표와 강의계획서에서 확인하세요.",
   );
   if (issues.length) {
     const omitted = el(preview, "details", "");
@@ -9200,7 +9617,7 @@ function startGuide(scenes) {
     guide();
     const step =
       choice !== null
-        ? "2단계 · 해보고 싶은지 고르기"
+        ? "1분 체험　2 / 2"
         : d
           ? "체험 결과"
           : "1단계 · 질문에 답하기";
@@ -9216,11 +9633,11 @@ function startGuide(scenes) {
       d
         ? "내가 고른 방법"
         : choice !== null
-          ? "2단계 · 해보고 싶은지 고르기"
-          : "1분 체험 · 1단계 · 질문에 답하기",
+          ? "1분 체험　2 / 2"
+          : "1분 체험　1 / 2",
       "eyebrow",
     );
-    el(top, "small", n ? n + "개 체험 기록" : "하나만 해도 돼요");
+    el(top, "small", n ? n + "개 체험 기록" : "");
     if (choice !== null) {
       const picked = s.choices[choice];
       el(stage, "h2", picked[2]);
@@ -9256,13 +9673,9 @@ function startGuide(scenes) {
       const cover = el(stage, "div", "", "sceneCover");
       el(cover, "h2", s.title);
       cover.append($("art").content.cloneNode(true));
-      el(stage, "div", s.scene, "sample");
-      el(
-        stage,
-        "p",
-        "한 가지를 고르고 해 보고 싶은지 답하면 관련 수업을 알려드려요.",
-        "whyAsk",
-      );
+      const clue = el(stage, "details", "", "sceneHint");
+      el(clue, "summary", "상황 자세히 보기");
+      el(clue, "p", s.scene);
       el(stage, "b", s.ask, "choiceTitle");
       s.choices.forEach(([answer], j) => {
         const b = action(
@@ -9281,7 +9694,7 @@ function startGuide(scenes) {
         b.prepend(el(document.createDocumentFragment(), "span", j ? "B" : "A"));
       });
       const row = el(stage, "div", "", "row");
-      el(row, "small", "정답은 없어요.");
+      row.prepend(clue);
       if (revising)
         action(row, "변경 취소", () => {
           revising = false;
@@ -9375,7 +9788,7 @@ function startGuide(scenes) {
       el(
         stage,
         "p",
-        "이번 주에 해볼 작은 과제예요. 체험을 담아도 학교에 신청되지는 않아요.",
+        "이번 주 체험 · 학교 신청과 별개예요.",
       );
       el(stage, "div", task, "sample");
       addTask(stage, "진로 체험 · " + topic, task, track[2] + 1);
@@ -10191,6 +10604,7 @@ const lab=createTrackLab(TR);
     $("demoMore").hidden = i !== 2;
     $("screenTitle").textContent = home ? "오늘의 한 걸음" : pages[i];
     document.title = $("screenTitle").textContent + " | 내다부기";
+    $("termPicker").hidden = !home;
     $("pageActions").replaceChildren();
     if (home) {
       const stamp = new Intl.DateTimeFormat("ko-KR", {
@@ -10201,7 +10615,8 @@ const lab=createTrackLab(TR);
       }).format(new Date());
       el($("pageActions"), "small", stamp);
     } else {
-      btn($("pageActions"), "오늘의 안내 보기", () => navigate(-1));
+      if (plan.rows.length)
+        btn($("pageActions"), "오늘로 돌아가기", () => navigate(-1));
     }
     controls.forEach((b, n) => {
       const active = n === (home ? 6 : i);
@@ -10210,7 +10625,8 @@ const lab=createTrackLab(TR);
       else b.removeAttribute("aria-current");
     });
     document.body.dataset.screen = routes[home ? 6 : i];
-    $("recordTools").open = !home || !!plan.rows.length;
+    if (!home && (plan.rows.length || prof().first || dirtyEntry))
+      $("recordTools").open = true;
     if (home) lab.overview();
     if (i === 2) lab.reset();
     if (i === 5) guideMatches();
@@ -10236,7 +10652,7 @@ const lab=createTrackLab(TR);
       accepted = review.accepted.length;
     $("gradLabel").textContent = accepted
       ? "인정 내역 " + accepted + "건을 반영했어요."
-      : "성적표가 아직 없다면 아래 숫자는 졸업 목표로만 보세요.";
+      : "아래는 졸업 목표예요.";
     if (review.pending.length)
       $("gradLabel").textContent =
         "인정 반영 " +
@@ -10255,9 +10671,7 @@ const lab=createTrackLab(TR);
       ([i, v]) => v?.like === 0 && experienceData[i]?.choices?.[v.pick],
     );
     if (!matches.length) {
-      btn(box, "아직 모르겠어요 · 1분 체험부터 하기 →", () =>
-        navigate(-1),
-      ).className = "label";
+      btn(box, "모르겠다면 1분 체험 →", () => navigate(-1)).className = "label";
       return;
     }
     el(box, "small", "다시 해보고 싶은 활동에서 이어지는 전공");
@@ -10509,7 +10923,6 @@ const lab=createTrackLab(TR);
   $("demoMore").append($("useDemo"), $("hint"));
   $("bookPanel").before(
     $("planMaker").querySelector(":scope > .row"),
-    $("planMaker").querySelector(":scope > small"),
     $("planMaker").querySelector(".advgrid"),
     $("pairHint"),
   );
@@ -10656,7 +11069,7 @@ const lab=createTrackLab(TR);
     const n = ids.filter(valid).length;
     $("practiceHome").textContent = n
       ? "내가 해본 활동 " + n + "개 · 이어보기"
-      : "공대에 왔는데 뭘 할지 모르겠어요";
+      : "공대생을 위한 1분 체험 →";
   }
   function page(s) {
     title.textContent = s;

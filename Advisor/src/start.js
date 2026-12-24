@@ -321,7 +321,7 @@ function startGuide(scenes) {
     guide();
     const step =
       choice !== null
-        ? "2단계 · 해보고 싶은지 고르기"
+        ? "1분 체험　2 / 2"
         : d
           ? "체험 결과"
           : "1단계 · 질문에 답하기";
@@ -337,11 +337,11 @@ function startGuide(scenes) {
       d
         ? "내가 고른 방법"
         : choice !== null
-          ? "2단계 · 해보고 싶은지 고르기"
-          : "1분 체험 · 1단계 · 질문에 답하기",
+          ? "1분 체험　2 / 2"
+          : "1분 체험　1 / 2",
       "eyebrow",
     );
-    el(top, "small", n ? n + "개 체험 기록" : "하나만 해도 돼요");
+    el(top, "small", n ? n + "개 체험 기록" : "");
     if (choice !== null) {
       const picked = s.choices[choice];
       el(stage, "h2", picked[2]);
@@ -377,13 +377,9 @@ function startGuide(scenes) {
       const cover = el(stage, "div", "", "sceneCover");
       el(cover, "h2", s.title);
       cover.append($("art").content.cloneNode(true));
-      el(stage, "div", s.scene, "sample");
-      el(
-        stage,
-        "p",
-        "한 가지를 고르고 해 보고 싶은지 답하면 관련 수업을 알려드려요.",
-        "whyAsk",
-      );
+      const clue = el(stage, "details", "", "sceneHint");
+      el(clue, "summary", "상황 자세히 보기");
+      el(clue, "p", s.scene);
       el(stage, "b", s.ask, "choiceTitle");
       s.choices.forEach(([answer], j) => {
         const b = action(
@@ -402,7 +398,7 @@ function startGuide(scenes) {
         b.prepend(el(document.createDocumentFragment(), "span", j ? "B" : "A"));
       });
       const row = el(stage, "div", "", "row");
-      el(row, "small", "정답은 없어요.");
+      row.prepend(clue);
       if (revising)
         action(row, "변경 취소", () => {
           revising = false;
@@ -496,7 +492,7 @@ function startGuide(scenes) {
       el(
         stage,
         "p",
-        "이번 주에 해볼 작은 과제예요. 체험을 담아도 학교에 신청되지는 않아요.",
+        "이번 주 체험 · 학교 신청과 별개예요.",
       );
       el(stage, "div", task, "sample");
       addTask(stage, "진로 체험 · " + topic, task, track[2] + 1);

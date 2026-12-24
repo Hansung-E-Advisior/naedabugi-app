@@ -6,7 +6,7 @@
 #startHome p{color:#425d71;line-height:1.7}
 #startHome .eyebrow{font-size:14px;color:var(--teal);font-weight:750}
 #startHome .sw{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
-#startHome #season{background:#e2ebef;padding:4px;border-radius:12px}
+#termPicker #season{background:#e2ebef;padding:4px;border-radius:12px}
 #season button{font-size:14px;border:0;background:none;color:#3b5469}
 #season button[aria-pressed=true]{background:white;color:#0a675e;box-shadow:0 1px 4px #102d4514}
 #startHome .layout{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(0,1fr);gap:18px;align-items:start;margin:20px 0}
@@ -54,18 +54,18 @@
 #startHome #reachBottom summary{font-size:14px}
 #reachTop:not(:empty){max-width:990px;margin:auto}
 #reachTop.guideTop{max-width:750px}
-@media(max-width:550px){#startHome #experience .answer{font-size:16px;padding:12px}#startHome #experience .choiceTitle{font-size:16px}#startHome #experience .sample{margin:12px 0}#startHome #season button{padding:6px 8px;font-size:13px}#startHome>.row:first-child{gap:5px}}
+@media(max-width:550px){#startHome #experience .answer{font-size:16px;padding:12px}#startHome #experience .choiceTitle{font-size:16px}#startHome #experience .sample{margin:12px 0}#termPicker #season button{padding:6px 8px;font-size:13px}#startHome>.row:first-child{gap:5px}}
 </style>
 <div id=startHome>
 <div id=resumePlan hidden></div><div id=homeGrid><div id=homeLeft>
 <div class=layout><section id=experience tabindex=-1 aria-label="오늘의 체험"></section></div>
 <section id=nextWeek><b>내가 해본 일</b><div id=journey></div></section>
 </div><div id=homeRight>
-<div class=row><b>내 학기</b><div id=season aria-label="지금 다니는 학기"><button>1학년 1학기</button><button>1학년 2학기</button></div></div>
 
-<b class=altStart>다른 방법으로 시작</b><button id=practiceHome>공대에 왔는데 뭘 할지 모르겠어요</button><div id=journeyTracks></div><details id=homeNotices><summary>이번 달 안내와 알림 설정</summary><div id=reachBottom></div></details>
-<div class=actions id=homeLinks><button id=planShortcut>학기 계획 보기 →</button><button data-go=5>관심사로 찾기 →</button></div>
-<details id=weekMore><summary>이번 주에 할 일과 내 메모</summary><section id=schoolSteps></section></details>
+
+<button id=practiceHome>공대에 왔는데 뭘 할지 모르겠어요</button><div id=journeyTracks></div><details id=homeNotices><summary>일정과 알림</summary><div id=reachBottom></div></details>
+<div class=actions id=homeLinks><button id=planShortcut>학기 계획 →</button></div>
+<details id=weekMore><summary>이번 주 메모</summary><section id=schoolSteps></section></details>
 </div></div><button id=toPlan hidden>계획 보기</button>
 <small id=miniStatus role=status></small>
 <details><summary>트랙과 비교과가 뭔가요?</summary><p>트랙은 전공 분야를 따라 공부할 수 있게 묶어 둔 수업 과정이에요. 비교과는 정규 수업 밖에서 참여하는 특강이나 멘토링 같은 활동을 말해요. 이 화면의 체험은 혼자 해보는 연습이라 학점이나 비교과 포인트가 생기지 않아요.</p></details>

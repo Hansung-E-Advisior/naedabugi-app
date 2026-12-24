@@ -128,7 +128,7 @@
     const n = ids.filter(valid).length;
     $("practiceHome").textContent = n
       ? "내가 해본 활동 " + n + "개 · 이어보기"
-      : "공대에 왔는데 뭘 할지 모르겠어요";
+      : "공대생을 위한 1분 체험 →";
   }
   function page(s) {
     title.textContent = s;

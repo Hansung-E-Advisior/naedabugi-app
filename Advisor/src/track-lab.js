@@ -157,13 +157,7 @@ function createTrackLab(R) {
       }),
     );
     if (unknown && !activity.size && !browse) {
-      el(box, "b", "학부도 관심 분야도 아직 모르겠다면");
-      txt(
-        box,
-        "친구에게 길을 알려주는 방법처럼 일상 속 선택 하나로 관련 수업을 찾아보세요.",
-      );
-      btn(box, "1분 체험으로 시작하기", () => $("toStart").click()).className =
-        "primary";
+      btn(box, "일상 속 선택으로 찾기", () => $("toStart").click());
       btn(box, "조합 예시부터 보기", showExamples);
       return;
     }
@@ -183,15 +177,10 @@ function createTrackLab(R) {
       box,
       "small",
       unknown
-        ? "학부 제한을 확인하기 전의 예시예요. 조합을 눌러 어떤 수업이 있는지 살펴보세요."
-        : "가이드북에 나온 조합이에요. 눌러서 수업과 조건을 확인해 보세요. 선택은 나중에 바꿀 수 있어요.",
-    );
-    el(
-      box,
-      "small",
-      scores || activity.size
-        ? "관심사 또는 체험과 연결된 조합을 먼저 보여줘요."
-        : "가이드북에 나온 예시예요. 개인 적합도 순위는 없어요.",
+        ? "소속 확인 전 · 가이드북 예시"
+        : activity.size || scores
+          ? "관심 활동을 반영한 예시"
+          : "가이드북 예시 · 적합도 순위 아님",
     );
     const grid = el(box, "div", "", "pinGrid");
     const pages = Math.ceil(pool.length / 3);
@@ -208,16 +197,6 @@ function createTrackLab(R) {
           : "진로 예시 · " + (t.q.career || t.q.kind),
       );
       el(card, "b", t.x + " + " + t.y);
-      el(
-        card,
-        "small",
-        topic
-          ? "체험 연계"
-          : scores
-            ? "관심 일치 · " +
-              [t.x, t.y].filter((n) => scores.get(n)).join(", ")
-            : "가이드북 예시 · " + t.q.kind,
-      );
       const sample = [t.x, t.y]
         .map((n) => evidence(n)?.courses[0])
         .filter(Boolean);
@@ -227,8 +206,10 @@ function createTrackLab(R) {
           ? "수업 예시 · " + sample.join(", ")
           : t.q.career || "두 전공의 교과 비교",
       );
+      const extra = el(card, "details", "");
+      el(extra, "summary", "5분 체험 보기");
       el(
-        card,
+        extra,
         "small",
         sample.length > 1
           ? "5분 체험 · 「" +
@@ -657,6 +638,7 @@ function createTrackLab(R) {
       " · " +
       v.route +
       (c.trackMode === "change" ? " · 변경 검토" : "");
+    $("practiceTracks").hidden = !!c.entryUnit || !!v.first;
     $("noUnit").hidden = !!c.entryUnit || browse || !!v.first;
     $("trackPick").hidden = R.plus(c.entryUnit);
     $("trackIntro").hidden = R.plus(c.entryUnit);
@@ -703,8 +685,8 @@ function createTrackLab(R) {
       c.entryUnit === P.free
         ? "상상력인재학부는 제1트랙으로 소속이 정해져요. 자기설계전공을 고르면 기존 소속을 유지해요."
         : c.entryUnit
-          ? "입학 모집단위와 주야간 조건에 맞지 않는 후보는 흐리게 표시해요."
-          : "모든 분야를 탐색할 수 있어요. 모집단위를 입력해야 소속 기준을 확인할 수 있어요.";
+          ? "선택이 제한된 후보는 흐리게 표시해요."
+          : "";
     for (const [slot, select] of [
       [1, a],
       [2, b],
@@ -953,7 +935,19 @@ function createTrackLab(R) {
     box.replaceChildren();
     const v = prof(),
       c = plan.trackContext || {};
-    const intro = v.first ? label(v) : "트랙이 뭔가요?";
+    const semester = Number(c.standing) || (plan.explore?.term || 0) + 1;
+    box.classList.toggle("simple", !v.first && semester === 1);
+    if (!v.first && semester === 1) {
+      btn(box, "내 학부 트랙 보기 →", () =>
+        $("barNav").querySelector('[data-screen-index="2"]').click(),
+      );
+      return;
+    }
+    const intro = v.first
+      ? label(v)
+      : semester === 2
+        ? "2학기 트랙 선택"
+        : "트랙 선택";
     el(box, "b", intro);
     const impactNow = impact(v);
     txt(
@@ -963,26 +957,20 @@ function createTrackLab(R) {
             impactNow.parts
               .map((x) => x.name + " · " + x.credits + "학점 인정")
               .join(" / ")
-        : "한성대에서 전공으로 배울 분야예요. 보통 입학한 학부에서 하나, 교내에서 하나 더 골라요.",
+        : "보통 입학한 학부에서 하나, 교내에서 하나 더 골라요.",
     );
-    const semester = Number(c.standing) || (plan.explore?.term || 0) + 1;
     el(
       box,
       "small",
       semester === 1
         ? "1학기 · 관심 있는 분야를 가볍게 체험해 보세요."
         : semester === 2
-          ? "2학기 · 11월 트랙 선택 공지와 자격 조건을 확인하세요."
+          ? "신청 대상과 기간은 해당 학기 공지에서 확인하세요."
           : semester <= 7
             ? "3~7학기 · 트랙 변경 전 학점 차이를 확인하세요."
             : "졸업 전 실제 인정 학점을 확인하세요.",
     );
     if (semester === 2 && !v.second) {
-      el(
-        box,
-        "p",
-        "이번 학기 트랙 선택 대상인지 확인하세요. 신청 기간과 마감은 해당 학기 공지를 기준으로 해요.",
-      );
       const link = el(box, "a", "학교 공지에서 신청 대상과 기간 확인 ↗");
       Object.assign(link, {
         href: refs[142][1],
