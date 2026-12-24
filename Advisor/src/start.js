@@ -735,7 +735,7 @@ function startGuide(scenes) {
     card.replaceChildren();
     const department = picked && (TR.plus(picked) || TR.global(picked));
     const copy = [
-      "이번 학기엔<br>뭘 배울까요?",
+      "이번 학기엔<br><span>뭘 배울까요?</span>",
       "우리 학과 수업과 문의처를 확인하세요.",
       "학과 계획 보기",
       "우리 학과 수업",

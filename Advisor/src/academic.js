@@ -1243,11 +1243,15 @@ function quickAnswer(box, [title, topic]) {
 }
 function refHome(box) {
   const quick = el(box, "div", "", "refQuestions");
-  for (const [title] of refQuestions)
-    btn(quick, title, () => {
+  const shortcuts = ["majors", "courses", "explore", "graduation"];
+  refQuestions.forEach(([title], index) => {
+    const question = btn(quick, title, () => {
       queryReference(title);
       box.querySelector(".quickAnswer h3")?.focus();
     });
+    const icon = document.querySelector(`#barNav [href="#${shortcuts[index]}"] svg`);
+    if (icon) question.prepend(icon.cloneNode(true));
+  });
   el(box, "h3", "주제별 자료").setAttribute("aria-level", 2);
   const groups = new Map();
   for (const [key, [title]] of Object.entries(refs)) {
@@ -1771,6 +1775,7 @@ function graduate() {
       ? planned(label, unit)
       : 0;
     let x = el(box, "div", "", "meter");
+    x.classList.toggle("totalCredits", label === "총 취득");
     x.classList.toggle("targetOnly", !accepted.length && !!total);
     el(x, "b", label);
     const waiting =

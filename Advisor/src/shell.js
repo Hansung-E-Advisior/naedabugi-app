@@ -201,7 +201,10 @@
       ([i, v]) => v?.like === 0 && experienceData[i]?.choices?.[v.pick],
     );
     if (!matches.length) {
-      btn(box, "모르겠다면 1분 체험", () => navigate(-1)).className = "label";
+      btn(box, "모르겠다면 1분 체험", () => {
+        navigate(-1);
+        $("tryAgain").click();
+      }).className = "label";
       return;
     }
     el(box, "small", "다시 해보고 싶은 활동에서 이어지는 전공");

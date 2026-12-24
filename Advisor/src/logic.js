@@ -321,7 +321,20 @@ function labelPlan() {
   $("generate").classList.toggle("primary", !preview.children.length);
   $("trackDetail").classList.toggle("previewing", !!preview.children.length);
 }
+const summary = $("interestSummary");
+$("showInterests").onclick = () => $("rankNow").click();
+summary.querySelector("button").onclick = () => {
+  choices.forEach(b => b.setAttribute("aria-pressed", "false"));
+  reset();
+  if (searched && job.value.trim()) suggest();
+  choices[0].focus();
+};
 function reset() {
+  const selected = interests();
+  summary.hidden = !selected.length;
+  summary.querySelector("span").textContent = selected.length
+    ? "관심 분야 " + selected.length + "개 선택"
+    : "";
   note.replaceChildren();
   cards.replaceChildren();
   $("pairOptions").replaceChildren();
@@ -331,6 +344,11 @@ function reset() {
 }
 job.oninput = scope.onchange = forgetSuggestion;
 job.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !e.isComposing && job.value) {
+    job.value = "";
+    reset();
+    if (searched && interests().length) suggest();
+  }
   if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
     e.preventDefault();
     $("rankNow").click();

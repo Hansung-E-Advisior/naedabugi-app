@@ -347,7 +347,11 @@ function outreach(months, scenes) {
       if (checklist.length > 1 && row.term !== currentTerm())
         el(body, "small", headline);
       if (checklist.length > 1) {
-        const help = el(body, "small", "원을 눌러 완료하고 다시 눌러 취소해요. 학점은 졸업 점검에서 따로 기록해요.", "todoHelp");
+        const progress = el(body, "progress", "", "todoProgress");
+        progress.max = checklist.length;
+        progress.value = checklist.filter(r => !open(r)).length;
+        progress.setAttribute("aria-label", "이번 학기 완료한 할 일");
+        const help = el(body, "small", "원을 눌러 완료, 다시 눌러 취소해요. 학점은 졸업 점검에서 기록해요.", "todoHelp");
         help.id = "todoHelp";
         const list = el(body, "ul", "", "todoList");
         const first = checklist.filter(open).concat(
