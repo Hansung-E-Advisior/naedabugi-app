@@ -63,10 +63,13 @@ const { chromium } = require("playwright-core"),
 
   const plan = async () => {
     const p = await open();
-    // Without a unit the student is asked for it, not shown other units' pairs.
+    // With no unit, start from interests. Keep the unit picker on direct track navigation.
+    assert.equal(await p.innerText("#startBar button"), "전공 둘러보기");
     await p.click("#startBar button");
+    assert(await inView(p, "job"));
+    assert.equal(await p.evaluate(() => document.activeElement.id), "job");
+    await nav(p, 2);
     assert(await inView(p, "entryUnit"));
-    assert.equal(await p.evaluate(() => document.activeElement.id), "entryUnit");
     await p.click("#toStart");
     await p.selectOption("#startUnit", "사회과학부");
     await p.click("#startBar button");
@@ -92,6 +95,8 @@ const { chromium } = require("playwright-core"),
     );
     assert(lines.every((x) => x === "none"));
     await p.click("#saveFirst");
+    assert.match(await p.innerText(".receipt"), /트랙은 아직 미정/);
+    assert((await p.innerText(".keepTrack")).includes(chosen));
     // The plan keeps the tried track and offers to save it in one step.
     await p.click("#advisorStart");
     assert.equal(await p.inputValue("#first"), chosen);

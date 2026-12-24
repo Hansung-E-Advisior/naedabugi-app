@@ -61,6 +61,7 @@ const { chromium } = require("playwright-core"),
   // Planned credits are shown apart from recognised ones.
   await nav(3);
   const total = p.locator("#progressList .meter").first();
+  assert.match(await total.innerText(), /인정 0학점/);
   assert.match(await total.innerText(), /계획 \d+학점/);
   assert.equal(await total.locator("progress").evaluate((e) => e.value), 0);
 

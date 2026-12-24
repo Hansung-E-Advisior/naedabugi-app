@@ -746,6 +746,12 @@ function startGuide(scenes) {
       ([node, original], i) =>
         (node.innerHTML = department ? copy[i] : original),
     );
+    if (!picked) {
+      $("startBar").querySelector("button").textContent = "전공 둘러보기";
+    } else if (!department) {
+      document.querySelector(".welcomeText > p").textContent =
+        "내 학부에서 고를 수 있는 트랙을 비교해 보세요.";
+    }
     $("tryFirst").hidden = !!department;
     if (department) {
       el(card, "b", picked + " · 학과 수업 예시");
@@ -780,7 +786,12 @@ function startGuide(scenes) {
   }
   $("startBar").onsubmit = (e) => {
     e.preventDefault();
-    lab.start($("startUnit").value);
+    const unit = $("startUnit").value;
+    if (unit) return lab.start(unit);
+    // An undecided student can browse without supplying admission data.
+    window.exitGuide();
+    go(5);
+    $("job").focus({ preventScroll: true });
   };
   const campusArt = $("art")
     .content.querySelector(".dayCampus")

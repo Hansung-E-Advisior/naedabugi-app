@@ -1400,14 +1400,14 @@ $("generate").onclick = () => {
           ? (new Set(selected.map((r) => r.term)).size > 1
               ? "여러 학기"
               : terms[selected[0].term]) +
-            "에 " +
+            " 계획 " +
             selected.length +
-            "건을 담았어요."
+            "건 저장."
           : "내 트랙 저장 · " + focus + "　계획 " + selected.length + "건 추가",
       only && major && !prof().first && !scenario.check.errors.length
         ? {
-            ask: focus + "도 저장할까요?",
-            label: "내 트랙으로 저장",
+            ask: "트랙은 아직 미정이에요.",
+            label: focus + " 저장",
             run: () => {
               const kept = {
                 ...plan,

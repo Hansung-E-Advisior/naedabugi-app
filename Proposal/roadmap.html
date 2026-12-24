@@ -704,8 +704,8 @@ form {
 </style>
 <div id=startHome>
 <section id=welcome aria-labelledby=welcomeTitle><div class=welcomeText><h1 id=welcomeTitle tabindex=-1>이번 학기엔<br>뭘 배울까요?</h1>
-<p>학부를 고르면 전공과 수업을 추천해요.</p>
-<form id=startBar><label>입학 연도<select id=startYear name=startYear></select></label><label>입학한 학부<select id=startUnit name=startUnit></select></label><label>지금 학기<select id=startTerm name=startTerm><option>1학년 1학기</option><option>1학년 2학기</option></select></label><button class=primary>트랙 고르기</button></form><button type=button id=tryFirst>아직 모르겠다면 1분 체험</button></div><div class=welcomeArt aria-hidden=true></div></section>
+<p>학부를 몰라도 관심 분야부터 볼 수 있어요.</p>
+<form id=startBar><label>입학 연도<select id=startYear name=startYear></select></label><label>입학한 학부<select id=startUnit name=startUnit></select></label><label>지금 학기<select id=startTerm name=startTerm><option>1학년 1학기</option><option>1학년 2학기</option></select></label><button class=primary>트랙 고르기</button></form><button type=button id=tryFirst>모르겠다면 1분 체험</button></div><div class=welcomeArt aria-hidden=true></div></section>
 <section id=planSample aria-labelledby=sampleTitle><div class=sampleText><h2 id=sampleTitle>학기 계획 예시</h2><p>듣고 싶은 과목만 골라 담을 수 있어요.</p></div><div id=sampleCard></div></section>
 <h2 id=tryTitle>전공을 아직 못 정했다면</h2>
 <div id=resumePlan hidden></div><div id=homeGrid><div id=homeLeft>
@@ -1014,7 +1014,7 @@ summary {
 
 </div>
 <div data-view="졸업 점검" hidden>
-<p class=sourceNote>‘인정’ 기록만 합산한 예상치예요. 졸업 여부는 학교에서 확인하세요.</p>
+<p class=sourceNote>막대에는 인정한 기록만 반영돼요. 졸업 판정은 학교에서 확인하세요.</p>
 <div class=fields><label>학번 기준 연도<select id=year name=year></select></label><label>입학 유형<select id=admit name=admit><option>신입학</option><option>일반편입 3학년</option><option>학사편입 3학년</option><option>외국인편입 2학년</option><option>외국인편입 3학년</option><option>외국인편입 4학년</option><option>기타 · 별도 기준</option></select></label><label>이수 과정<select id=route name=route><option>융합전공Ⅰ</option><option>융합전공Ⅱ</option><option>심화전공</option><option>창의융합대학 심화</option><option>단일 트랙 · 편입</option><option>기타 · 직접 확인</option></select></label><label>누적 평점 (선택)<input id=gpa name=gpa type=number min=0 max=4.5 step=0.01 placeholder="미입력…" autocomplete="off"></label></div>
 <div id=gradNext class=row><span id=gradLabel></span><div class=actions><button data-go=2>트랙 설계</button><button id=addCredit class=primary>이수 내역 기록</button></div></div><div id=progressList aria-live=polite></div><details><summary>졸업 기준 원문 보기</summary><div id=policy></div></details>
 </div>
@@ -3504,11 +3504,7 @@ main summary {
     visibility: visible !important;
   }
   #campus #progressList progress::-webkit-progress-bar {
-    background: linear-gradient(
-      90deg,
-      var(--edge) var(--planned, 0%),
-      var(--ice) var(--planned, 0%)
-    );
+    background: var(--ice);
   }
 }
 main summary:hover {
@@ -4724,16 +4720,14 @@ body.settled #homeGrid {
 #startHome #tryFirst {
   justify-self: start;
   grid-column: 1 / -1;
-  margin: 12px 0 0;
-  padding: 8px 2px;
-  background: transparent;
+  margin: 16px 0 0;
+  padding: 8px 16px;
+  background: white;
   color: var(--deep);
-  border: 0;
+  border: 1px solid var(--edge);
   box-shadow: none;
-  text-decoration: underline;
-  text-underline-offset: 5px;
 }
-#startHome #tryFirst:hover { color: var(--ink); }
+#startHome #tryFirst:hover { border-color: var(--deep); }
 #campus #ranks :is(.rankCourses, .rankLead) {
   margin: 6px 0;
   color: var(--ink);
@@ -4773,6 +4767,22 @@ body.settled #homeGrid {
   #campus #trackOffers .pinGrid b {margin:0}
   #campus #trackOffers .nbPair {margin-bottom:4px}
   #campus #trackOffers .pinGrid > div > button {align-self:stretch}
+}
+
+#campus #progressList .creditValues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  align-items: baseline;
+}
+#campus #progressList .creditValues > span:first-child {
+  color: var(--ink);
+  font-weight: 600;
+}
+#campus #progressList .creditValues > .plannedValue {
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
 }
 </style><div id=report></div>
 <dialog id=practiceDialog aria-labelledby=practiceTitle><div class=row><strong>1분 체험 · 일상에서 시작하기</strong><button id=practiceClose>오늘은 여기까지</button></div><h2 id=practiceTitle tabindex=-1></h2><div id=practiceBody></div></dialog>
@@ -8060,23 +8070,17 @@ function graduate() {
       el(x, "small", "활동별 인정 점수를 먼저 확인하세요.");
       return;
     }
-    el(
-      x,
-      "span",
-      (!accepted.length && total
-        ? ""
-        : value + (total ? " / " + total : "") + unit + (ahead ? " · " : "")) +
-        (ahead ? "계획 " + ahead + unit : ""),
-    );
+    // Only recognised credits fill the meter. Plans stay visible as a separate value.
+    const numbers = el(x, "span", "", "creditValues");
+    if (accepted.length || ahead || !total)
+      el(numbers, "span", "인정 " + value + (accepted.length && total ? " / " + total : "") + unit);
+    if (ahead) el(numbers, "span", "계획 " + ahead + unit, "plannedValue");
     if (total) {
       let p = el(x, "progress", "");
       p.max = total;
       p.value = value;
-      p.setAttribute("aria-label", label);
-      p.style.setProperty(
-        "--planned",
-        Math.min(100, (100 * (value + ahead)) / total) + "%",
-      );
+      p.setAttribute("aria-label", label + " 인정 내역");
+      p.setAttribute("aria-valuetext", "목표 " + total + unit + " 중 인정 " + value + unit);
       p.title = !accepted.length
         ? "이수 기록을 입력하면 계산돼요"
         : Math.max(0, total - value) + unit + " 남음";
@@ -11629,14 +11633,14 @@ $("generate").onclick = () => {
           ? (new Set(selected.map((r) => r.term)).size > 1
               ? "여러 학기"
               : terms[selected[0].term]) +
-            "에 " +
+            " 계획 " +
             selected.length +
-            "건을 담았어요."
+            "건 저장."
           : "내 트랙 저장 · " + focus + "　계획 " + selected.length + "건 추가",
       only && major && !prof().first && !scenario.check.errors.length
         ? {
-            ask: focus + "도 저장할까요?",
-            label: "내 트랙으로 저장",
+            ask: "트랙은 아직 미정이에요.",
+            label: focus + " 저장",
             run: () => {
               const kept = {
                 ...plan,
@@ -12615,6 +12619,12 @@ function startGuide(scenes) {
       ([node, original], i) =>
         (node.innerHTML = department ? copy[i] : original),
     );
+    if (!picked) {
+      $("startBar").querySelector("button").textContent = "전공 둘러보기";
+    } else if (!department) {
+      document.querySelector(".welcomeText > p").textContent =
+        "내 학부에서 고를 수 있는 트랙을 비교해 보세요.";
+    }
     $("tryFirst").hidden = !!department;
     if (department) {
       el(card, "b", picked + " · 학과 수업 예시");
@@ -12649,7 +12659,12 @@ function startGuide(scenes) {
   }
   $("startBar").onsubmit = (e) => {
     e.preventDefault();
-    lab.start($("startUnit").value);
+    const unit = $("startUnit").value;
+    if (unit) return lab.start(unit);
+    // An undecided student can browse without supplying admission data.
+    window.exitGuide();
+    go(5);
+    $("job").focus({ preventScroll: true });
   };
   const campusArt = $("art")
     .content.querySelector(".dayCampus")

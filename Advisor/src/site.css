@@ -1183,16 +1183,14 @@ body.settled #homeGrid {
 #startHome #tryFirst {
   justify-self: start;
   grid-column: 1 / -1;
-  margin: 12px 0 0;
-  padding: 8px 2px;
-  background: transparent;
+  margin: 16px 0 0;
+  padding: 8px 16px;
+  background: white;
   color: var(--deep);
-  border: 0;
+  border: 1px solid var(--edge);
   box-shadow: none;
-  text-decoration: underline;
-  text-underline-offset: 5px;
 }
-#startHome #tryFirst:hover { color: var(--ink); }
+#startHome #tryFirst:hover { border-color: var(--deep); }
 #campus #ranks :is(.rankCourses, .rankLead) {
   margin: 6px 0;
   color: var(--ink);
@@ -1232,4 +1230,20 @@ body.settled #homeGrid {
   #campus #trackOffers .pinGrid b {margin:0}
   #campus #trackOffers .nbPair {margin-bottom:4px}
   #campus #trackOffers .pinGrid > div > button {align-self:stretch}
+}
+
+#campus #progressList .creditValues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  align-items: baseline;
+}
+#campus #progressList .creditValues > span:first-child {
+  color: var(--ink);
+  font-weight: 600;
+}
+#campus #progressList .creditValues > .plannedValue {
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
 }

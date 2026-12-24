@@ -1738,23 +1738,17 @@ function graduate() {
       el(x, "small", "활동별 인정 점수를 먼저 확인하세요.");
       return;
     }
-    el(
-      x,
-      "span",
-      (!accepted.length && total
-        ? ""
-        : value + (total ? " / " + total : "") + unit + (ahead ? " · " : "")) +
-        (ahead ? "계획 " + ahead + unit : ""),
-    );
+    // Only recognised credits fill the meter. Plans stay visible as a separate value.
+    const numbers = el(x, "span", "", "creditValues");
+    if (accepted.length || ahead || !total)
+      el(numbers, "span", "인정 " + value + (accepted.length && total ? " / " + total : "") + unit);
+    if (ahead) el(numbers, "span", "계획 " + ahead + unit, "plannedValue");
     if (total) {
       let p = el(x, "progress", "");
       p.max = total;
       p.value = value;
-      p.setAttribute("aria-label", label);
-      p.style.setProperty(
-        "--planned",
-        Math.min(100, (100 * (value + ahead)) / total) + "%",
-      );
+      p.setAttribute("aria-label", label + " 인정 내역");
+      p.setAttribute("aria-valuetext", "목표 " + total + unit + " 중 인정 " + value + unit);
       p.title = !accepted.length
         ? "이수 기록을 입력하면 계산돼요"
         : Math.max(0, total - value) + unit + " 남음";
