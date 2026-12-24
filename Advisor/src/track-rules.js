@@ -21,8 +21,7 @@ function trackRules(policy, pairs) {
     global(n) ||
     !!P.quota[n];
   const unitsList = [
-    P.free,
-    ...new Set(all.filter((n) => n !== P.startup).map(unit)),
+    ...new Set([P.free, ...all.filter((n) => n !== P.startup).map(unit)]),
   ];
   const routeId = (route) =>
     [...$("route").options].findIndex((o) => o.value === route);

@@ -49,7 +49,7 @@ const { chromium } = require("playwright-core"),
     assert.equal((await rows()).length, 0);
     await nav("수업 찾기");
     await p.fill("#cq", "전혀없는과목");
-    await p.locator("#found button").click();
+    await p.locator('#found button:has-text("직접 기록하기")').click();
     assert.equal(await p.inputValue("#task"), "전혀없는과목");
     await click("cancel");
     await nav("수업 찾기");
@@ -60,7 +60,7 @@ const { chromium } = require("playwright-core"),
     await p.selectOption("#ctype", { index: 8 });
     await p.locator("#matches .addCourseRow").first().click();
     assert(await p.locator("#matches .addCourseRow").first().isDisabled());
-    await click("ctlNotice");
+    await p.locator('.courseFeedback button:has-text("계획에서 보기")').click();
     await p.locator(".markDone").first().click();
     assert.equal((await rows())[0].state, "완료");
     await p.locator(".markDone").first().click();

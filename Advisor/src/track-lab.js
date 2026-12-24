@@ -124,6 +124,26 @@ function createTrackLab(R) {
       }
     return selected;
   }
+  // Departments that are themselves the first track.
+  const ownTrack = (unit) =>
+    R.flexible(unit) &&
+    !R.global(unit) &&
+    $("trackMode").value === "choose";
+  // Admission details stay after a reload. Once a pair is saved, they change
+  // only with '내 계획에 반영'. With records, another year stays a trial.
+  function keepEntry(k) {
+    if (prof().first) return;
+    if (["entryUnit", "shift"].includes(k)) {
+      plan.trackContext = { ...plan.trackContext, [k]: $(k).value };
+      if (k === "entryUnit") delete plan.trackContext.globalEligible;
+      save();
+    } else if (!plan.rows.length && ["labYear", "labAdmit", "labRoute"].includes(k)) {
+      const main = $(k.slice(3).toLowerCase());
+      if (main.value === $(k).value) return;
+      main.value = $(k).value;
+      main.onchange();
+    }
+  }
   let browse = false,
     manual = false,
     offerPage = 0;
@@ -142,6 +162,7 @@ function createTrackLab(R) {
   $("trackOffers").tabIndex = -1;
   $("noUnit").onclick = () => {
     $("entryUnit").value = "";
+    keepEntry("entryUnit");
     showExamples();
   };
   $("backOffers").onclick = showExamples;
@@ -269,6 +290,8 @@ function createTrackLab(R) {
       $("lab" + k).value = prof()[k.toLowerCase()];
     a.value = prof().first;
     b.value = prof().second;
+    if (!a.value && ownTrack($("entryUnit").value))
+      a.value = $("entryUnit").value;
     $("standing").value = String(currentTerm() + 1);
     $("trackExtra").open = !!prof().first;
     pins = Array.isArray(plan.trackPins)
@@ -847,13 +870,12 @@ function createTrackLab(R) {
       if (
         k === "entryUnit" &&
         !requested &&
-        R.flexible($(k).value) &&
-        !R.global($(k).value) &&
-        $("trackMode").value === "choose"
+        ownTrack($(k).value)
       )
         a.value = $(k).value;
       if (k === "labRoute" && [2, 3, 4].includes($("labRoute").selectedIndex))
         b.value = "";
+      keepEntry(k);
       paint();
       if (pendingGrade)
         el(

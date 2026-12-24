@@ -350,7 +350,7 @@ function outreach(months, scenes) {
         const first = checklist.filter(open).concat(
           checklist.filter((r) => !open(r)),
         );
-        for (const r of first.slice(0, 5)) {
+        for (const r of first.slice(0, 8)) {
           const item = el(list, "li", "");
           const tick = btn(item, "", () => {
             if (editing >= 0) return window.seeActivity(plan.rows[editing]);
@@ -376,8 +376,8 @@ function outreach(months, scenes) {
           btn(item, r.task, () => window.seeActivity(r)).className = "label";
           el(item, "small", r.kind);
         }
-        if (first.length > 5)
-          el(body, "small", "외 " + (first.length - 5) + "건");
+        if (first.length > 8)
+          el(body, "small", "외 " + (first.length - 8) + "건");
       }
       if (row !== latest && batch.length === 1)
         el(

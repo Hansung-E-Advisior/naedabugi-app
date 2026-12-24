@@ -563,10 +563,6 @@ main #startHome {
   font-size: 14px;
   color: #285463;
 }
-#campus #courseShelf #ctlNotice {
-  background: var(--green);
-  color: white;
-}
 #campus .result > .label {
   margin-inline-end: 5px;
 }

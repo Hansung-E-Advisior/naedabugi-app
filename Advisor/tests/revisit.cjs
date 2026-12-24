@@ -205,7 +205,6 @@ const { chromium } = require("playwright-core"),
       ["컴프", "컴퓨터프로그래밍"],
     ]) {
       await fill("cq", q);
-      await hit("관련 과목 찾기 · " + title);
       await has("matches", new RegExp(title));
     }
     await nav(0);

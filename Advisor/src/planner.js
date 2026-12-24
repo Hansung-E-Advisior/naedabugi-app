@@ -762,6 +762,15 @@ function render() {
   });
   $("laterYears").hidden = !$("terms").querySelector(".later");
   $("semester").textContent = terms[plan.term];
+  const courses = rows.filter(
+      (r) => r.term === plan.term && units(r.kind) === "학점",
+    ),
+    unknown = courses.filter((r) => !+r.amount && !r.zeroChecked).length;
+  $("termCredits").textContent = courses.length
+    ? "담은 학점 " +
+      courses.reduce((sum, r) => sum + +r.amount, 0) +
+      (unknown ? " · 학점 미확인 " + unknown + "과목" : "")
+    : "";
   let box = $("activities");
   box.replaceChildren();
   rows.forEach((r, i) => {

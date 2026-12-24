@@ -155,6 +155,12 @@ function keywords() {
     ["컴퓨터", ["소프트웨어", "프로그래밍"]],
     ["그림", ["일러스트", "시각디자인", "회화", "드로잉"]],
     ["그리기", ["드로잉", "회화", "일러스트"]],
+    ["유튜버", ["영상", "방송"]],
+    ["유튜브", ["영상", "방송"]],
+    ["크리에이터", ["영상", "방송"]],
+    ["요리", ["외식", "조리", "식음료"]],
+    ["요리사", ["외식", "조리", "식음료"]],
+    ["셰프", ["외식", "조리", "식음료"]],
   ]);
   for (const part of interestParts())
     for (const k of related.get(canon(part)) || []) add(k, 2);
@@ -366,7 +372,23 @@ A.onchange = () => {
 };
 B.onchange = start.onchange = invalidate;
 $("pairRules").onclick = () => readDoc(272);
-$("advisorStart").onclick = () => go(5);
+$("advisorStart").onclick = () => {
+  go(5);
+  const saved = byName(prof().first);
+  if (saved) {
+    A.value = saved.n;
+    B.value = byName(prof().second)?.n || "";
+    A.onchange();
+    $("generate").click();
+  } else if (A.value) {
+    $("planMaker").scrollIntoView({ block: "start" });
+    A.focus({ preventScroll: true });
+  } else {
+    // Nothing chosen yet, so start from the interest question.
+    window.scrollTo(0, 0);
+    job.focus({ preventScroll: true });
+  }
+};
 window.findPrograms = (query, run = false) => {
   if (run) {
     go(5);
@@ -391,6 +413,8 @@ function alternatives(rankings) {
     (t) =>
       t.hits.length &&
       t.n !== first &&
+      // These departments are outside the track system.
+      !TR.plus(t.n) &&
       (!scope.value || scope.value === t.dept),
   );
   if (!candidates.length) return;
@@ -480,6 +504,23 @@ function suggest() {
         $("rankNow").click();
       });
   }
+  // Adult-learner departments are not track candidates, so they are only named.
+  function mentionPlus() {
+    const found = rankings.find((t) => TR.plus(t.n) && t.hits.length);
+    if (
+      !found ||
+      scope.value ||
+      TR.plus(lab.current().entryUnit) ||
+      found.score <= (results[0]?.score || 0)
+    )
+      return;
+    el(
+      note,
+      "p",
+      found.n + "도 관련 있어요. 미래플러스대학 입학생을 위한 학과예요.",
+    );
+    btn(note, "학과 자료 보기", () => readDoc(252, found.p));
+  }
   if (!results.length || unsure) {
     const constrained = rankings.some((t) => t.score);
     note.textContent = unsure
@@ -491,7 +532,10 @@ function suggest() {
             job.value.trim().slice(0, 20) +
             "’와 이어지는 전공을 자료에서 찾지 못했어요. 비슷한 일이나 관심사로 찾아보세요."
           : "관심 기록이 없어요. 예시 하나를 고르거나 체험부터 해보세요.";
-    if (!unsure && constrained) alternatives(rankings);
+    if (!unsure && constrained) {
+      alternatives(rankings);
+      mentionPlus();
+    }
     const courseCount =
       raw &&
       !unsure &&
@@ -541,6 +585,7 @@ function suggest() {
     "개 전공 중 " +
     Math.min(3, results.length) +
     "개";
+  mentionPlus();
   if (term === "개발자") {
     el(
       note,
@@ -805,12 +850,8 @@ function draft(arr, from, goal, issues) {
   };
   add.rows = out;
   for (const t of arr) book.schedule(t, from, tier, relevant, add, issues);
-  // Tracks rarely list first-semester courses. Use the guidebook's required ones.
-  if (
-    !from &&
-    book.base() === 2026 &&
-    ![...plan.rows, ...out].some((r) => !r.term && units(r.kind) === "학점")
-  )
+  // Every freshman takes these, whichever track is being previewed.
+  if (!from && String(book.base()) === prof().year)
     for (const c of requiredCourses(...arr.map((t) => t.n)).filter(
       autoEnrolled,
     ))
@@ -1026,12 +1067,13 @@ $("generate").onclick = () => {
   }
   const quickMsg = el(preview, "p", "");
   quickMsg.setAttribute("role", "status");
-  const glossary = el(preview, "details", "");
-  el(glossary, "summary", "‘확인 필요’는 무슨 뜻인가요?");
+  // Said once here instead of on every course.
+  const repeated = ["열리는지 확인 필요", "먼저 들을 과목 확인 필요"];
   el(
-    glossary,
+    preview,
     "p",
-    "수업이 열리는지, 먼저 들어야 할 수업이 있는지 학교 시간표와 강의계획서에서 확인하세요.",
+    "수업이 열리는지, 먼저 들을 과목과 학점은 학교 시간표에서 확인하세요.",
+    "planCheck",
   );
   if (issues.length) {
     const omitted = el(preview, "details", "");
@@ -1094,12 +1136,10 @@ $("generate").onclick = () => {
       el(
         span,
         "small",
-        r.memo +
-          (r.amount
-            ? " · " + r.amount + "학점"
-            : units(r.kind) === "학점"
-              ? " · 학점 확인 필요"
-              : ""),
+        r.memo
+          .split(" · ")
+          .filter((part) => !repeated.includes(part))
+          .join(" · ") + (r.amount ? " · " + r.amount + "학점" : ""),
       );
       if (r.kind === "전공" && book.info(book.course(r)).ref === 252)
         refBtn(span, 252, 147, "선수 근거 ↗");
@@ -1388,7 +1428,15 @@ $("generate").onclick = () => {
     });
     refBtn(intro, 253, 1, "학부에 문의하기");
   } else if (items.some((x) => !x.r.term && x.r.kind === "교양"))
-    el(intro, "p", "1학년 교양필수예요. 대부분 자동으로 신청되니 내역을 확인하세요.");
+    el(
+      intro,
+      "p",
+      prof().year === "2026"
+        ? "교양필수는 대부분 자동으로 신청되니 내역을 확인하세요."
+        : "교양필수는 2026학번 기준이에요. " +
+            prof().year +
+            "학번 과목은 학교에서 확인하세요.",
+    );
   function count() {
     const only = !major?.checked,
       blocked = !!scenario.check.errors.length;

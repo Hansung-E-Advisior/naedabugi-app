@@ -138,7 +138,8 @@
     });
     document.body.dataset.screen = routes[home ? 6 : i];
     if (!home && (plan.rows.length || prof().first || dirtyEntry))
-      $("recordTools").open = true;
+      // On a phone the open menu would cover a third of the screen.
+      $("recordTools").open = matchMedia("(min-width: 941px)").matches;
     if (home) lab.overview();
     if (i === 2) lab.reset();
     if (i === 5) guideMatches();
@@ -164,7 +165,9 @@
       accepted = review.accepted.length;
     $("gradLabel").textContent = accepted
       ? "인정 내역 " + accepted + "건을 반영했어요."
-      : "아래는 졸업 목표예요.";
+      : +prof().year > 2026
+        ? prof().year + "학번 졸업 기준은 아직 없어요."
+        : "아래는 졸업 목표예요.";
     const finished = plan.rows.filter(
       (r) => r.state === "완료" && units(r.kind) === "학점",
     ).length;
@@ -462,7 +465,6 @@
   const resultRow = $("found").parentElement;
   resultRow.id = "courseShelf";
   resultRow.prepend(destination);
-  $("ctlNotice").onclick = () => navigate(0);
   $("rankNow").addEventListener("click", () => {
     $("rankNote").scrollIntoView({ block: "start" });
   });

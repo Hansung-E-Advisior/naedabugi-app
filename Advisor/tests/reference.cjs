@@ -68,7 +68,7 @@ const { chromium } = require("playwright-core"),
   // Returning students see and tick this semester's list first.
   await p.click("#toStart");
   const count = (await rows()).length;
-  assert.equal(await p.locator(".todoList li").count(), count);
+  assert.equal(await p.locator(".todoList li").count(), Math.min(count, 8));
   const list = await p.locator("#resumePlan").boundingBox(),
     quiz = await p.locator("#experience").boundingBox();
   assert(list.y < quiz.y);

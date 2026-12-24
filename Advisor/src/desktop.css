@@ -222,7 +222,6 @@
   #campus button.primary,
   #startHome button.primary,
   #plannerBody .primary,
-  #campus #ctlNotice,
   #campus .courseFeedback button:first-of-type {
     background: var(--blue);
     border-color: var(--blue);

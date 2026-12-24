@@ -602,3 +602,36 @@ main summary:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+/* 2.3: one question on the first visit, and course names on phones too. */
+#startHome #askYear:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 0 0 14px;
+}
+#startHome #askYear .actions {
+  margin: 0;
+}
+#plannerBody #termCredits {
+  margin: 0 auto 0 10px;
+}
+@media (max-width: 940px) {
+  #plannerBody #terms.hasRecords .termChart,
+  #plannerBody #termKey {
+    display: none;
+  }
+  #plannerBody #terms.hasRecords .termNames {
+    display: grid;
+    gap: 2px;
+    width: 100%;
+    min-width: 0;
+  }
+  #plannerBody #terms.hasRecords .termNames small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    color: inherit;
+  }
+}

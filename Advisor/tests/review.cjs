@@ -220,7 +220,7 @@ const { chromium } = require("playwright-core"),
     await sel("targetOnly", { index: 1 });
     await has("courseIdeas", /미표기/);
     await fill("cq", "사고와 표현");
-    await c("found button");
+    await c('found button:has-text("직접 기록하기")');
     assert.equal(await val("kind"), "교양");
     await c("cancel");
     await nav(1);
@@ -233,7 +233,7 @@ const { chromium } = require("playwright-core"),
       1,
     );
     assert(!/동일 과목 확인 필요/.test(await p.innerText("#matches")));
-    await c("ctlNotice");
+    await c('matches .courseFeedback button:has-text("계획에서 보기")');
     await p.getByText("수정 · 이동", { exact: true }).click();
     await sel("term", { index: 2 });
     await c("commit");

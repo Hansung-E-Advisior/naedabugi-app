@@ -298,6 +298,24 @@ function startGuide(scenes) {
       home.dataset.hasRecords = String(hasRecords);
     }
     $("nextWeek").hidden = !n;
+    // Asked once. A saved profile means the year is already known.
+    $("askYear").hidden = !!plan.profile;
+    [...$("askYear").querySelectorAll("button")].forEach((b) => {
+      b.onclick = () => {
+        const year = b.textContent.match(/20\d\d/)?.[0];
+        if (!year) {
+          $("barNav").querySelector('[data-screen-index="3"]').click();
+          $("year").focus();
+          return;
+        }
+        $("year").value = year;
+        update();
+        draw();
+        $("miniStatus").textContent =
+          year + "학번으로 맞췄어요. 졸업 점검에서 바꿀 수 있어요.";
+        stage.focus({ preventScroll: true });
+      };
+    });
     $("season").parentElement.querySelector("b").textContent =
       state.term > 1 ? terms[state.term] + " · 신입생 학기로 변경" : "내 학기";
     [...$("season").children].forEach((b, j) => {
