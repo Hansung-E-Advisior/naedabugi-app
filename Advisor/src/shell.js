@@ -311,7 +311,7 @@
   receipt.hidden = true;
   $("overview").append(receipt);
   let undo = null;
-  window.saveSuggestion = (next, description) => {
+  window.saveSuggestion = (next, description, extra = null) => {
     if (dirtyEntry) {
       navigate(0);
       $("task").focus();
@@ -360,7 +360,7 @@
     undo = { prev, after: JSON.stringify(plan) };
     receipt.replaceChildren();
     receipt.hidden = false;
-    el(receipt, "b", description);
+    el(receipt, "b", extra ? description + " " + extra.ask : description);
     if (merged) {
       undo = null;
       el(
@@ -370,6 +370,7 @@
       );
       return;
     }
+    if (extra) btn(receipt, extra.label, extra.run).className = "keepTrack";
     btn(receipt, "방금 저장 되돌리기", () => {
       if (!undo || undo.after !== JSON.stringify(plan)) {
         receipt.textContent = "그 뒤 변경된 기록이 있어 되돌릴 수 없어요.";

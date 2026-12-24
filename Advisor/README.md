@@ -44,6 +44,7 @@ node Advisor/tests/reference.cjs
 node Advisor/tests/guidelines.cjs
 node Advisor/tests/newcomer.cjs
 node Advisor/tests/site.cjs
+node Advisor/tests/pc.cjs
 ```
 
 연속 8학기를 가정합니다. 선수로 계획·신청 상태도 허용하는 것은 장기 계획용입니다. 실제 이수 판정, 폐강 확인, 복학 시 비연속 학기 관리와 강의 시간 충돌 검사는 지원하지 않습니다.

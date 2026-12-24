@@ -9,7 +9,7 @@ const { chromium } = require("playwright-core"),
     p.on("pageerror", (e) => errors.push(e.message));
     p.setDefaultTimeout(9000);
     await p.goto(pathToFileURL(process.cwd() + "/Proposal/roadmap.html").href);
-    await p.click("#planShortcut");
+    await p.click('#barNav [data-screen-index="0"]');
     let click = (id) => p.click("#" + id),
       sel = (id, x) => p.selectOption("#" + id, x),
       state = () =>
@@ -123,7 +123,7 @@ const { chromium } = require("playwright-core"),
     assert.deepEqual(failures, []);
     console.log("62 ok");
     await p.setViewportSize({ width: 375, height: 814 });
-    await click("advisorStart");
+    await p.click('#barNav [data-screen-index="5"]');
     await p.fill("#job", "데이터 분석가");
     await click("rankNow");
     await sel("scope", "컴퓨터공학부");

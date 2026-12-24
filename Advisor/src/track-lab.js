@@ -673,7 +673,7 @@ function createTrackLab(R) {
       el(words, "small", title);
       el(words, "b", name || placeholder);
     }
-    diagram.hidden = R.plus(c.entryUnit) || !!v.first;
+    diagram.hidden = !!c.entryUnit || !!v.first;
     $("trackStatus").textContent = "";
     const moved =
       !!prof().first &&
@@ -760,7 +760,8 @@ function createTrackLab(R) {
       $("trackCheck").className = "";
     }
     suggest(v, c);
-    $("morePairs").hidden = !$("pairSuggestions").children.length;
+    $("morePairs").hidden =
+      $("trackPick").hidden || !$("pairSuggestions").children.length;
     career($("trackCareer"), v);
     effect($("trackImpact"), v);
     $("globalConfirm").hidden = !(R.global(v.first) || R.global(v.second));
@@ -953,7 +954,10 @@ function createTrackLab(R) {
     a.value = x;
     b.value = y;
     paint();
-    $("trackSettings").scrollIntoView({ block: "start" });
+    // With the unit known, the pair and its plan button matter more.
+    $(ctx().entryUnit && x && !preparation ? "trackPick" : "trackSettings").scrollIntoView({
+      block: "start",
+    });
   }
   function overview() {
     const box = $("journeyTracks");
@@ -1022,8 +1026,8 @@ function createTrackLab(R) {
         $("entryUnit").value = unit;
         $("entryUnit").onchange();
       }
-      if (unit) jumpTo("trackOffers");
-      else showExamples();
+      window.scrollTo(0, 0);
+      if (!unit) $("entryUnit").focus({ preventScroll: true });
     },
     choose: () => {
       manual = true;

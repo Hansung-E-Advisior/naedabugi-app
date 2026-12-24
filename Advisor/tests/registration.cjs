@@ -10,7 +10,7 @@ const assert = require("node:assert/strict"),
     p.on("pageerror", (e) => errors.push(e.message));
     p.setDefaultTimeout(9000);
     await p.goto(pathToFileURL(process.cwd() + "/Proposal/roadmap.html").href);
-    await p.click("#planShortcut");
+    await p.click('#barNav [data-screen-index="0"]');
     const click = (id) => p.click("#" + id),
       choose = (m) => pick(p, m);
     const rows = () => p.evaluate(() => plan.rows);

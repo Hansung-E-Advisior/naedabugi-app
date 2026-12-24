@@ -278,9 +278,6 @@ main #startHome {
 #campus #preview label.opt:has(input:not(:checked)) {
   color: var(--muted);
 }
-#campus #preview .stage .opt:has(input:not(:checked)) span {
-  text-decoration: line-through;
-}
 #campus #fromGuide button:not(.label) {
   margin: 8px 8px 0 0;
 }

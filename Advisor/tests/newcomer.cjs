@@ -97,8 +97,9 @@ const { chromium } = require("playwright-core"),
     await p.fill("#cq", "컴프");
     assert.match(await text("#matches .result"), /컴퓨터프로그래밍/);
 
-    // 7. Without a saved major the button starts at the interest question.
+    // 7. With no track saved or tried the button starts at the interest question.
     await nav(0);
+    await p.evaluate(() => delete plan.recentSearch);
     await p.click("#advisorStart");
     assert.equal(await p.evaluate(() => scrollY), 0);
     assert.equal(await p.evaluate(() => document.activeElement.id), "job");

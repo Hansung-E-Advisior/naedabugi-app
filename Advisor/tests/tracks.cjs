@@ -83,7 +83,7 @@ const { chromium } = require("playwright-core"),
       Object.keys(cases).filter((k) => !cases[k]),
       [],
     );
-    await p.click("#journeyTracks button");
+    await p.click('#barNav [data-screen-index="2"]');
     await sel("entryUnit", "컴퓨터공학부");
     await click("extraTitle");
     await sel("shift", "주간");

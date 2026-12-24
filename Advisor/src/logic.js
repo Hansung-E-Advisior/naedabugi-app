@@ -125,6 +125,22 @@ const interestTerm = () => canon(interestParts().join(" "));
 const negative = /싫|원하지않|안하고싶|하고싶지않|별로|빼고|제외/,
   engineeringOnly =
     /^(?:저는|나는|난|제가)?(?:공대|공과대학|it공과대학)(?:생|에|만|다니|들어|인데|입니다|예요|1학년|신입생|$)/;
+// Words that say nothing about a field, such as "돈 많이 버는 직업".
+const vague =
+  /^(직업|직장|직종|일|일자리|돈|많이|버는|벌기|벌고|좋은|안정적인|유망한|잘|나가는|취업|취직|취업률|높은|연봉|진로|전공|트랙|학과|분야|관련|만들기|만드는|만들고|하기|되기|사람|것|거|곳|회사)$/;
+const synonyms = new Map([
+  ["코딩", ["프로그래밍", "소프트웨어", "웹개발"]],
+  ["컴공", ["컴퓨터", "소프트웨어", "프로그래밍"]],
+  ["컴퓨터", ["소프트웨어", "프로그래밍"]],
+  ["그림", ["일러스트", "시각디자인", "회화", "드로잉"]],
+  ["그리기", ["드로잉", "회화", "일러스트"]],
+  ["유튜버", ["영상", "방송"]],
+  ["유튜브", ["영상", "방송"]],
+  ["크리에이터", ["영상", "방송"]],
+  ["요리", ["외식", "조리", "식음료"]],
+  ["요리사", ["외식", "조리", "식음료"]],
+  ["셰프", ["외식", "조리", "식음료"]],
+]);
 function keywords() {
   const words = new Map();
   if (negative.test(canon(job.value)) || engineeringOnly.test(canon(job.value)))
@@ -133,6 +149,7 @@ function keywords() {
     const k = canon(s);
     if (
       k &&
+      !vague.test(k) &&
       !/^(하고|게|그리는|하는|저는|제가|싶어요|좋아요|하고싶어요)$/.test(k)
     )
       words.set(k, Math.max(words.get(k) || 0, w));
@@ -141,21 +158,8 @@ function keywords() {
     groups[label].split(" ").forEach((s) => add(s)),
   );
   const raw = interestTerm();
-  const related = new Map([
-    ["코딩", ["프로그래밍", "소프트웨어", "웹개발"]],
-    ["컴공", ["컴퓨터", "소프트웨어", "프로그래밍"]],
-    ["컴퓨터", ["소프트웨어", "프로그래밍"]],
-    ["그림", ["일러스트", "시각디자인", "회화", "드로잉"]],
-    ["그리기", ["드로잉", "회화", "일러스트"]],
-    ["유튜버", ["영상", "방송"]],
-    ["유튜브", ["영상", "방송"]],
-    ["크리에이터", ["영상", "방송"]],
-    ["요리", ["외식", "조리", "식음료"]],
-    ["요리사", ["외식", "조리", "식음료"]],
-    ["셰프", ["외식", "조리", "식음료"]],
-  ]);
   for (const part of interestParts())
-    for (const k of related.get(canon(part)) || []) add(k, 2);
+    for (const k of synonyms.get(canon(part)) || []) add(k, 2);
   interestParts()
     .join(" ")
     .split(/[^가-힣a-zA-Z0-9]+/)
@@ -202,6 +206,26 @@ const same = (r, c) =>
   units(r.kind) === "학점" &&
   ([r.task, originalCourse(r)].some((n) => n && canon(n) === canon(c[0])) ||
     !!(r.code && c[7] && canon(r.code) === canon(c[7])));
+// Plain nouns the student typed that no major's material mentions.
+function unmatched() {
+  const parts = interestParts().join(" ").split(/[^가-힣a-zA-Z0-9]+/).filter(Boolean);
+  if (parts.length < 2 || parts.length > 3) return [];
+  return parts.filter((s) => {
+    const k = canon(s);
+    return (
+      k.length > 1 &&
+      !vague.test(k) &&
+      !synonyms.has(k) &&
+      !/[기는은을를이가요고서게에]$/.test(k) &&
+      !Object.values(groups).join(" ").split(" ").some((g) => k.includes(canon(g))) &&
+      !programs.some((t) =>
+        [t.n, t.jobs, t.skills, unitOf(t.n), ...t.courses.map((c) => c[0])].some((x) =>
+          wordHit(x, k),
+        ),
+      )
+    );
+  });
+}
 function ranked() {
   const keys = keywords(),
     done = plan.rows.filter(
@@ -231,7 +255,7 @@ function ranked() {
         const match = wordHit(t.n, k)
           ? [5, "전공명 · " + k]
           : line
-            ? [4, "진로 · " + line.trim().slice(0, 95)]
+            ? [4, "진로 · " + line.trim().replace(/^[•·▪-]\s*/, "").slice(0, 95)]
             : c
               ? [3, "교과 · " + c[0]]
               : wordHit(t.skills, k)
@@ -320,6 +344,13 @@ $("advisorStart").onclick = () => {
   if (byName(prof().first)) {
     // Another pair may be open on the track screen; plan the saved one.
     lab.review(prof().first, byName(prof().second)?.n || "");
+    $("generate").click();
+    return;
+  }
+  // A track tried earlier is a better start than the empty question.
+  const tried = byName(plan.recentSearch?.first)?.n;
+  if (tried && plan.rows.length) {
+    lab.review(tried, byName(plan.recentSearch.second)?.n || "");
     $("generate").click();
     return;
   }
@@ -515,7 +546,11 @@ function suggest() {
     examples();
     return;
   }
+  const missing = unmatched();
   note.textContent =
+    (missing.length
+      ? "‘" + missing.join("’, ‘") + "’에 맞는 전공은 없어요. 나머지 단어로 찾았어요. "
+      : "") +
     "일치한 " +
     results.length +
     "개 전공 중 " +
@@ -641,7 +676,7 @@ function suggest() {
       btn(bar, "내 트랙과 함께 보기", () =>
         lab.review(first, t.n, true),
       ).className = "checkEligibility";
-    btn(bar, "이 전공으로 트랙 짜기", () => {
+    btn(bar, "이 트랙 고르기", () => {
       lab.review(t.n, "", true);
       if (!$("entryUnit").value) $("entryUnit").focus();
     }).className = "checkEligibility";
@@ -919,7 +954,10 @@ $("generate").onclick = () => {
       "",
       scenario.check.errors.length ? "ruleBad" : "ruleInfo",
     );
-    el(
+    const important = gates.filter(
+      (n) => scenario.check.errors.includes(n) || /B0|제한|자격|불가/.test(n),
+    );
+    if (important.length || coursesOnly) el(
       box,
       "b",
       coursesOnly
@@ -928,14 +966,13 @@ $("generate").onclick = () => {
           ? "선택 제한 · 학기별 탐색만 가능"
           : "트랙 신청 전 확인",
     );
-    const important = gates.filter(
-      (n) => scenario.check.errors.includes(n) || /B0|제한|자격|불가/.test(n),
-    );
     important.forEach((n) => el(box, "div", n));
     const rest = gates.filter((n) => !important.includes(n));
     if (rest.length) {
       const d = el(box, "details", "");
-      el(d, "summary", "추가 확인 사항 " + rest.length + "개");
+      el(d, "summary", (important.length || coursesOnly ? "추가 확인 사항 " : "트랙 신청 전 확인할 것 ") +
+          rest.length +
+          "개");
       rest.forEach((n) => el(d, "p", n));
     }
     btn(box, "조건과 학점 확인", () => {
@@ -1187,7 +1224,7 @@ $("generate").onclick = () => {
   const breakdown = el(saveBox, "p", "");
   const major = coursesOnly
     ? null
-    : check(saveBox, "이 선택을 내 전공으로도 저장", false).box;
+    : check(saveBox, "이 선택을 내 트랙으로도 저장", false).box;
   if (major) major.id = "saveMajor";
   const consent = unsupported.length
     ? check(
@@ -1266,12 +1303,28 @@ $("generate").onclick = () => {
               : terms[selected[0].term]) +
             "에 " +
             selected.length +
-            "건을 담았어요. 내 전공은 그대로예요."
-          : "내 전공 저장 · " +
+            "건을 담았어요."
+          : "내 트랙 저장 · " +
             focus +
             "　계획 " +
             selected.length +
             "건 추가",
+      only && major && !prof().first && !scenario.check.errors.length
+        ? {
+            ask: focus + "도 저장할까요?",
+            label: "내 트랙으로 저장",
+            run: () => {
+              const kept = {
+                ...plan,
+                advisor: p,
+                profile: scenario.v,
+                trackContext: scenario.c,
+              };
+              alignYear(kept, []);
+              window.saveSuggestion(kept, "내 트랙으로 저장했어요 · " + focus);
+            },
+          }
+        : null,
     );
     preview.replaceChildren();
   });
@@ -1304,6 +1357,21 @@ $("generate").onclick = () => {
             prof().year +
             "학번 과목은 학교에서 확인하세요.",
     );
+  // Most published tables do not say when a major course is taken.
+  if (
+    !coursesOnly &&
+    items.some((x) => x.r.term === p.start && units(x.r.kind) === "학점") &&
+    !items.some((x) => x.r.term === p.start && x.r.kind === "전공")
+  ) {
+    const gap = el(preview, "div", "", "majorGap");
+    preview.querySelector(".planCheck").after(gap);
+    el(
+      gap,
+      "p",
+      terms[p.start] + "에 들을 전공 과목은 자료에 없어요. 학부에 확인하세요.",
+    );
+    refBtn(gap, 253, 1, "학부 연락처");
+  }
   function count() {
     const only = !major?.checked,
       blocked = !!scenario.check.errors.length;

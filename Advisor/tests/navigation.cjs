@@ -28,7 +28,7 @@ const { chromium } = require("playwright-core"),
     await check("today");
     await p.locator("#experience .answer").first().click();
     await p.locator("#experience .answer").first().click();
-    await p.getByText("이 전공으로 계획 미리 보기").click();
+    await p.getByText("이 트랙으로 계획 미리 보기").click();
     await check("majors");
     assert.equal(await p.inputValue("#first"), "시각디자인트랙");
     assert.equal(await p.evaluate(() => prof().first), "");

@@ -93,7 +93,6 @@ const { chromium } = require("playwright-core"),
     await c("addItem");
     await fill("task", "작성 중");
     await fill("memo", "보존");
-    p.once("dialog", (d) => d.accept());
     await openCard();
     await p.getByText("삭제", { exact: true }).first().click();
     assert.equal(await val("task"), "작성 중");
@@ -192,7 +191,7 @@ const { chromium } = require("playwright-core"),
     await rank("웹 개발자");
     await p
       .locator("#ranks button")
-      .filter({ hasText: "이 전공으로 트랙 짜기" })
+      .filter({ hasText: "이 트랙 고르기" })
       .first()
       .click();
     await sel("entryUnit", "컴퓨터공학부");

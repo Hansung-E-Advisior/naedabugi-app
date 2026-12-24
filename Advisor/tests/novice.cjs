@@ -20,7 +20,7 @@ const { chromium } = require("playwright-core"),
     );
     await nav(0);
     await click("planIntro");
-    await p.click("#journeyTracks button");
+    await p.click('#barNav [data-screen-index="2"]');
     assert(!(await p.isVisible("#labRoute")));
     await click("noUnit");
     assert.equal(await p.locator("#trackOffers .pinGrid button").count(), 3);

@@ -456,6 +456,9 @@ function search() {
     difficulty(c) * 2 + (words.some((w) => canon(c[0]).includes(w)) ? 0 : 1);
   const firstCoding = (c) =>
     Number(q === "코딩" && term < 2 && fromRow(c) === 8);
+  const mustTake = q && term < 2 ? requiredCourses() : [];
+  const firstRequired = (c) =>
+    Number(mustTake.includes(c) && canon(c[0]).includes(q));
   if (targetOnly)
     results = results.filter((c) => book.info(c).slots.includes(term));
   const preferred = [prof().first, prof().second].filter(Boolean);
@@ -483,6 +486,7 @@ function search() {
       (subject
         ? Number(canon(b[7]).includes(q)) - Number(canon(a[7]).includes(q))
         : 0) ||
+      (q && term < 2 ? firstRequired(b) - firstRequired(a) : 0) ||
       Number(words.includes(canon(b[0]))) - Number(words.includes(canon(a[0]))) ||
       firstCoding(b) - firstCoding(a) ||
       (q && term < 2 ? noviceRank(a) - noviceRank(b) : 0) ||
@@ -754,8 +758,9 @@ function appendResults() {
     el(
       info,
       "small",
-      c[1] +
-        (owners.length > 1 ? " 외 " + (owners.length - 1) + "개 전공" : "") +
+      // A course the whole unit recommends is not one track's course.
+      (fromRow(c) === 8 && unitOf(c[1]) ? unitOf(c[1]) + " 공통" : c[1]) +
+        (owners.length > 1 && fromRow(c) !== 8 ? " 외 " + (owners.length - 1) + "개 전공" : "") +
         (c[6] ? " · " + c[6] + "학점" : "") +
         (required ? " (이전 학번 표)" : ""),
     );
@@ -1358,7 +1363,11 @@ function searchRefs() {
     !/졸업|이수학점|전공추천|전공탐색/.test(q) &&
     !Object.entries(refs).some((r) => weight(r) > 0) &&
     Object.values(refs).some(([, , ss]) =>
-      ss.some(([n, t]) => canon(n + t).includes(q)),
+      ss.some(([n, t]) =>
+        /^[a-z]{1,3}$/.test(q)
+          ? new RegExp("(^|[^a-z])" + q + "([^a-z]|$)", "i").test(n + " " + t)
+          : canon(n + t).includes(q),
+      ),
     )
   ) {
     const intro = el(box, "div", "", "strip");
@@ -1381,7 +1390,12 @@ function searchRefs() {
             ? /(^|[^가-힣])학식(은|을|이|도|의)?([^가-힣]|$)|학생식당/.test(
                 title + " " + n + " " + t,
               )
-            : canon(title + n + t).includes(q)) &&
+            : /^[a-z]{1,3}$/.test(q)
+              ? // "OT" must not match the middle of "NOTE".
+                new RegExp("(^|[^a-z])" + q + "([^a-z]|$)", "i").test(
+                  title + " " + n + " " + t,
+                )
+              : canon(title + n + t).includes(q)) &&
           (!q ||
             !(
               /FAQ|자주 묻/.test(title) &&
@@ -1476,6 +1490,16 @@ function searchRefs() {
     refBtn(guidance, 253, 1, "학부 문의처");
   }
   if (!box.children.length && !/전공추천|전공탐색/.test(q)) {
+    const campusLife = /^(기숙사|생활관|학생증|ot|오티|신입생ot|오리엔테이션|셔틀|셔틀버스|통학버스|동아리|와이파이|사물함|주차|식당)$/;
+    if (!id && campusLife.test(q)) {
+      el(box, "b", "‘" + $("rq").value.trim() + "’ 자료는 아직 없어요.");
+      el(box, "p", "학교 홈페이지나 공지사항에서 확인하세요.");
+      const links = el(box, "div", "", "row");
+      schoolLink(links, "한성대학교 홈페이지에서 확인");
+      schoolLink(links, "학교 공지사항", refs[142][1]);
+      btn(links, "검색 초기화", () => queryReference(""));
+      return;
+    }
     el(
       box,
       "p",
@@ -1608,11 +1632,10 @@ function graduate() {
   if (unknownCredits)
     text("학점 미확인 " + unknownCredits + "과목은 아래 합계에서 제외했어요.");
   if (yr > 2026 || a === 6) {
-    text(
-      "기준 미확인 · 소속 학부에 내 학번의 졸업학점과 전공별 필수 이수 기준을 문의하세요.",
-    );
-    btn(box, "학부 연락처 보기", () => readDoc(253, 1));
-    btn(box, "기존 안내와 비교하기", () => readDoc(252, 1));
+    text("졸업 학점과 필수 과목은 소속 학부에 문의하세요.");
+    const ask = el(box, "div", "", "gradAsk");
+    btn(ask, "학부 연락처 보기", () => readDoc(253, 1));
+    btn(ask, "2026 가이드북 보기", () => readDoc(252, 1));
   }
   let total = yr >= 2016 ? 130 : 140,
     points = yr >= 2016 ? 800 : null,

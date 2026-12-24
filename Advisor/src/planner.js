@@ -912,11 +912,9 @@ function render() {
       const index = plan.rows.indexOf(r);
       if (index < 0) return;
       if (
-        confirm(
-          editing === index && dirtyEntry
-            ? "이 활동과 수정 중인 내용까지 삭제할까요?"
-            : "선택한 활동을 삭제할까요?",
-        )
+        editing !== index ||
+        !dirtyEntry ||
+        confirm("이 활동과 수정 중인 내용까지 삭제할까요?")
       ) {
         const place = [...$("activities").querySelectorAll(".activity")].indexOf(
           block,
@@ -928,6 +926,22 @@ function render() {
         render();
         const left = $("activities").querySelectorAll(".activity");
         (left[Math.min(place, left.length - 1)] || $("semester")).focus();
+        const gone = document.createElement("div");
+        gone.className = "removed";
+        gone.setAttribute("role", "status");
+        if (left[place]) left[place].before(gone);
+        else $("activities").append(gone);
+        el(gone, "span", "‘" + r.task + "’ 삭제했어요.");
+        btn(gone, "되돌리기", () => {
+          const at = Math.min(index, plan.rows.length);
+          plan.rows.splice(at, 0, r);
+          if (editing >= at) editing++;
+          save();
+          render();
+          $("activities")
+            .querySelector('[data-row-index="' + plan.rows.indexOf(r) + '"]')
+            ?.focus();
+        });
       }
     });
   });

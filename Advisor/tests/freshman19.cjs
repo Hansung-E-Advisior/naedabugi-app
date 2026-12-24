@@ -326,7 +326,7 @@ const { chromium } = require("playwright-core"),
     (await results()).filter((n) => n === "컴퓨터프로그래밍").length,
     1,
   );
-  await has("#matches .result", /외 \d+개 전공/);
+  await has("#matches .result", /컴퓨터공학부 공통/);
   await c("#matches .courseAbout summary");
   await p.locator("#matches select").first().selectOption("빅데이터트랙");
   await c("#matches .addCourseRow");
@@ -407,7 +407,7 @@ const { chromium } = require("playwright-core"),
   ok(19);
   await rank("웹 개발자");
   await not("#campus #advisor", /제[12]전공/);
-  await has("#ranks", /이 전공으로 트랙 짜기/);
+  await has("#ranks", /이 트랙 고르기/);
   await shot("20");
   ok(20);
   assert.deepEqual(errors, []);

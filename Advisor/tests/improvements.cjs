@@ -65,7 +65,7 @@ const { chromium } = require("playwright-core"),
     await click("saveFirst");
     await nav(3);
     assert.equal(await val("year"), "2027");
-    await has("progressList", /기준 미확인/);
+    await has("progressList", /소속 학부에 문의/);
     await click("toStart");
     await click("resumePlan button");
     await nav(4);
@@ -154,7 +154,7 @@ const { chromium } = require("playwright-core"),
           };
           $("toStart").click();
           const button = [...$("experience").querySelectorAll("button")].find(
-            (b) => b.textContent.includes("이 전공으로 계획"),
+            (b) => b.textContent.includes("이 트랙으로 계획"),
           );
           button.click();
           if (!$("preview").textContent.includes("체험 수업 「"))

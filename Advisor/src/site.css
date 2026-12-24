@@ -868,3 +868,41 @@ body.fresh #homeGrid #experience button.primary {
   border-color: var(--blue);
   color: var(--blue);
 }
+.removed,
+.majorGap,
+.gradAsk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.removed {
+  padding: 10px 14px;
+  background: var(--ice);
+  border-radius: 8px;
+}
+.majorGap p {
+  margin: 0;
+}
+.gradAsk {
+  margin: 10px 0;
+}
+/* The site menu already has these two links. */
+@media (min-width: 941px) {
+  #homeLinks,
+  #journeyTracks.simple {
+    display: none;
+  }
+}
+.receipt:has(.keepTrack) > b {
+  flex: 1;
+}
+.receipt .keepTrack {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+#preview :is(.ruleInfo, .ruleBad) > details:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}

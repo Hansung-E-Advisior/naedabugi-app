@@ -95,7 +95,7 @@ const { chromium } = require("playwright-core"),
     assert.equal(await p.locator("#advisor #generate, #advisor #begin").count(), 0);
     await p.fill("#job", "웹 개발자");
     await p.click("#rankNow");
-    await p.getByText("이 전공으로 트랙 짜기").first().click();
+    await p.getByText("이 트랙 고르기").first().click();
     assert.equal(await p.inputValue("#first"), "웹공학트랙");
 
     // Once something is saved, the plan replaces the introduction.
@@ -144,7 +144,7 @@ const { chromium } = require("playwright-core"),
     await p.fill("#job", "데이터 분석");
     await p.click("#rankNow");
     const pick = p
-      .locator("#ranks .checkEligibility", { hasText: "이 전공으로 트랙 짜기" })
+      .locator("#ranks .checkEligibility", { hasText: "이 트랙 고르기" })
       .last();
     await pick.scrollIntoViewIfNeeded();
     const before = await p.evaluate(() => scrollY);

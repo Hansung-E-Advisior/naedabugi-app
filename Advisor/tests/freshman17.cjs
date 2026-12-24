@@ -173,7 +173,7 @@ const { chromium } = require("playwright-core"),
     await init();
     await c("experience .answer");
     await c("experience .answer");
-    await hit("이 전공으로 계획 미리 보기");
+    await hit("이 트랙으로 계획 미리 보기");
     await has("saveFirst", /1학년 1학기에 \d+건 담기/);
     await has("preview", /사고와 표현/);
     await init();

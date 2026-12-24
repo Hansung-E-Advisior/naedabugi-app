@@ -349,7 +349,7 @@ function startGuide(scenes) {
         ? "내가 고른 방법"
         : choice !== null
           ? "1분 체험　2 / 2"
-          : "1분 체험　1 / 2",
+          : "1분 체험으로 전공 찾기　1 / 2",
       "eyebrow",
     );
     el(top, "small", n ? n + "개 체험 기록" : "");
@@ -531,7 +531,7 @@ function startGuide(scenes) {
       openCourse.id = "openExperienceCourse";
       action(
         related,
-        "이 전공으로 계획 미리 보기",
+        "이 트랙으로 계획 미리 보기",
         () => window.tryMajor(name, true, course[0]),
         "outline",
       );

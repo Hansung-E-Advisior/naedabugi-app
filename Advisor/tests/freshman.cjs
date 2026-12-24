@@ -38,7 +38,7 @@ const { chromium } = require("playwright-core"),
     assert.equal(await p.inputValue("#cq"), "빅데이터기초");
     assert.equal(await p.locator("#cterm").evaluate((e) => e.selectedIndex), 1);
     await nav("홈");
-    await p.getByText("이 전공으로 계획 미리 보기").click();
+    await p.getByText("이 트랙으로 계획 미리 보기").click();
     assert.equal(await p.locator("#begin").evaluate((e) => e.selectedIndex), 1);
     assert.equal(await p.evaluate(() => prof().first), "");
     assert.match(await p.innerText("#preview"), /체험 수업 「빅데이터기초」/);
@@ -46,7 +46,7 @@ const { chromium } = require("playwright-core"),
     let r = await rows();
     assert(r.length && r.every((x) => x.term === 1));
     assert.equal(await p.evaluate(() => prof().first), "");
-    await p.locator(".receipt button").click();
+    await p.getByText("방금 저장 되돌리기").click();
     assert.equal((await rows()).length, 0);
     await nav("수업 찾기");
     await p.fill("#cq", "전혀없는과목");
@@ -67,11 +67,11 @@ const { chromium } = require("playwright-core"),
     await p.locator(".markDone").first().click();
     assert.equal((await rows())[0].state, "계획");
     await nav("홈");
-    await p.getByText("이 전공으로 계획 미리 보기").click();
+    await p.getByText("이 트랙으로 계획 미리 보기").click();
     await p.check("#saveMajor");
     await click("saveFirst");
     assert.equal(await p.evaluate(() => prof().first), "빅데이터트랙");
-    await p.locator(".receipt button").click();
+    await p.getByText("방금 저장 되돌리기").click();
     assert.equal(await p.evaluate(() => prof().first), "");
     assert.equal((await rows()).length, 1);
     assert.deepEqual(errors, []);

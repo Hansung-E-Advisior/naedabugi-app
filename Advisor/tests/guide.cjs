@@ -40,7 +40,7 @@ const { chromium } = require("playwright-core"),
       await p.evaluate(() => document.documentElement.scrollWidth),
       375,
     );
-    await click("#planShortcut");
+    await p.click('#barNav [data-screen-index="0"]');
     assert(await p.isVisible("#campus"));
     assert.equal(await p.evaluate(() => prof().first), "");
     await p.evaluate(() => localStorage.removeItem("hsu-view-v1"));

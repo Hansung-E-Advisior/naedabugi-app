@@ -10,7 +10,7 @@ const { chromium } = require("playwright-core"),
     let accepted = false;
     p.on("dialog", (d) => (accepted ? d.accept() : d.dismiss()));
     await p.goto(pathToFileURL(process.cwd() + "/Proposal/roadmap.html").href);
-    await p.click("#planShortcut");
+    await p.click('#barNav [data-screen-index="0"]');
     await p.click("#barNav [data-screen-index='1']");
     for (let [i, n] of [
       [3, 190],
