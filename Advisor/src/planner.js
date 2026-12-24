@@ -801,8 +801,14 @@ function render() {
       rows.length &&
       i >= currentTerm() &&
       !arr.some((r) => units(r.kind) === "학점")
-    )
-      el(b, "small", "과목 미정");
+    ) {
+      if (arr.length || plan.term === i) el(b, "small", "과목 미정");
+      else {
+        b.classList.add("unplanned");
+        b.setAttribute("aria-label", t + " · 과목 미정");
+        b.title = "과목 미정";
+      }
+    }
   });
   $("laterYears").hidden = !$("terms").querySelector(".later");
   $("semester").textContent = terms[plan.term];

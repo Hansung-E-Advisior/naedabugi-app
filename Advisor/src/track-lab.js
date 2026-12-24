@@ -203,7 +203,7 @@ function createTrackLab(R) {
         ? "가이드북에 있는 예시예요. 학부를 고르면 맞춰 보여드려요."
         : activity.size || scores
           ? "관심 활동을 반영한 예시"
-          : "가이드북에 있는 예시예요. 순위가 아니에요.",
+          : "가이드북 예시 · 순위 없음",
     );
     if (!scores && c.entryUnit === "상상력인재학부" && pool.length > 3) {
       const label = el(box, "label", "관심 분야로 좁히기", "pairFilter");
@@ -249,14 +249,9 @@ function createTrackLab(R) {
       const sample = [t.x, t.y]
         .map((n) => evidence(n)?.courses[0])
         .filter(Boolean);
-      txt(
-        card,
-        sample.length
-          ? "수업 예: " + sample.join(", ")
-          : t.q.career || "두 전공의 교과 비교",
-      );
       const extra = el(card, "details", "");
-      el(extra, "summary", "5분 체험 보기");
+      el(extra, "summary", sample.length ? "수업 예시와 5분 체험 보기" : "5분 체험 보기");
+      if (sample.length) txt(extra, "수업 예시 · " + sample.join(", "));
       el(
         extra,
         "small",
@@ -706,7 +701,7 @@ function createTrackLab(R) {
       (v.first !== prof().first || v.second !== prof().second);
     $("trackSaved").hidden = $("trackReset").hidden = !moved;
     $("extraTitle").textContent =
-      "입학 조건 확인·변경　" +
+      "입학 조건　" +
       v.year +
       "학번 · " +
       v.admit +
@@ -764,9 +759,7 @@ function createTrackLab(R) {
     $("unitHint").textContent =
       c.entryUnit === P.free
         ? "상상력인재학부는 제1트랙으로 소속이 정해져요. 자기설계전공을 고르면 기존 소속을 유지해요."
-        : c.entryUnit
-          ? "선택이 제한된 후보는 흐리게 표시해요."
-          : "";
+        : "";
     for (const [slot, select] of [
       [1, a],
       [2, b],

@@ -687,6 +687,11 @@ function startGuide(scenes) {
     exploring = true;
     document.body.classList.remove("settled");
   };
+  $("tryFirst").onclick = () => {
+    const experience = $("experience");
+    experience.focus({ preventScroll: true });
+    experience.scrollIntoView({ block: "center" });
+  };
   $("tryAgain").onclick = () => {
     explore();
     $("experience").focus({ preventScroll: true });
@@ -705,13 +710,13 @@ function startGuide(scenes) {
   });
   function drawSample() {
     const picked = $("startUnit").value,
-      unit = picked || "컴퓨터공학부",
+      unit = picked,
       second = state.term === 1,
       seen = new Set(),
       // First-semester courses open in both semesters are not offered twice.
       majors = catalog.filter(
         (c) =>
-          !second &&
+          unit && !second &&
           fromRow(c) === 8 &&
           unitOf(c[1]) === unit &&
           !seen.has(c[0]) &&
@@ -731,21 +736,22 @@ function startGuide(scenes) {
     card.replaceChildren();
     const department = picked && (TR.plus(picked) || TR.global(picked));
     const copy = [
-      "한성대 첫 학기 수업,<br>학과별로 살펴보세요",
-      "학과 자료와 문의처를 확인하고 들을 과목을 골라 보세요.",
+      "이번 학기엔<br>뭘 배울까요?",
+      "우리 학과 수업과 문의처를 확인하세요.",
       "학과 계획 보기",
       "우리 학과 수업",
-      "학과 자료에 실린 과목 예시예요.",
+      "",
     ];
     homeCopy.forEach(
       ([node, original], i) =>
         (node.innerHTML = department ? copy[i] : original),
     );
+    $("tryFirst").hidden = !!department;
     if (department) {
       el(card, "b", picked + " · 학과 수업 예시");
       const courses = departmentExamples(picked);
       if (courses.length) el(card, "p", courses.join(" · "));
-      el(card, "small", "학기별 개설 과목과 필수 수업은 학과에 확인하세요.");
+      el(card, "small", "개설·필수 여부는 학과에 확인하세요.");
       departmentLinks(card, picked, state.term);
       return;
     }
@@ -754,7 +760,7 @@ function startGuide(scenes) {
     el(
       head,
       "span",
-      second ? "골라 들을 수 있는 교양 (2026년)" : unit + " 예시 (2026학번)",
+      second ? "골라 들을 수 있는 교양 (2026년)" : unit ? unit + " 예시 (2026학번)" : "공통 교양 예시 (2026학번)",
     );
     const list = el(card, "ul", "");
     for (const c of [...majors, ...shared]) {
@@ -764,7 +770,7 @@ function startGuide(scenes) {
       el(row, "span", majors.includes(c) ? "전공" : "교양");
       el(row, "span", c[6] ? c[6] + "학점" : "학점 미확인");
     }
-    if (!majors.length)
+    if (unit && !majors.length)
       el(
         card,
         "p",

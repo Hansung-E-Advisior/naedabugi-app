@@ -659,7 +659,7 @@ function search() {
       el(
         shortcuts,
         "small",
-        unit + "의 2학기 권장 전공 수업은 자료에서 확인되지 않아요.",
+        unit + " · 2학기 권장 전공 자료 없음",
       );
       if (TR.plus(unit)) departmentLinks(shortcuts, unit, term);
     }
@@ -717,8 +717,8 @@ function search() {
         shortcuts,
         "small",
         m || t || targetOnly || $("offered").selectedIndex
-          ? "필터를 줄이거나 학교 시간표에서 확인하세요."
-          : "수집한 자료에서 찾지 못했어요. 실제 개설 여부는 학교 시간표에서 확인하세요.",
+          ? "필터를 줄여 보세요."
+          : "수집 자료에 없는 수업도 있어요.",
       );
       const link = el(shortcuts, "a", "학교 시간표 조회");
       link.href = $("bookPanel").querySelector("a").href;

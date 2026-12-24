@@ -703,10 +703,10 @@ form {
 }
 </style>
 <div id=startHome>
-<section id=welcome aria-labelledby=welcomeTitle><div class=welcomeText><h1 id=welcomeTitle tabindex=-1>한성대 첫 학기 수업,<br>트랙에 맞춰 짜 보세요</h1>
-<p>입학한 학부를 고르면 들을 수 있는 트랙과 이번 학기 수업을 보여드려요.</p>
-<form id=startBar><label>입학 연도<select id=startYear name=startYear></select></label><label>입학한 학부<select id=startUnit name=startUnit></select></label><label>지금 학기<select id=startTerm name=startTerm><option>1학년 1학기</option><option>1학년 2학기</option></select></label><button class=primary>트랙 고르기</button></form></div><div class=welcomeArt aria-hidden=true></div></section>
-<section id=planSample aria-labelledby=sampleTitle><div class=sampleText><h2 id=sampleTitle>학부를 고르면<br>학기 계획이 나와요</h2><p>학교 자료에 있는 과목을 학기별로 모아 보여드려요. 담은 뒤에는 자유롭게 바꿀 수 있어요.</p></div><div id=sampleCard></div></section>
+<section id=welcome aria-labelledby=welcomeTitle><div class=welcomeText><h1 id=welcomeTitle tabindex=-1>이번 학기엔<br>뭘 배울까요?</h1>
+<p>학부를 고르면 전공과 수업을 추천해요.</p>
+<form id=startBar><label>입학 연도<select id=startYear name=startYear></select></label><label>입학한 학부<select id=startUnit name=startUnit></select></label><label>지금 학기<select id=startTerm name=startTerm><option>1학년 1학기</option><option>1학년 2학기</option></select></label><button class=primary>트랙 고르기</button></form><button type=button id=tryFirst>아직 모르겠다면 1분 체험</button></div><div class=welcomeArt aria-hidden=true></div></section>
+<section id=planSample aria-labelledby=sampleTitle><div class=sampleText><h2 id=sampleTitle>학기 계획 예시</h2><p>듣고 싶은 과목만 골라 담을 수 있어요.</p></div><div id=sampleCard></div></section>
 <h2 id=tryTitle>전공을 아직 못 정했다면</h2>
 <div id=resumePlan hidden></div><div id=homeGrid><div id=homeLeft>
 <div class=layout><section id=experience tabindex=-1 aria-label="오늘의 체험"></section></div>
@@ -963,13 +963,13 @@ summary {
 
 <div data-view="계획" id=overview><div class=row><div><b id=pairTitle></b><small id=counts></small></div><div class=actions><button id=planIntro>1분 체험</button><button class=primary id=advisorStart>계획 추천받기</button> <button id=choose>전공 선택하기</button><button id=changeTrack hidden>트랙 변경 절차 확인</button></div><div id=ruleAlert role=status></div></div></div>
 <div data-view="교과목" hidden>
-<p class=sourceNote>계획에 담은 뒤 실제 개설과 수강신청은 학교에서 확인하세요.</p>
+<p class=sourceNote>개설·수강신청은 학교에서 확인하세요.</p>
 <div class=fields><label>과목명이나 과목코드<input id=cq name=cq type=search autocomplete="off" placeholder="예) 데이터마이닝, 교양필수…"></label><label>담을 학기<select id=cterm name=cterm></select></label></div><details id=courseFilters><summary id=filterLabel>필터</summary><div class=fields><label>전공별 보기<select id=cmajor name=cmajor></select></label><label>자료 종류<select id=ctype name=ctype><option>전체 자료</option><option>가이드 필수·기초</option><option>교수진 교과 예시</option><option>캡스톤 분반</option><option>연계전공</option><option>교양필수</option><option>융합교육과정</option><option>Micro Degree</option><option>편람·학부 교육과정</option></select></label><label>개설·권장 학기<select id=offered name=offered><option>전체 학기</option><option>1학기</option><option>2학기</option><option>학기 미표기</option></select></label><label>권장 시기<select id=targetOnly name=targetOnly><option>모든 학년</option><option>담을 학기와 일치</option></select></label></div><button id=clearQuery>전체 보기</button></details>
 <div id=courseIdeas class=actions></div><div class=row><span id=found role=status></span></div><div id=matches></div><button id=more>다음 15개 보기</button>
 </div>
 <div data-view="전공 비교" hidden>
-<div class="row"><h2>어떤 분야를 함께 배워볼까요?</h2><button id=trackReset>저장한 조합으로 돌아가기</button></div>
-<p id=trackIntro>트랙은 전공으로 공부할 분야예요. 보통 두 개를 골라요.</p><div id=trackDiagram></div>
+<div class="row"><h2>함께 배울 두 분야</h2><button id=trackReset>저장한 조합으로 돌아가기</button></div>
+<p id=trackIntro>트랙은 전공으로 공부할 분야예요.</p><div id=trackDiagram></div>
 <div id=trackSaved class=strip></div>
 <div id=trackSettings>
 <div class=row><h3>입학 정보</h3><button id=noUnit>학부를 몰라요</button></div>
@@ -987,7 +987,7 @@ summary {
 <div id=planMaker><div class=planStart><label>계획 시작<select id=begin name=begin></select></label><button class=primary id=generate>계획 미리 보기</button></div><div id=pairHint></div></div>
 <details id=morePairs><summary>함께 배울 다른 분야 보기</summary><div id=pairSuggestions></div></details>
 <div id=preview></div>
-<div id=trackDetail><h3 id=conditionTitle tabindex=-1>이 조합을 신청하려면?</h3><p id=gradeHelp>아직 수업을 듣지 않았다면 성적은 비워 두세요. 아래 과목을 먼저 확인하고, 조건을 못 채울 때를 대비해 다른 트랙도 생각해 두세요.</p>
+<div id=trackDetail><h3 id=conditionTitle tabindex=-1>이 조합을 신청하려면?</h3><p id=gradeHelp>아직 안 들은 수업은 성적을 비워 두세요.</p>
 <div class=fields id=gradeFields>
 <label>컴퓨터프로그래밍 (CTE0001)<select id=CTE0001 name=CTE0001></select></label>
 <label>웹프로그래밍기초 (CTE0002)<select id=CTE0002 name=CTE0002></select></label>
@@ -4719,6 +4719,61 @@ body.settled #homeGrid {
   #campus .creditSheet label {grid-template-columns:1fr 80px}
   #campus .creditSheet label small {grid-column:1/-1}
 }
+
+/* The first visit has two paths. Keep the exploratory one in reach. */
+#startHome #tryFirst {
+  justify-self: start;
+  grid-column: 1 / -1;
+  margin: 12px 0 0;
+  padding: 8px 2px;
+  background: transparent;
+  color: var(--deep);
+  border: 0;
+  box-shadow: none;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+#startHome #tryFirst:hover { color: var(--ink); }
+#campus #ranks :is(.rankCourses, .rankLead) {
+  margin: 6px 0;
+  color: var(--ink);
+  font-size: 16px;
+}
+#campus .ruleInfo > small { display:block; }
+#plannerBody #terms.hasRecords button.unplanned {
+  justify-content:flex-start;
+  gap: 0;
+}
+#plannerBody #terms button.unplanned .termChart {display:none}
+#plannerBody #terms button.unplanned::after {
+  content: "—";
+  color: var(--muted);
+  margin-top: 12px;
+  font-size: 18px;
+}
+@media (min-width:941px) {
+  #startHome #welcome {padding-bottom:18px}
+  #startHome #welcome p {margin-bottom:24px}
+  #campus #trackOffers .nbPair {margin:0 0 10px}
+  #campus #trackOffers .nbPair .nbArt {max-height:60px}
+  #campus #trackOffers .pinGrid > div {padding:16px}
+  #campus #trackOffers .pinGrid b {margin:6px 0}
+  #campus #trackOffers .pinGrid details {margin:8px 0}
+  #campus #preview :is(.ruleInfo,.ruleBad) {padding:12px 16px}
+  #campus #preview .draftIntro p {display:inline; margin-right:12px}
+  #campus #preview .draftIntro {margin-bottom:12px}
+}
+
+@media (min-width:941px) {
+  #campus #trackSettings:has(#noUnit[hidden]) > .row {display:none}
+  #campus #trackSettings {padding:16px 20px}
+  #campus #trackOffers > small {display:inline; margin-left:12px}
+  #campus #trackOffers .pinGrid > div {gap:6px}
+  #campus #trackOffers .pinGrid details {margin:0}
+  #campus #trackOffers .pinGrid b {margin:0}
+  #campus #trackOffers .nbPair {margin-bottom:4px}
+  #campus #trackOffers .pinGrid > div > button {align-self:stretch}
+}
 </style><div id=report></div>
 <dialog id=practiceDialog aria-labelledby=practiceTitle><div class=row><strong>1분 체험 · 일상에서 시작하기</strong><button id=practiceClose>오늘은 여기까지</button></div><h2 id=practiceTitle tabindex=-1></h2><div id=practiceBody></div></dialog>
 <script>
@@ -5662,8 +5717,14 @@ function render() {
       rows.length &&
       i >= currentTerm() &&
       !arr.some((r) => units(r.kind) === "학점")
-    )
-      el(b, "small", "과목 미정");
+    ) {
+      if (arr.length || plan.term === i) el(b, "small", "과목 미정");
+      else {
+        b.classList.add("unplanned");
+        b.setAttribute("aria-label", t + " · 과목 미정");
+        b.title = "과목 미정";
+      }
+    }
   });
   $("laterYears").hidden = !$("terms").querySelector(".later");
   $("semester").textContent = terms[plan.term];
@@ -6920,7 +6981,7 @@ function search() {
       el(
         shortcuts,
         "small",
-        unit + "의 2학기 권장 전공 수업은 자료에서 확인되지 않아요.",
+        unit + " · 2학기 권장 전공 자료 없음",
       );
       if (TR.plus(unit)) departmentLinks(shortcuts, unit, term);
     }
@@ -6978,8 +7039,8 @@ function search() {
         shortcuts,
         "small",
         m || t || targetOnly || $("offered").selectedIndex
-          ? "필터를 줄이거나 학교 시간표에서 확인하세요."
-          : "수집한 자료에서 찾지 못했어요. 실제 개설 여부는 학교 시간표에서 확인하세요.",
+          ? "필터를 줄여 보세요."
+          : "수집 자료에 없는 수업도 있어요.",
       );
       const link = el(shortcuts, "a", "학교 시간표 조회");
       link.href = $("bookPanel").querySelector("a").href;
@@ -8884,7 +8945,7 @@ function createTrackLab(R) {
         ? "가이드북에 있는 예시예요. 학부를 고르면 맞춰 보여드려요."
         : activity.size || scores
           ? "관심 활동을 반영한 예시"
-          : "가이드북에 있는 예시예요. 순위가 아니에요.",
+          : "가이드북 예시 · 순위 없음",
     );
     if (!scores && c.entryUnit === "상상력인재학부" && pool.length > 3) {
       const label = el(box, "label", "관심 분야로 좁히기", "pairFilter");
@@ -8930,14 +8991,9 @@ function createTrackLab(R) {
       const sample = [t.x, t.y]
         .map((n) => evidence(n)?.courses[0])
         .filter(Boolean);
-      txt(
-        card,
-        sample.length
-          ? "수업 예: " + sample.join(", ")
-          : t.q.career || "두 전공의 교과 비교",
-      );
       const extra = el(card, "details", "");
-      el(extra, "summary", "5분 체험 보기");
+      el(extra, "summary", sample.length ? "수업 예시와 5분 체험 보기" : "5분 체험 보기");
+      if (sample.length) txt(extra, "수업 예시 · " + sample.join(", "));
       el(
         extra,
         "small",
@@ -9387,7 +9443,7 @@ function createTrackLab(R) {
       (v.first !== prof().first || v.second !== prof().second);
     $("trackSaved").hidden = $("trackReset").hidden = !moved;
     $("extraTitle").textContent =
-      "입학 조건 확인·변경　" +
+      "입학 조건　" +
       v.year +
       "학번 · " +
       v.admit +
@@ -9445,9 +9501,7 @@ function createTrackLab(R) {
     $("unitHint").textContent =
       c.entryUnit === P.free
         ? "상상력인재학부는 제1트랙으로 소속이 정해져요. 자기설계전공을 고르면 기존 소속을 유지해요."
-        : c.entryUnit
-          ? "선택이 제한된 후보는 흐리게 표시해요."
-          : "";
+        : "";
     for (const [slot, select] of [
       [1, a],
       [2, b],
@@ -10681,7 +10735,7 @@ function suggest() {
   if (!results.length || unsure) {
     const constrained = rankings.some((t) => t.score);
     note.textContent = unsure
-      ? "아직 결정하지 않아도 돼요. 어떤 일을 해보고 싶은지 예시로 비교해 보세요."
+      ? "아직 결정하지 않아도 돼요."
       : constrained
         ? "현재 범위와 소속 조건에서 제1트랙 후보가 없어요."
         : job.value.trim() || interests().length
@@ -10830,7 +10884,6 @@ function suggest() {
             ? "전공명 일치"
             : "관련 수업·진로 기준"),
       );
-    el(card, "small", t.col);
     const lessons = [
       ...new Set(
         t.courses
@@ -10841,11 +10894,23 @@ function suggest() {
       ),
     ].slice(0, 3);
     const job = t.reasons.find((r) => r.startsWith("진로 · "));
-    if (job) el(card, "p", "진로: " + job.slice(5, 45), "rankLead");
+    if (job) {
+      const examples = job.slice(5).split(/[,，·ㆍ;]| 및 /).map((s) => s.trim()).filter(Boolean);
+      const example = examples.find((s) => t.hits.some((hit) => wordHit(s, hit)));
+      // Keep a whole phrase. Long paragraphs remain in the evidence.
+      if (example && example.length <= 24)
+        el(card, "p", "진로 · " + example, "rankLead");
+      else if (t.hits.length)
+        el(card, "p", "관련 키워드 · " + t.hits[0], "rankLead");
+    }
     if (lessons.length)
-      el(card, "p", "배우는 수업: " + lessons.join(", "), "rankCourses");
+      el(card, "p", "수업 · " + lessons[0], "rankCourses");
     const why = el(card, "details", "", "rankReasons");
-    el(why, "summary", "추천 근거 (일치 점수 " + t.score + "점)");
+    el(why, "summary", "더 보기 (일치 점수 " + t.score + "점)");
+    el(why, "small", t.col);
+    if (lessons.length > 1)
+      el(why, "small", "다른 수업 · " + lessons.slice(1).join(", "));
+    if (job && !t.reasons.slice(0, 3).includes(job)) el(why, "small", job);
     for (const r of t.reasons.slice(0, 3)) el(why, "small", r);
     if (t.hits.length) el(why, "small", "일치한 표현 · " + t.hits.join(", "));
     const limits = TR.inspect(
@@ -11145,7 +11210,7 @@ $("generate").onclick = () => {
   });
   const intro = el(preview, "div", "", "draftIntro");
   el(intro, "b", terms[p.start] + "부터 살펴보세요");
-  el(intro, "p", "담을 활동을 선택하세요. 실제 수강신청은 학교에서 따로 해요.");
+
 
   if (!coursesOnly && affected.moved.length)
     el(
@@ -11182,7 +11247,10 @@ $("generate").onclick = () => {
             ? "선택 제한 · 학기별 탐색만 가능"
             : "트랙 신청 전 확인",
       );
-    important.forEach((n) => el(box, "div", n));
+    const headsUp = ". 성적 확정 전에는 예비 지망도 준비하세요.";
+    important.forEach((n) => el(box, "div", n.replace(headsUp, "")));
+    if (important.some((n) => n.includes(headsUp)))
+      el(box, "small", "성적 확정 전에는 예비 지망도 준비하세요.");
     const rest = gates.filter((n) => !important.includes(n));
     if (rest.length) {
       const d = el(box, "details", "");
@@ -11210,7 +11278,7 @@ $("generate").onclick = () => {
   el(
     preview,
     "p",
-    "수업이 열리는지, 먼저 들을 과목과 학점은 학교 시간표에서 확인하세요.",
+    "개설·선수과목·학점 확인과 수강신청은 학교에서 하세요.",
     "planCheck",
   );
   if (issues.length) {
@@ -11604,7 +11672,7 @@ $("generate").onclick = () => {
       intro,
       "p",
       prof().year === "2026"
-        ? "교양필수는 대부분 자동으로 신청되니 내역을 확인하세요."
+        ? "교양필수는 대부분 자동으로 신청돼요. 내역을 확인하세요."
         : "교양필수는 2026학번 기준이에요. " +
             prof().year +
             "학번 과목은 학교에서 확인하세요.",
@@ -12488,6 +12556,11 @@ function startGuide(scenes) {
     exploring = true;
     document.body.classList.remove("settled");
   };
+  $("tryFirst").onclick = () => {
+    const experience = $("experience");
+    experience.focus({ preventScroll: true });
+    experience.scrollIntoView({ block: "center" });
+  };
   $("tryAgain").onclick = () => {
     explore();
     $("experience").focus({ preventScroll: true });
@@ -12506,13 +12579,13 @@ function startGuide(scenes) {
   });
   function drawSample() {
     const picked = $("startUnit").value,
-      unit = picked || "컴퓨터공학부",
+      unit = picked,
       second = state.term === 1,
       seen = new Set(),
       // First-semester courses open in both semesters are not offered twice.
       majors = catalog.filter(
         (c) =>
-          !second &&
+          unit && !second &&
           fromRow(c) === 8 &&
           unitOf(c[1]) === unit &&
           !seen.has(c[0]) &&
@@ -12532,21 +12605,22 @@ function startGuide(scenes) {
     card.replaceChildren();
     const department = picked && (TR.plus(picked) || TR.global(picked));
     const copy = [
-      "한성대 첫 학기 수업,<br>학과별로 살펴보세요",
-      "학과 자료와 문의처를 확인하고 들을 과목을 골라 보세요.",
+      "이번 학기엔<br>뭘 배울까요?",
+      "우리 학과 수업과 문의처를 확인하세요.",
       "학과 계획 보기",
       "우리 학과 수업",
-      "학과 자료에 실린 과목 예시예요.",
+      "",
     ];
     homeCopy.forEach(
       ([node, original], i) =>
         (node.innerHTML = department ? copy[i] : original),
     );
+    $("tryFirst").hidden = !!department;
     if (department) {
       el(card, "b", picked + " · 학과 수업 예시");
       const courses = departmentExamples(picked);
       if (courses.length) el(card, "p", courses.join(" · "));
-      el(card, "small", "학기별 개설 과목과 필수 수업은 학과에 확인하세요.");
+      el(card, "small", "개설·필수 여부는 학과에 확인하세요.");
       departmentLinks(card, picked, state.term);
       return;
     }
@@ -12555,7 +12629,7 @@ function startGuide(scenes) {
     el(
       head,
       "span",
-      second ? "골라 들을 수 있는 교양 (2026년)" : unit + " 예시 (2026학번)",
+      second ? "골라 들을 수 있는 교양 (2026년)" : unit ? unit + " 예시 (2026학번)" : "공통 교양 예시 (2026학번)",
     );
     const list = el(card, "ul", "");
     for (const c of [...majors, ...shared]) {
@@ -12565,7 +12639,7 @@ function startGuide(scenes) {
       el(row, "span", majors.includes(c) ? "전공" : "교양");
       el(row, "span", c[6] ? c[6] + "학점" : "학점 미확인");
     }
-    if (!majors.length)
+    if (unit && !majors.length)
       el(
         card,
         "p",
