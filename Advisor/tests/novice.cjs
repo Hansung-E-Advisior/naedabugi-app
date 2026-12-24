@@ -1,3 +1,4 @@
+const season = require("./season.cjs");
 const { chromium } = require("playwright-core"),
   assert = require("node:assert/strict");
 (async () => {
@@ -34,17 +35,13 @@ const { chromium } = require("playwright-core"),
     assert.equal(await value("first"), "");
     await p.selectOption("#entryUnit", "컴퓨터공학부");
     await p.locator("#trackOffers button").first().click();
-    await click("seeConditions");
-    assert.equal(
-      await p.evaluate(() => document.activeElement.id),
-      "conditionTitle",
-    );
-    await click("seeCareer");
+    assert(await p.isVisible("#conditionTitle"));
+    assert(await p.isVisible("#trackCareer"));
     await p.selectOption("#entryUnit", "상상력인재학부");
     assert.equal(await value("first"), "");
     assert.equal(await value("second"), "");
     await click("toStart");
-    await p.click("#season button:last-child");
+    await season(p, 1);
     for (let n = 0; n < 2; n++)
       await p.locator("#experience .answer").first().click();
     await p.click("#journeyTracks button");
@@ -55,14 +52,14 @@ const { chromium } = require("playwright-core"),
     await click("extraTitle");
     await p.selectOption("#labYear", "2027");
     await p.locator("#trackOffers button").first().click();
-    await click("fastPreview");
+    await click("generate");
     assert.equal(await value("baseYear"), "2027");
     assert.match(
       await p.locator("#preview .stage").first().innerText(),
       /2027-2/,
     );
     await click("saveFirst");
-    assert.match(await p.innerText("#pairTitle"), /내가 담은/);
+    assert.match(await p.innerText("#pairTitle"), /담은 수업과 활동 \d+건/);
     await p.reload();
     assert(
       await p.evaluate(

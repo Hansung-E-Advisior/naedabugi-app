@@ -1,3 +1,4 @@
+const season = require("./season.cjs");
 const { chromium } = require("playwright-core"),
   assert = require("node:assert/strict"),
   { pathToFileURL } = require("node:url");
@@ -54,12 +55,12 @@ const { chromium } = require("playwright-core"),
   };
   const hit = (name) => p.getByText(name, { exact: true }).first().click();
   const yes = () => p.once("dialog", (d) => d.accept());
-  const edit = () =>
-    p
-      .locator("#activities button")
-      .filter({ hasText: "수정 · 이동" })
-      .first()
-      .click();
+  const edit = async () => {
+    const card = p.locator("#activities .activity").first();
+    if (!(await card.locator(".activityMore").evaluate((e) => e.open)))
+      await card.locator("summary").click();
+    await card.locator(".editActivity").click();
+  };
   const query = (s) => fill("rq", s);
   try {
     const setup = async () => {
@@ -87,10 +88,10 @@ const { chromium } = require("playwright-core"),
         await c("trackCommit");
       } else {
         await saveGrade();
-        await c("fastPreview");
+        await c("generate");
         await c("saveFirst");
       }
-      await other.click("#season button:last-child");
+      await season(other, 1);
       if (pass) await p.reload();
       else p = other;
       await nav(2);
@@ -140,44 +141,50 @@ const { chromium } = require("playwright-core"),
     const ai = await ranks();
     await rank("인공지능");
     assert.equal(await ranks(), ai);
-    assert.equal(await val("majorA"), "");
     await has("rankNote", /대상 제한/);
     await rank("개발자");
-    await p.locator("#ranks .actions button").nth(1).click();
-    const second = await val("majorB");
-    await hit("제1트랙 고르기");
-    await p.keyboard.press("Enter");
-    assert.equal(await val("majorB"), second);
-    assert(await val("majorA"));
+    await c("openPlan");
+    const second = "빅데이터트랙";
+    await sel("second", second);
+    assert(!(await p.isVisible("#generate")));
+    await nav(5);
+    await p.locator("#ranks .checkEligibility").first().click();
+    assert(await val("first"));
+    await sel("second", second);
+    await c("generate");
+    await has("preview", /빅데이터트랙/);
     console.log("04,05,13,14 OK");
     await init();
     await nav(5);
     await rank("개발자");
     await hit("일치한 전공 14개 모두 보기");
-    await p.locator("#ranks .actions button").nth(8).click();
-    const first = await val("majorA");
+    await p.locator("#ranks .actions button").nth(4).click();
+    const first = await val("first");
     await c("generate");
     await nav(4);
     await p.goBack();
     await nav(3);
     await sel("year", "2027");
-    await nav(5);
-    assert.equal(await val("majorA"), first);
-    assert.equal(await val("job"), "개발자");
+    await nav(2);
+    assert.equal(await val("first"), first);
     assert.equal(await val("baseYear"), "2027");
     assert.equal(await p.innerText("#preview"), "");
+    await nav(5);
+    assert.equal(await val("job"), "개발자");
     assert.equal(await p.locator("#ranks>div").count(), 14);
     await init();
     await nav(5);
     await rank("웹 개발자");
+    await p.locator("#ranks .checkEligibility").first().click();
     await c("generate");
     await c("saveFirst");
     await nav(5);
+    assert.equal(await val("first"), "");
     await c("recentSearch button");
+    assert.equal(await val("first"), "웹공학트랙");
+    await nav(5);
     assert.equal(await val("job"), "웹 개발자");
     await has("ranks", /웹공학트랙/);
-    await nav(2);
-    assert.notEqual(await val("first"), "웹공학트랙");
     console.log("08,15 OK");
     for (const rename of [true, false]) {
       await init();
@@ -188,13 +195,13 @@ const { chromium } = require("playwright-core"),
       await fill("amount", "3");
       await c("commit");
       await setup();
-      await c("fastPreview");
+      await c("generate");
       await c("saveFirst");
       assert.doesNotMatch(await p.innerText("#activities"), /컴퓨터프로그래밍/);
     }
     console.log("06 OK");
     await init();
-    await c("season button:last-child");
+    await season(p, 1);
     await has("journeyTracks", /신청 대상/);
     assert(await p.isVisible("#journeyTracks a"));
     await nav(4);

@@ -179,6 +179,8 @@ function creditReview(rows, profile = plan.profile) {
 }
 function notice(t) {
   $("status").textContent = t;
+  // Anything longer than a save message gets its own line under the menu.
+  $("status").classList.toggle("long", t.length > 16);
 }
 function valid(v) {
   let num = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
@@ -539,7 +541,7 @@ function save(replace = false) {
     );
     return changedElsewhere;
   } catch {
-    notice("브라우저 저장 불가 · 백업 저장을 이용하세요.");
+    notice("브라우저 저장 불가 · ‘내 기록’에서 파일로 백업하세요.");
   }
 }
 window.addEventListener("storage", (e) => {
@@ -683,6 +685,8 @@ function summary(r) {
       : "")
   );
 }
+// Cards the student has opened stay open when the list is redrawn.
+const openRows = new Set();
 function render() {
   if (academicReady) refresh();
   const rows = plan.rows,
@@ -769,7 +773,7 @@ function render() {
   $("termCredits").textContent = courses.length
     ? "담은 학점 " +
       courses.reduce((sum, r) => sum + +r.amount, 0) +
-      (unknown ? " · 학점 미확인 " + unknown + "과목" : "")
+      (unknown ? " (학점 미확인 " + unknown + "과목)" : "")
     : "";
   let box = $("activities");
   box.replaceChildren();
@@ -781,67 +785,76 @@ function render() {
       return;
     let block = el(box, "div", "", "activity");
     block.dataset.rowIndex = i;
-    block.append(visuals.art(visuals.subject(r.task + " " + r.kind)));
     block.tabIndex = -1;
-    block.setAttribute("aria-label", r.task + " · " + summary(r));
-    el(block, "small", summary(r));
-    el(block, "b", r.task);
-    if (facultyExample(r))
-      el(
-        block,
-        "small",
-        r.transcriptChecked
-          ? "교수진 예시 · 성적표 대조 완료"
-          : "교수진 예시 · 실제 수강한 과목인지 성적표 대조 필요",
-      );
-    const timing = placement(r);
-    if (timing) {
-      el(block, "b", timing.now);
-      const source = el(block, "details", "");
-      el(source, "summary", timing.then);
-      if (r.separateMemo) el(source, "p", r.courseMemo);
-      el(source, "p", r.memo);
-    } else {
-      if (r.separateMemo) el(block, "small", r.courseMemo);
-      if (r.memo) {
-        const memo = el(block, "p", r.memo);
-        // Copied source notes take one line. The student's own notes and
-        // prerequisites are always shown in full.
-        if (
-          r.ref &&
-          !r.separateMemo &&
-          !personalMemo(r) &&
-          !/필수 선수|권장 선행/.test(r.memo)
-        ) {
-          memo.className = "sourceMemo";
-          memo.title = r.memo;
-        }
-      }
-    }
-    if (r.state === "계획" || r.state === "신청") {
-      const mark = btn(block, "완료로 표시", () => {
+    block.setAttribute("aria-label", r.task + " " + summary(r));
+    const finished = r.state === "완료";
+    if (
+      ["계획", "신청"].includes(r.state) ||
+      (finished && ["신청", "계획"].includes(r.previousState))
+    ) {
+      const mark = btn(block, "", () => {
         if (editing >= 0) {
           $("task").focus();
           return;
         }
-        r.previousState = r.state;
-        r.state = "완료";
+        if (finished) {
+          r.state = r.previousState;
+          delete r.previousState;
+        } else {
+          r.previousState = r.state;
+          r.state = "완료";
+        }
         save();
         render();
+        $("activities")
+          .querySelector('[data-row-index="' + plan.rows.indexOf(r) + '"] .markDone')
+          ?.focus();
       });
-      mark.className = "markDone";
-    } else if (
-      r.state === "완료" &&
-      ["신청", "계획"].includes(r.previousState)
-    ) {
-      btn(block, "완료 취소", () => {
-        r.state = r.previousState;
-        delete r.previousState;
-        save();
-        render();
-      }).className = "markDone";
+      mark.className = "markDone todoTick";
+      mark.setAttribute("aria-pressed", String(finished));
+      mark.setAttribute("aria-label", r.task + " 완료");
     }
-    let actions = el(block, "div", "", "row");
+    // Name, type and credits are enough to scan; the rest opens on request.
+    const body = el(block, "details", "", "activityMore");
+    body.open = openRows.has(r.id);
+    body.ontoggle = () =>
+      body.open ? openRows.add(r.id) : openRows.delete(r.id);
+    const head = el(body, "summary", "");
+    el(head, "b", r.task);
+    el(head, "span", r.kind);
+    if (+r.amount) el(head, "span", r.amount + units(r.kind));
+    else if (units(r.kind))
+      el(
+        head,
+        "span",
+        r.zeroChecked
+          ? "0" + units(r.kind)
+          : (r.kind === "비교과" ? "포인트" : "학점") + " 미확인",
+      );
+    if (r.state !== "계획") el(head, "span", r.state, "state");
+    el(body, "p", summary(r));
+    const own = personalMemo(r);
+    if (own) el(block, "p", own, "ownMemo");
+    if (facultyExample(r))
+      el(
+        r.transcriptChecked ? body : block,
+        "small",
+        r.transcriptChecked
+          ? "교수진 예시 · 성적표 대조 완료"
+          : "교수진 예시예요. 수강한 과목인지 성적표와 대조하세요.",
+      );
+    if (referenceWarning(r))
+      el(block, "small", "참고용이에요. 내 학번에 맞는지 확인하세요.", "attention");
+    if (r.preparation)
+      el(block, "small", "트랙 조건을 아직 채우지 못한 준비용이에요.", "attention");
+    const timing = placement(r);
+    if (timing) {
+      el(block, "small", timing.now, "attention");
+      el(body, "small", timing.then);
+    }
+    if (r.separateMemo) el(body, "p", r.courseMemo);
+    if (r.memo && r.memo !== own) el(body, "p", r.memo);
+    let actions = el(body, "div", "", "row");
     if (r.ref && academicReady) refBtn(actions, r.ref, r.page, "관련 자료");
     const modify = btn(actions, "수정 · 이동", () => {
       if (dirtyEntry && !confirm("작성 중인 입력을 닫을까요?")) return;
@@ -872,11 +885,11 @@ function render() {
     modify.classList.add("editActivity");
     if (r.state === "완료" && units(r.kind) === "학점") {
       el(
-        block,
+        body,
         "small",
-        "완료는 진행률에만 반영돼요. 성적표에서 인정 학점을 확인한 뒤 입력하세요.",
+        "인정 학점을 입력해야 졸업 학점에 더해져요.",
       );
-      btn(block, "성적표 보고 인정 학점 입력", () => {
+      btn(body, "성적표 보고 인정 학점 입력", () => {
         modify.click();
         if (editing !== i) return;
         $("state").value = "인정";
@@ -925,7 +938,7 @@ function render() {
       $("filter").selectedIndex
         ? "해당 유형의 활동이 없습니다."
         : "이 학기에 담은 활동이 없어요.",
-    ).prepend(visuals.art("calendar"));
+    );
   $("useDemo").hidden = false;
   $("hint").textContent = "가상 활동 3건이 2학년 1학기 계획에 추가됩니다.";
 }

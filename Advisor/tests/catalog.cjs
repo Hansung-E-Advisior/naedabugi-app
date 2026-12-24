@@ -49,7 +49,7 @@ const { chromium } = require("playwright-core"),
     await p.click("#barNav [data-screen-index='2']");
     let [dl] = await Promise.all([
       p.waitForEvent("download"),
-      p.click("#backup"),
+      p.click("#recordTools summary").then(() => p.click("#backup")),
     ]);
     await p.selectOption("#first", "전자트랙");
     await p.setInputFiles("#file", await dl.path());

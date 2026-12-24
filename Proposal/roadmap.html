@@ -1,6 +1,133 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>내다부기 | 한성대 신입생 학기 계획</title><meta name="theme-color" media="(min-width: 941px)" content="#f7f9fc"><meta name="theme-color" media="(max-width: 940px)" content="#102f45">
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>내다부기 | 한성대 신입생 학기 계획</title><meta name="theme-color" content="#ffffff"><meta name="description" content="한성대 신입생이 입학한 학부에서 고를 수 있는 트랙과 학기별 수업 계획을 확인하는 도구"><meta property="og:type" content="website"><meta property="og:title" content="내다부기 | 한성대 신입생 학기 계획"><meta property="og:description" content="입학한 학부를 고르면 트랙과 이번 학기 수업을 보여드려요."><meta property="og:url" content="https://hansung-e-advisior.github.io/naedabugi-app/"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f55c9'/%3E%3Cpath d='M7 9l8 3v12l-8-3zM25 9l-8 3v12l8-3z' fill='white'/%3E%3C/svg%3E">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f1f5f7;color:#122e45;font:16px/1.55 "Apple SD Gothic Neo",system-ui;word-break:keep-all}main,header>div{width:min(94%,1090px);margin:auto}header{background:#112f48;color:white}header>div,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header>div{padding:14px 0}header b{font-size:22px}header span{color:#a5e6d9}h1{font-size:30px;margin:22px 0 0;letter-spacing:-1px}h2{margin:4px 0 10px;font-size:21px}p{margin:4px 0 12px}small{font-size:14px;color:#48637b}section,article{border:1px solid #d0dee6;background:white;border-radius:15px;padding:18px;margin:12px 0}article{margin:0}button,select,input{font:inherit;color:inherit;border:1px solid #bacdd8;background:white;border-radius:9px;padding:8px 13px}input{width:86px}button{cursor:pointer;font-weight:600}button:hover{border-color:#138474;background:#e3f5f0}button:focus-visible{outline:3px solid #f4a12a}button[aria-pressed=true],.primary{background:#0a675e;color:white;border-color:#0a675e}button.primary:hover{background:#124e4b}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.chosen{border:2px solid #148074;padding:17px}.common{background:#dff2ee;border:none;color:#0a514e}.warning{background:#fff0d9;border-color:#edc385;color:#7c4305}.pill{font-size:14px;padding:4px 10px;border-radius:8px;background:#e9eff5}.course{font-size:18px;font-weight:600;margin:12px 0 3px}.msg{font-weight:bold;margin-bottom:6px}a{color:#075487}footer{font-size:14px;color:#53697e;margin:18px 0}label{display:flex;align-items:center;gap:8px}#report{display:none} @media(max-width:700px){.grid{grid-template-columns:1fr}h1{font-size:24px}.row{gap:8px}}@media print{header,main{display:none}#report{display:block;padding:1cm;white-space:pre-wrap}}
+* {
+  box-sizing: border-box;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+h1 {
+  font-size: 32px;
+  margin: 22px 0 0;
+  letter-spacing: -0.02em;
+}
+h2 {
+  margin: 4px 0 10px;
+  font-size: 22px;
+}
+p {
+  margin: 4px 0 12px;
+}
+small {
+  font-size: 14px;
+  color: var(--muted);
+}
+section,
+article {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 14px;
+  padding: 18px;
+  margin: 12px 0;
+}
+article {
+  margin: 0;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--edge);
+  background: white;
+  border-radius: 8px;
+  padding: 8px 13px;
+}
+input {
+  width: 86px;
+}
+button {
+  cursor: pointer;
+  font-weight: 600;
+}
+button:hover {
+  border-color: var(--blue);
+  background: var(--ice);
+}
+button:focus-visible {
+  outline: 3px solid var(--sun);
+}
+button[aria-pressed=true],
+.primary {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+}
+button.primary:hover {
+  background: var(--ink);
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.chosen {
+  border: 2px solid var(--blue);
+  padding: 17px;
+}
+.warning {
+  background: var(--warn-bg);
+  border-color: var(--sun);
+  color: var(--warn);
+}
+.pill {
+  font-size: 14px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--ice);
+}
+.course {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 12px 0 3px;
+}
+.msg {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+a {
+  color: var(--deep);
+}
+label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#report {
+  display: none;
+}
+@media(max-width:700px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  h1 {
+    font-size: 22px;
+  }
+  .row {
+    gap: 8px;
+  }
+}
+@media print {
+  #report {
+    display: block;
+    padding: 1cm;
+    white-space: pre-wrap;
+  }
+}
 </style>
 <a class="skip" href="#campus">본문으로 바로가기</a><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden">
 <defs>
@@ -129,46 +256,209 @@
 <g id="nb-chip"><path d="M76 14v102m24-102v102m24-102v102M46 41h108M46 65h108M46 89h108" stroke="#e59a35" stroke-width="6" stroke-linecap="round"/><rect x="58" y="24" width="84" height="82" rx="9" fill="#244970"/><rect x="76" y="42" width="48" height="46" rx="5" fill="#46c49d"/><path d="M88 65h24M100 53v24" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>
 <g id="nb-dish"><path d="M44 82a56 52 0 0 1 112 0Z" fill="#ff8a62"/><path d="M60 74a40 36 0 0 1 26-28" fill="none" stroke="#fff4d8" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="25" r="7" fill="#334f99"/><rect x="32" y="82" width="136" height="12" rx="6" fill="#334f99"/><path d="M64 106h72" stroke="#b4c5ec" stroke-width="7" stroke-linecap="round"/></g>
 </defs></svg>
-<header id=sidebar>
-<div class=brand><svg width="36" height="38" viewBox="0 0 40 40" aria-hidden=true><path d="M3 5Q14 4 18 12V35Q12 28 3 29Z" fill="#64d9bc"/><path d="M37 5Q26 4 22 12V35Q28 28 37 29Z" fill="#fff"/><path d="M20 7V2" stroke="#ffc15f" stroke-width="4"/></svg><b>내다부기<small>e-Advisor</small></b></div>
-<nav aria-label="주요 메뉴" id=siteNav>
-<a id=toStart href="#today">오늘</a>
-<div id=barNav></div>
-</nav>
-<details id=recordTools><summary>저장·복구와 인쇄</summary><div id=fileTools><small>내 기록</small><button id=backup>백업 저장</button><button id=restore>불러오기</button><input type=file id=file name=file accept=".json" hidden><button id=planPrint>계획 인쇄</button><small id=status role=status></small></div></details>
-<span hidden id=headTag></span>
+<header id=sidebar><div class=bar>
+<a class=brand href="#today" aria-label="내다부기 홈"><svg width="36" height="38" viewBox="0 0 40 40" aria-hidden=true><path d="M3 5Q14 4 18 12V35Q12 28 3 29Z" fill="#64d9bc"/><path d="M37 5Q26 4 22 12V35Q28 28 37 29Z" fill="#fff"/><path d="M20 7V2" stroke="#ffc15f" stroke-width="4"/></svg><b>내다부기</b></a>
+<nav aria-label="주요 메뉴" id=siteNav><a id=toStart href="#today">홈</a><div id=barNav></div></nav>
+<div class=mine><small id=status role=status></small>
+<details id=recordTools><summary>내 기록</summary><div id=fileTools><button id=planPrint>계획 인쇄</button><button id=backup>파일로 백업</button><button id=restore>백업 불러오기</button><input type=file id=file name=file accept=".json" hidden></div></details></div>
+<span hidden id=headTag></span></div>
 </header>
 
 
 <style>
-#hero{padding:20px 0 6px}#hero h1{margin:0}#terms{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin:14px 0}#terms button{padding:12px 4px;text-align:center;font-size:15px}#terms span{display:block;font-size:13px;font-weight:400}#terms button[aria-pressed=true]{box-shadow:0 4px 10px #0a675e22}
-#workspace{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start}#workspace section{margin:0;min-width:0}#workspace label{display:grid;gap:3px;font-size:14px;color:#414f62}#workspace :is(input,select),textarea{width:100%;min-width:0;padding:10px;font-size:16px;color:#122e45}textarea{border:1px solid #bacdd8;border-radius:9px;font:inherit;resize:vertical}form{display:grid;gap:12px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.activity{border-top:1px solid #d8e2e7;padding:14px 0;overflow-wrap:anywhere}.activity:last-child{padding-bottom:0}.activity button{font-size:14px;padding:5px 10px}.activity b{display:block;margin:7px 0}.activity p{white-space:pre-wrap;font-size:14px;color:#476076}
-#bar{width:100%;height:10px;accent-color:#0a675e}#status{color:#08665b;font-weight:600}#summaryLine{margin-top:5px}#future{margin:16px 0}#compare{padding-top:10px;border-top:1px solid #c9d6df}#road a{color:#0a675e}#road small{display:block}#filter{max-width:145px}#road button[hidden],#road [hidden]{display:none}
-@media(max-width:820px){#terms{grid-template-columns:repeat(4,1fr)}#workspace{grid-template-columns:1fr}#road .pair{gap:6px}#terms button{font-size:14px}}
-@media print{#report{overflow-wrap:anywhere}}
+#hero {
+  padding: 20px 0 6px;
+}
+#hero h1 {
+  margin: 0;
+}
+#terms {
+  display: grid;
+  grid-template-columns: repeat(8,1fr);
+  gap: 7px;
+  margin: 14px 0;
+}
+#terms button {
+  padding: 12px 4px;
+  text-align: center;
+  font-size: 16px;
+}
+#terms span {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+}
+#terms button[aria-pressed=true] {
+  box-shadow: none;
+}
+#workspace {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+#workspace label {
+  display: grid;
+  gap: 3px;
+  font-size: 14px;
+  color: var(--muted);
+}
+#workspace :is(input,select),
+textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  font-size: 16px;
+  color: var(--ink);
+}
+textarea {
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  font: inherit;
+  resize: vertical;
+}
+form {
+  display: grid;
+  gap: 12px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+#bar {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--blue);
+}
+#status {
+  color: var(--blue);
+  font-weight: 600;
+}
+#summaryLine {
+  margin-top: 5px;
+}
+#future {
+  margin: 16px 0;
+}
+#compare {
+  padding-top: 10px;
+  border-top: 1px solid var(--edge);
+}
+#road a {
+  color: var(--blue);
+}
+#road small {
+  display: block;
+}
+#filter {
+  max-width: 145px;
+}
+#road button[hidden],
+#road [hidden] {
+  display: none;
+}
+@media(max-width:820px) {
+  #terms {
+    grid-template-columns: repeat(4,1fr);
+  }
+  #workspace {
+    grid-template-columns: 1fr;
+  }
+  #road .pair {
+    gap: 6px;
+  }
+  #terms button {
+    font-size: 14px;
+  }
+}
+@media print {
+  #report {
+    overflow-wrap: anywhere;
+  }
+}
 </style>
 <main>
-<div class=row id=pageTitle><h1 id=screenTitle tabindex=-1>오늘</h1><div id=pageActions></div><div class=row id=termPicker hidden><b>내 학기</b><div id=season aria-label="지금 다니는 학기"><button>1학년 1학기</button><button>1학년 2학기</button></div></div></div>
+<div class=row id=pageTitle><h1 id=screenTitle tabindex=-1>홈</h1><div id=pageActions></div><div class=row id=termPicker hidden><b>내 학기</b><div id=season aria-label="지금 다니는 학기"><button>1학년 1학기</button><button>1학년 2학기</button></div></div></div>
 <style>
-#reach{max-width:990px;margin:18px auto 0;overflow-wrap:anywhere}
-#reach .lead{background:#113950;color:white;border-radius:16px;padding:19px 23px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:15px;align-items:center}
-#reach h2{font-size:21px;line-height:1.35;margin:5px 0}
-#reach .lead small{color:#94e6cf;font-weight:700}
-#reach .lead p{font-size:15px;color:#dceaf1;margin:0;max-width:70ch}
-#reach .lead button{background:#aaefdb;border:0;color:#103d44;padding:11px 16px}
-#reach .lead button:hover{background:#d0fff2}
-#reach .tools{display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px;margin-top:5px}
-#reach .tools button,#reach summary{font-size:14px;color:#34576c;font-weight:600;border:0;background:none;padding:6px 0;cursor:pointer}
-#reach .tools button:hover,#reach summary:hover{text-decoration:underline}
-#reach details{background:white;border-radius:10px;padding:9px 14px;margin-top:5px}
-#reach input{width:auto;max-width:100%}
-#reach .pref{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:10px 0}
-#reach .queue{margin-top:9px;padding:9px 0;border-top:1px solid #d0dee6;font-size:15px}
-#reach .queue button{font-size:14px}
-#reachToast{display:block;color:#076855}
-#reachToast:empty{display:none}
-#reach ~ #startHome{padding-top:15px}
-@media(max-width:650px){#reach .lead{grid-template-columns:1fr;padding:15px;gap:12px}#reach h2{font-size:19px}#reach .lead button{justify-self:start;font-size:15px}#reach .tools{gap:0 12px}#reach{margin-top:10px}}
+#reach {
+  max-width: 990px;
+  margin: 18px auto 0;
+  overflow-wrap: anywhere;
+}
+#reach h2 {
+  font-size: 22px;
+  line-height: 1.35;
+  margin: 5px 0;
+}
+#reach .tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 14px;
+  margin-top: 5px;
+}
+#reach .tools button,
+#reach summary {
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 600;
+  border: 0;
+  background: none;
+  padding: 6px 0;
+  cursor: pointer;
+}
+#reach .tools button:hover,
+#reach summary:hover {
+  text-decoration: underline;
+}
+#reach details {
+  background: white;
+  border-radius: 8px;
+  padding: 9px 14px;
+  margin-top: 5px;
+}
+#reach input {
+  width: auto;
+  max-width: 100%;
+}
+#reach .pref {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  margin: 10px 0;
+}
+#reach .queue {
+  margin-top: 9px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  font-size: 16px;
+}
+#reach .queue button {
+  font-size: 14px;
+}
+#reachToast {
+  display: block;
+  color: var(--blue);
+}
+#reachToast:empty {
+  display: none;
+}
+#reach ~ #startHome {
+  padding-top: 15px;
+}
+@media(max-width:650px) {
+  #reach h2 {
+    font-size: 18px;
+  }
+  #reach .tools {
+    gap: 0 12px;
+  }
+  #reach {
+    margin-top: 10px;
+  }
+}
 </style>
 <aside id=reach aria-label="개인 맞춤 안내">
 <div id=reachMain></div>
@@ -188,65 +478,234 @@
 <div class=pref><button id=remDownload class=primary>일정 파일 받기</button><button id=remCancel>닫기</button></div></dialog>
 </aside>
 <div id=reachTop></div><style>
-#startHome{max-width:990px;margin:auto;padding:30px 0 55px;--teal:#086357;overflow-wrap:anywhere}
-#startHome [hidden],#advanced[hidden],#startHome[hidden]{display:none}
-#startHome h1{margin:6px 0;font-size:clamp(25px,4vw,36px);letter-spacing:-1.2px;line-height:1.25}
-#startHome h2{font-size:23px;letter-spacing:-.7px;line-height:1.35;margin:8px 0 12px}
-#startHome p{color:#425d71;line-height:1.7}
-#startHome .eyebrow{font-size:14px;color:var(--teal);font-weight:750}
-#startHome .sw{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
-#termPicker #season{background:#e2ebef;padding:4px;border-radius:12px}
-#season button{font-size:14px;border:0;background:none;color:#3b5469}
-#season button[aria-pressed=true]{background:white;color:#0a675e;box-shadow:0 1px 4px #102d4514}
-#startHome .layout{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(0,1fr);gap:18px;align-items:start;margin:20px 0}
-#startHome section{margin:0;padding:24px;border-color:#d6e2e8}
-#startHome .sample{background:#edf6f4;color:#114d47;padding:19px;border-radius:12px;white-space:pre-line;margin:15px 0;line-height:1.8;font-weight:600}
-#startHome .answer{display:flex;align-items:center;text-align:left;width:100%;gap:13px;padding:14px;margin:9px 0}
-#startHome .answer span{border-radius:7px;background:#eaf0f4;color:#365069;padding:3px 9px;font-size:14px}
-#startHome .link,#toStart{color:#0a675e;border:none;background:transparent;text-decoration:underline;text-underline-offset:4px;font-size:14px;padding:7px 0}
-#toStart{margin:10px 0 0}
-#startHome .fine{display:block;margin:10px 0;font-size:14px}
-#startHome .guideItem{border-top:1px solid #d6e2e8;padding:15px 0 8px}
-#startHome .guideItem p{font-size:15px;margin:6px 0}
-#startHome .guideItem button{font-size:14px}
-#startHome .rail{display:flex;gap:6px;margin:0 0 22px}
-#startHome .rail i{height:5px;border-radius:5px;background:#e4edf1;flex:1}
-#startHome .rail .on{background:#128777}
-#startHome details{border-top:1px solid #d6e2e8;padding:13px 0}
-#startHome summary{font-weight:650;cursor:pointer}
-#startHome .sw button{min-height:42px}
-#startHome .choiceTitle{display:block;margin:18px 0 8px}
-#startHome #nextWeek{padding:20px 23px}
-#startHome .memoText{white-space:pre-line}
-#startHome #miniStatus{color:#0a675e;display:block;margin:8px 0}
-#startHome #experience:focus{outline:none}
-@media(max-width:760px){#startHome .layout{grid-template-columns:minmax(0,1fr);gap:14px;margin:13px 0}#startHome{padding:18px 0 32px}#startHome section{padding:17px}#startHome h2{font-size:21px}#startHome .sample{padding:14px}#season button{padding:6px 13px}header>div>span{display:none}}
-#startHome{max-width:750px}
-#startHome .layout{display:block;margin:15px 0 20px}
-#startHome .layout section{padding:clamp(17px,4vw,36px)}
-#experience h1{font-size:clamp(23px,4vw,30px);margin:12px 0 16px}
-#experience .answer{font-size:17px;font-weight:600;border:1px solid #b6ccd6;padding:16px}
-#experience .answer:hover{border-color:#10745d}
-#startHome #experience .rail{margin:0 0 16px}
-#startHome #experience .sample{font-weight:500;background:#e8f6f1;padding:16px 20px}
-#startHome #experience .choiceTitle{font-size:18px}
-#startHome #nextWeek{margin:10px 0}
-#startHome .layout #experience{box-shadow:0 5px 20px #19344a08}
-#startHome #weekMore{border-top:0}
-#startHome #weekMore>summary{color:#0a675e}
-#startHome #weekMore section{margin:8px 0}
-#startHome #reachBottom details{border:0;padding:6px 12px}
-#startHome #reachBottom .lead p{color:#dceaf1}
-#startHome #reachBottom .lead h2{font-size:19px}
-#startHome #reachBottom .lead small{color:#94e6cf}
-#startHome #reachBottom #reach{margin:0}
-#startHome #reachBottom summary{font-size:14px}
-#reachTop:not(:empty){max-width:990px;margin:auto}
-#reachTop.guideTop{max-width:750px}
-@media(max-width:550px){#startHome #experience .answer{font-size:16px;padding:12px}#startHome #experience .choiceTitle{font-size:16px}#startHome #experience .sample{margin:12px 0}#termPicker #season button{padding:6px 8px;font-size:13px}#startHome>.row:first-child{gap:5px}}
+#startHome [hidden],
+#advanced[hidden],
+#startHome[hidden] {
+  display: none;
+}
+#startHome h1 {
+  margin: 6px 0;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+#startHome h2 {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  margin: 8px 0 12px;
+}
+#startHome p {
+  color: var(--muted);
+  line-height: 1.7;
+}
+#startHome .eyebrow {
+  font-size: 14px;
+  color: var(--teal);
+  font-weight: 600;
+}
+#startHome .sw {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#startHome .layout {
+  display: grid;
+  grid-template-columns: minmax(0,1.68fr) minmax(0,1fr);
+  gap: 18px;
+  align-items: start;
+  margin: 20px 0;
+}
+#startHome section {
+  margin: 0;
+  padding: 24px;
+  border-color: var(--line);
+}
+#startHome .sample {
+  background: var(--ice);
+  color: var(--ink);
+  padding: 19px;
+  border-radius: 14px;
+  white-space: pre-line;
+  margin: 15px 0;
+  line-height: 1.8;
+  font-weight: 600;
+}
+#startHome .answer {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  gap: 13px;
+  padding: 14px;
+  margin: 9px 0;
+}
+#startHome .answer span {
+  border-radius: 8px;
+  background: var(--ice);
+  color: var(--muted);
+  padding: 3px 9px;
+  font-size: 14px;
+}
+#startHome .link {
+  color: var(--blue);
+  border: none;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 14px;
+  padding: 7px 0;
+}
+#startHome .fine {
+  display: block;
+  margin: 10px 0;
+  font-size: 14px;
+}
+#startHome .guideItem {
+  border-top: 1px solid var(--line);
+  padding: 15px 0 8px;
+}
+#startHome .guideItem p {
+  font-size: 16px;
+  margin: 6px 0;
+}
+#startHome .guideItem button {
+  font-size: 14px;
+}
+#startHome .rail {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 22px;
+}
+#startHome .rail i {
+  height: 5px;
+  border-radius: 8px;
+  background: var(--ice);
+  flex: 1;
+}
+#startHome .rail .on {
+  background: var(--blue);
+}
+#startHome details {
+  border-top: 1px solid var(--line);
+  padding: 13px 0;
+}
+#startHome summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+#startHome .sw button {
+  min-height: 42px;
+}
+#startHome .choiceTitle {
+  display: block;
+  margin: 18px 0 8px;
+}
+#startHome #nextWeek {
+  padding: 20px 23px;
+}
+#startHome .memoText {
+  white-space: pre-line;
+}
+#startHome #miniStatus {
+  color: var(--blue);
+  display: block;
+  margin: 8px 0;
+}
+#startHome #experience:focus {
+  outline: none;
+}
+@media(max-width:760px) {
+  #startHome .layout {
+    grid-template-columns: minmax(0,1fr);
+    gap: 14px;
+    margin: 13px 0;
+  }
+  #startHome section {
+    padding: 17px;
+  }
+  #startHome h2 {
+    font-size: 22px;
+  }
+  #startHome .sample {
+    padding: 14px;
+  }
+}
+#startHome .layout {
+  display: block;
+  margin: 15px 0 20px;
+}
+#startHome .layout section {
+  padding: clamp(17px,4vw,36px);
+}
+#experience h1 {
+  font-size: 22px;
+  margin: 12px 0 16px;
+}
+#experience .answer {
+  font-size: 16px;
+  font-weight: 600;
+  border: 1px solid var(--edge);
+  padding: 16px;
+}
+#experience .answer:hover {
+  border-color: var(--blue);
+}
+#startHome #experience .rail {
+  margin: 0 0 16px;
+}
+#startHome #experience .sample {
+  font-weight: 400;
+  background: var(--ice);
+  padding: 16px 20px;
+}
+#startHome #experience .choiceTitle {
+  font-size: 18px;
+}
+#startHome #nextWeek {
+  margin: 10px 0;
+}
+#startHome .layout #experience {
+  box-shadow: none;
+}
+#startHome #reachBottom details {
+  border: 0;
+  padding: 6px 12px;
+}
+#startHome #reachBottom #reach {
+  margin: 0;
+}
+#startHome #reachBottom summary {
+  font-size: 14px;
+}
+#reachTop:not(:empty) {
+  max-width: 990px;
+  margin: auto;
+}
+#reachTop.guideTop {
+  max-width: 750px;
+}
+@media(max-width:550px) {
+  #startHome #experience .answer {
+    font-size: 16px;
+    padding: 12px;
+  }
+  #startHome #experience .choiceTitle {
+    font-size: 16px;
+  }
+  #startHome #experience .sample {
+    margin: 12px 0;
+  }
+  #startHome>.row:first-child {
+    gap: 5px;
+  }
+}
 </style>
 <div id=startHome>
-<div id=askYear class=strip hidden><b>몇 학번인가요?</b><div class=actions><button>2027학번</button><button>2026학번</button><button>이전 학번</button></div></div>
+<section id=welcome aria-labelledby=welcomeTitle><div class=welcomeText><h1 id=welcomeTitle tabindex=-1>한성대 첫 학기부터<br>졸업까지 짜 보세요</h1>
+<p>입학한 학부를 고르면 들을 수 있는 트랙과 이번 학기 수업을 보여드려요.</p>
+<form id=startBar><label>입학 연도<select id=startYear name=startYear></select></label><label>입학한 학부<select id=startUnit name=startUnit></select></label><label>지금 학기<select id=startTerm name=startTerm><option>1학년 1학기</option><option>1학년 2학기</option></select></label><button class=primary>트랙 고르기</button></form></div><div class=welcomeArt aria-hidden=true></div></section>
 <div id=resumePlan hidden></div><div id=homeGrid><div id=homeLeft>
 <div class=layout><section id=experience tabindex=-1 aria-label="오늘의 체험"></section></div>
 <section id=nextWeek><b>내가 해본 일</b><div id=journey></div></section>
@@ -254,7 +713,7 @@
 
 
 <button id=practiceHome>공대에 왔는데 뭘 할지 모르겠어요</button><div id=journeyTracks></div><details id=homeNotices><summary>일정과 알림</summary><div id=reachBottom></div></details>
-<div class=actions id=homeLinks><button id=planShortcut>학기 계획 →</button></div>
+<div class=actions id=homeLinks><button id=planShortcut>학기 계획 보기</button></div>
 <details id=weekMore><summary>이번 주 메모</summary><section id=schoolSteps></section></details>
 </div></div><button id=toPlan hidden>계획 보기</button>
 <small id=miniStatus role=status></small>
@@ -311,45 +770,199 @@
 
 <div id=advanced hidden><div id=road>
 <style>
-:root{--ink:#112f48;--green:#08665b;--ice:#e2f3ef;--line:#ccdbe2;--paper:#fff}
-body{font-family:"Apple SD Gothic Neo",system-ui,sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-#campus{margin:12px 0 20px;border-block:1px solid var(--line);background:white}
-#barNav{display:flex;flex-wrap:wrap;background:var(--ink);padding:0 10px}
-#barNav a{padding:14px 17px;color:#e0ecf2;border:0;border-radius:0;border-bottom:4px solid transparent;background:transparent}
-#barNav a:is(:hover,[aria-current=page]){border-color:#77dfc9;background:#21455c;color:white}
-#campus [data-view]{padding:20px}
-#campus label,#assignment label{display:grid;gap:4px;min-width:0;font-size:14px;font-weight:600}
-#campus :is(select,input),#assignment select{min-width:0;width:100%;font-size:16px;background:white;font-weight:400}
-.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px;margin:10px 0}
-#campus h2{margin:0 0 6px}#campus h3{margin:14px 0 6px;font-size:17px}
-#campus p{max-width:78ch;font-size:15px}
-#campus small{font-size:14px}#campus summary{cursor:pointer;font-weight:600;padding:9px 0}
-#campus details{border-top:1px solid var(--line);margin:6px 0}
-#campus pre,#reader pre{white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere;font-size:15px;line-height:1.7;font-family:inherit;margin:8px 0}
-#campus .result{border-top:1px solid var(--line);padding:12px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.result>div:first-child{flex:1 1 270px;min-width:0}.result button,.minibtn{font-size:14px;padding:8px 11px}
-#campus .result b{display:block;font-size:17px}
-#campus .strip{padding:10px 13px;background:var(--ice);color:#07554c;margin:12px 0}
-#campus .columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:12px 0}
-#campus .columns>div{padding:12px;border-top:3px solid var(--green);background:#f4f8f9}
-#campus .label{border:0;border-bottom:1px solid;color:#126651;padding:0;background:none;border-radius:0;margin:5px 14px 5px 0;font-size:14px}
-#campus .label:hover{text-decoration:underline}
-#campus .meter{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:10px;border-top:1px solid var(--line);padding:9px 0;align-items:center;font-size:15px}
-#campus progress{accent-color:var(--green);width:100%;max-width:190px}
-#reader{color:var(--ink);width:min(93vw,780px);max-height:82vh;overscroll-behavior:contain;border:0;border-radius:14px;padding:0 22px 22px}
-#reader::backdrop{background:#10263891}#reader .row{position:sticky;top:0;background:white;padding:12px 0}
-#reader a{color:var(--green)}
-#road :is(button,input,select,textarea,summary,a):focus-visible{outline:3px solid #ce7200;outline-offset:2px}
-button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
-.skip{position:fixed;top:-100px;background:white;padding:10px;z-index:4}.skip:focus{top:4px}
-@media(max-width:700px){#campus .columns{grid-template-columns:minmax(0,1fr);gap:10px}#barNav{padding:0}#barNav a{flex:1 1 30%;font-size:14px;padding:10px 3px}#campus [data-view]{padding:13px}.fields{grid-template-columns:minmax(0,1fr)}#campus .meter{grid-template-columns:1fr 1fr}#campus .meter progress{grid-column:1/-1;max-width:none}}
+:root {
+  --ink: var(--ink);
+  --green: var(--blue);
+  --ice: var(--ice);
+  --line: var(--edge);
+  --paper: #fff;
+}
+#campus label,
+#assignment label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+#campus :is(select,input),
+#assignment select {
+  min-width: 0;
+  width: 100%;
+  font-size: 16px;
+  background: white;
+  font-weight: 400;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(190px,100%),1fr));
+  gap: 12px;
+  margin: 10px 0;
+}
+#campus h2 {
+  margin: 0 0 6px;
+}
+#campus h3 {
+  margin: 14px 0 6px;
+  font-size: 16px;
+}
+#campus p {
+  max-width: 78ch;
+  font-size: 16px;
+}
+#campus small {
+  font-size: 14px;
+}
+#campus summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 9px 0;
+}
+#campus details {
+  border-top: 1px solid var(--line);
+  margin: 6px 0;
+}
+#campus pre,
+#reader pre {
+  white-space: pre-wrap;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+  line-height: 1.7;
+  font-family: inherit;
+  margin: 8px 0;
+}
+#campus .result {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.result>div:first-child {
+  flex: 1 1 270px;
+  min-width: 0;
+}
+.result button,
+.minibtn {
+  font-size: 14px;
+  padding: 8px 11px;
+}
+#campus .result b {
+  display: block;
+  font-size: 16px;
+}
+#campus .strip {
+  padding: 10px 13px;
+  background: var(--ice);
+  color: var(--ink);
+  margin: 12px 0;
+}
+#campus .columns {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 22px;
+  margin: 12px 0;
+}
+#campus .columns>div {
+  padding: 12px;
+  border-top: 3px solid var(--green);
+  background: var(--paper);
+}
+#campus .label {
+  border: 0;
+  border-bottom: 1px solid;
+  color: var(--blue);
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  margin: 5px 14px 5px 0;
+  font-size: 14px;
+}
+#campus .label:hover {
+  text-decoration: underline;
+}
+#campus .meter {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding: 9px 0;
+  align-items: center;
+  font-size: 16px;
+}
+#campus progress {
+  accent-color: var(--green);
+  width: 100%;
+  max-width: 190px;
+}
+#reader {
+  color: var(--ink);
+  width: min(93vw,780px);
+  max-height: 82vh;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 14px;
+  padding: 0 22px 22px;
+}
+#reader::backdrop {
+  background: #10263891;
+}
+#reader .row {
+  position: sticky;
+  top: 0;
+  background: white;
+  padding: 12px 0;
+}
+#reader a {
+  color: var(--green);
+}
+#road :is(button,input,select,textarea,summary,a):focus-visible {
+  outline: 3px solid var(--warn);
+  outline-offset: 2px;
+}
+button,
+a,
+summary {
+  touch-action: manipulation;
+}
+#road [id] {
+  scroll-margin-top: 16px;
+}
+.skip {
+  position: fixed;
+  top: -100px;
+  background: white;
+  padding: 10px;
+  z-index: 4;
+}
+.skip:focus {
+  top: 4px;
+}
+@media(max-width:700px) {
+  #campus .columns {
+    grid-template-columns: minmax(0,1fr);
+    gap: 10px;
+  }
+  .fields {
+    grid-template-columns: minmax(0,1fr);
+  }
+  #campus .meter {
+    grid-template-columns: 1fr 1fr;
+  }
+  #campus .meter progress {
+    grid-column: 1/-1;
+    max-width: none;
+  }
+}
 </style>
 <div id=campus>
 
 <div data-view="계획" id=overview><div class=row><div><b id=pairTitle></b><small id=counts></small></div><div class=actions><button id=planIntro>1분 체험</button><button class=primary id=advisorStart>계획 추천받기</button> <button id=choose>전공 선택하기</button><button id=changeTrack hidden>이수 중인 트랙 변경 검토</button></div><div id=ruleAlert role=status></div></div></div>
 <div data-view="교과목" hidden>
 <p class=sourceNote>계획에 담은 뒤 실제 개설과 수강신청은 학교에서 확인하세요.</p>
-<div class=fields><label>과목명 · 과목코드<input id=cq name=cq type=search autocomplete="off" placeholder="예) 데이터마이닝, 교양필수…"></label><label>담을 학기<select id=cterm name=cterm></select></label></div><details id=courseFilters><summary id=filterLabel>필터</summary><div class=fields><label>전공별 보기<select id=cmajor name=cmajor></select></label><label>자료 종류<select id=ctype name=ctype><option>전체 자료</option><option>가이드 필수·기초</option><option>교수진 교과 예시</option><option>캡스톤 분반</option><option>연계전공</option><option>교양필수</option><option>융합교육과정</option><option>Micro Degree</option><option>편람·학부 교육과정</option></select></label><label>개설·권장 학기<select id=offered name=offered><option>전체 학기</option><option>1학기</option><option>2학기</option><option>학기 미표기</option></select></label><label>권장 시기<select id=targetOnly name=targetOnly><option>모든 학년</option><option>담을 학기와 일치</option></select></label></div><button id=clearQuery>전체 보기</button></details>
+<div class=fields><label>과목명이나 과목코드<input id=cq name=cq type=search autocomplete="off" placeholder="예) 데이터마이닝, 교양필수…"></label><label>담을 학기<select id=cterm name=cterm></select></label></div><details id=courseFilters><summary id=filterLabel>필터</summary><div class=fields><label>전공별 보기<select id=cmajor name=cmajor></select></label><label>자료 종류<select id=ctype name=ctype><option>전체 자료</option><option>가이드 필수·기초</option><option>교수진 교과 예시</option><option>캡스톤 분반</option><option>연계전공</option><option>교양필수</option><option>융합교육과정</option><option>Micro Degree</option><option>편람·학부 교육과정</option></select></label><label>개설·권장 학기<select id=offered name=offered><option>전체 학기</option><option>1학기</option><option>2학기</option><option>학기 미표기</option></select></label><label>권장 시기<select id=targetOnly name=targetOnly><option>모든 학년</option><option>담을 학기와 일치</option></select></label></div><button id=clearQuery>전체 보기</button></details>
 <div id=courseIdeas class=actions></div><div class=row><span id=found role=status></span></div><div id=matches></div><button id=more>다음 15개 보기</button>
 </div>
 <div data-view="전공 비교" hidden>
@@ -365,23 +978,34 @@ button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
 <p id=unitHint></p></div>
 <button id=practiceTracks>공대생 체험</button><div id=trackOffers></div><div id=trackPick>
 <div class=row><h3 id=pickTitle tabindex=-1>직접 고르기</h3><button id=backOffers>다른 조합 보기</button></div>
-<div id=trackSteps class=actions><button id=fastPreview class=primary>이번 학기 계획 미리 보기</button><button id=seeConditions>선택 조건 확인</button><button id=seeCareer>수업과 진로 보기</button></div>
-<div class=fields><label>제1트랙 · 주로 배울 분야<select id=first name=first></select></label><label>제2트랙 · 함께 배울 분야<select id=second name=second></select></label></div>
+<div class=fields><label>제1트랙 (주로 배울 분야)<select id=first name=first></select></label><label>제2트랙 (함께 배울 분야)<select id=second name=second></select></label></div>
 <div id=pairMsg role=status></div><details id=morePairs><summary>함께 배울 다른 분야 보기</summary><div id=pairSuggestions></div></details>
-<h3 id=conditionTitle tabindex=-1>이 조합을 신청하려면?</h3><p id=gradeHelp>아직 수업을 듣지 않았다면 성적은 비워 두세요. 아래 과목을 먼저 확인하고, 조건을 못 채울 때를 대비해 다른 트랙도 생각해 두세요.</p>
+</div>
+<div id=planMaker><div class=planStart><label>계획 시작<select id=begin name=begin></select></label><button class=primary id=generate>계획 미리 보기</button></div><div id=pairHint></div></div>
+<div id=preview></div>
+<div id=trackDetail><h3 id=conditionTitle tabindex=-1>이 조합을 신청하려면?</h3><p id=gradeHelp>아직 수업을 듣지 않았다면 성적은 비워 두세요. 아래 과목을 먼저 확인하고, 조건을 못 채울 때를 대비해 다른 트랙도 생각해 두세요.</p>
 <div class=fields id=gradeFields>
-<label>컴퓨터프로그래밍 · CTE0001<select id=CTE0001 name=CTE0001></select></label>
-<label>웹프로그래밍기초 · CTE0002<select id=CTE0002 name=CTE0002></select></label>
+<label>컴퓨터프로그래밍 (CTE0001)<select id=CTE0001 name=CTE0001></select></label>
+<label>웹프로그래밍기초 (CTE0002)<select id=CTE0002 name=CTE0002></select></label>
 <label>창의융합전공설계<select id=selfGrade name=selfGrade><option value="">미확인</option><option>이수 중</option><option>이수 완료</option><option>미이수</option></select></label>
 <label>대신 고를 트랙 (선택)<select id=fallbackTrack name=fallbackTrack></select></label>
 </div>
 <div id=trackCheck aria-live=polite></div>
 <div id=trackCareer tabindex=-1></div>
 <div id=trackImpact></div>
-<p id=saveHint>‘내 계획에 반영’하면 이 브라우저에 조합과 입력한 조건이 저장돼요. 학교 트랙 신청은 따로 해야 해요.</p><label><input type=checkbox id=pinContext name=pinContext> 비교함에 소속·학기·입력 성적도 함께 저장 (이 브라우저와 백업 파일)</label><div class=actions id=trackActions><button id=trackCommit class=primary>내 계획에 반영</button><button id=pairToPlan>이 조합으로 학기 계획 미리 보기 →</button><button id=pinTrack>비교함에 담기</button></div>
-<p id=trackStatus role=status></p><div id=trackPins></div>
-<details><summary>적용한 학교 기준과 예외</summary><div id=trackSources></div><p>2027학년도 1학기 선택 공지와 2026 트랙가이드북 기준입니다. 학사 개편, 추가 선발, 개인별 학점 인정 여부는 학교에 확인하세요. 주야 교차 선택과 실제 수업의 교차 수강은 별개예요.</p></details>
-</div>
+<p id=saveHint>‘내 계획에 반영’하면 이 브라우저에 조합과 입력한 조건이 저장돼요. 학교 트랙 신청은 따로 해야 해요.</p><label><input type=checkbox id=pinContext name=pinContext> 비교함에 소속·학기·입력 성적도 함께 저장 (이 브라우저와 백업 파일)</label><div class=actions id=trackActions><button id=trackCommit>내 계획에 반영</button><button id=pinTrack>비교함에 담기</button></div>
+<details id=bookPanel><summary>수강편람 설정 (개설 학기와 선수과목)</summary>
+<p>2026학년도 융합교과와 1·2학기 캡스톤 편성표, 컴퓨터공학부 이수 과정, 트랙가이드북을 사용합니다. 새 편람은 이 브라우저에 파일로 등록합니다.</p>
+<div class=actions><a target="_blank" rel=noopener href="https://info.hansung.ac.kr/jsp_21/student/kyomu/siganpyo_aui.jsp?viewMode=oc">학교 시간표 조회</a><a target="_blank" rel=noopener href="sources/cse.png">컴퓨터공학부 이수 과정</a><button id=guideRule>필수 선수 근거</button></div>
+<div class=columns><label>1학년 1학기에 대응하는 연도<input type=number id=baseYear name=baseYear min=2010 max=2099></label><label>배치 범위<select id=bookPolicy name=bookPolicy><option value=all>교육과정과 추정 학기 포함</option><option value=strict>해당 연도·학기 편성 기록만</option></select></label></div>
+<small>입학 연도 기준으로 계산합니다. 휴학·편입 시 첫해를 조정하세요. 연속된 두 학기를 한 학년으로 봅니다. 이 설정은 과목 검색과 자동 생성에 적용됩니다.</small>
+<p>학교 자료를 아래 양식의 UTF-8 CSV로 정리해 불러오세요. 여러 필수 선수과목은 | 로 구분합니다. 같은 전공과 과목은 파일의 학기 목록을 우선합니다. 새 파일은 이전에 불러온 목록을 교체합니다.</p>
+<div class=actions><a href="data/offerings.csv" download>CSV 양식 받기</a><button id=clearBook>기본 자료로 복원</button></div>
+<label>개설 목록 불러오기<input type=file id=bookFile name=bookFile accept=".csv,text/csv"></label>
+<div role=status id=bookStatus class=strip></div>
+</details>
+</div><p id=trackStatus role=status></p><div id=trackPins></div>
+<details><summary>적용한 학교 기준과 예외</summary><div id=trackSources></div><button id=pairRules class=label>전공 선택 기준 보기</button><p>2027학년도 1학기 선택 공지와 2026 트랙가이드북 기준입니다. 학사 개편, 추가 선발, 개인별 학점 인정 여부는 학교에 확인하세요. 주야 교차 선택과 실제 수업의 교차 수강은 별개예요.</p></details>
 <details><summary>교과목과 전공별 인증 기준</summary><div id=pairInfo class=columns></div><div id=pairRefs></div></details>
 
 </div>
@@ -392,25 +1016,78 @@ button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
 </div>
 <div data-view="근거 자료" hidden>
 <p class=sourceNote>2026. 12. 21. 수집 기준 · 최신 규정은 학교 원문을 확인하세요.</p>
-<div class=fields><label>문서 제목 · 본문<input id=rq name=rq type=search placeholder="예) 트랙 선택, 장학금, 졸업…" autocomplete="off"></label><label>자료 선택<select id=refChoice name=refChoice></select></label></div><div class=actions id=refTopics></div><div id=refsList></div><small class=archiveLink><a href="../HSP-Library/index.html">작업 폴더의 전체 자료실</a> ↗</small>
+<div class=fields><label>제목이나 본문<input id=rq name=rq type=search placeholder="예) 트랙 선택, 장학금, 졸업…" autocomplete="off"></label><label>자료 선택<select id=refChoice name=refChoice></select></label></div><div class=actions id=refTopics></div><div id=refsList></div><small class=archiveLink><a href="../HSP-Library/index.html">작업 폴더의 전체 자료실</a></small>
 </div>
 <style>
-.actions,#signals{display:flex;flex-wrap:wrap;gap:7px}
-#signals button{border-radius:22px;font-size:14px;padding:6px 13px}
-#signals [aria-pressed=true]{color:white;background:#126651}
-#campus .advgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0}
-#advisor{overflow-wrap:anywhere}
-#ranks>div{background:#f3f7f9;border-top:3px solid #648095;padding:14px;display:flex;flex-direction:column;gap:7px}
-#ranks>div:first-child{border-color:#137364;background:#eef8f5}
-#ranks b{font-size:18px}#ranks .actions{margin-top:auto;padding-top:6px}
-#campus #advisor label.opt{display:flex;align-items:flex-start;gap:9px;padding:7px 0;cursor:pointer}
-#campus #advisor input[type=checkbox]{width:18px;height:18px;accent-color:#126651;flex-shrink:0}
-#preview .stage{border-top:1px solid #d8e2e7;padding:13px 0;break-inside:avoid}
-#preview .stage>strong,#ranks strong{color:#126651}
-#preview .opt span{flex:1}#preview .opt small{display:block;font-weight:400}
-#preview button.label{margin:0 4px}#advisor small{display:block}
-#advisor .strip{white-space:pre-line}
-@media(max-width:740px){#campus .advgrid{grid-template-columns:minmax(0,1fr)}}
+.actions,
+#signals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+#signals button {
+  border-radius: 14px;
+  font-size: 14px;
+  padding: 6px 13px;
+}
+#signals [aria-pressed=true] {
+  color: white;
+  background: var(--blue);
+}
+#campus .advgrid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 12px;
+  margin: 15px 0;
+}
+#advisor,
+#preview {
+  overflow-wrap: anywhere;
+}
+#ranks>div {
+  background: var(--paper);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+#ranks b {
+  font-size: 18px;
+}
+#ranks .actions {
+  margin-top: auto;
+  padding-top: 6px;
+}
+#campus #preview input[type=checkbox] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--blue);
+  flex-shrink: 0;
+}
+#advisor .strip,
+#preview .strip {
+  white-space: pre-line;
+}
+@media(max-width:740px) {
+  #campus .advgrid {
+    grid-template-columns: minmax(0,1fr);
+  }
+}
+#preview .stage {
+  border-top: 1px solid var(--line);
+  padding: 13px 0;
+  break-inside: avoid;
+}
+#preview .stage>strong,
+#ranks strong {
+  color: var(--blue);
+}
+#preview button.label {
+  margin: 0 4px;
+}
+#advisor small {
+  display: block;
+}
 </style>
 <div data-view="맞춤 추천" id=advisor hidden>
 <div class=columns><label>무엇에 관심이 있나요?<input id=job name=job maxlength=48 placeholder="예) 그림, 웹 개발자…" autocomplete="off"></label><label id=scopeField>학부<select id=scope name=scope><option value="">전체 학부·학과</option></select></label></div>
@@ -418,27 +1095,10 @@ button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
 <details id=rankHelp><summary>추천 기준</summary>2026 트랙가이드북의 전공 62개를 비교합니다. 직무와 관심 분야를 관련 검색어로 확장합니다. 웹 개발의 경우 웹공학·웹서버·클라우드 등을 사용합니다. 키워드마다 전공명 5점, 졸업 후 진로 4점, 교과목 3점, 역량 2점 중 가장 높은 항목 하나를 합산합니다. 희망 직무와 직접 일치한 단어는 두 배로 계산합니다. 완료·인정한 전공 과목은 과목당 3점씩 최대 9점입니다. 동점은 가이드북 순서로 표시합니다. 점수는 탐색용이며 선발 가능성을 뜻하지 않습니다. 제1트랙은 입학 모집단위, 제2트랙은 신청 자격과 제한을 따로 확인하세요.</details>
 <button id=rankNow class=primary>전공 찾기</button><div id=fromGuide></div><button id=openPlan class=label>트랙을 이미 골랐어요</button>
 <div id=recentSearch></div><div role=status id=rankNote></div><div class=advgrid id=ranks></div><details id=matchingPairs><summary>관련 트랙 조합 보기</summary><div id=pairOptions></div></details>
-<div id=planMaker><details id=bookPanel><summary>수강편람 · 개설 학기와 선수과목 설정</summary>
-<p>2026학년도 융합교과와 1·2학기 캡스톤 편성표, 컴퓨터공학부 이수 과정, 트랙가이드북을 사용합니다. 새 편람은 이 브라우저에 파일로 등록합니다.</p>
-<div class=actions><a target="_blank" rel=noopener href="https://info.hansung.ac.kr/jsp_21/student/kyomu/siganpyo_aui.jsp?viewMode=oc">학교 시간표 조회 ↗</a><a target="_blank" rel=noopener href="sources/cse.png">컴퓨터공학부 이수 과정 ↗</a><button id=guideRule>필수 선수 근거</button></div>
-<div class=columns><label>1학년 1학기에 대응하는 연도<input type=number id=baseYear name=baseYear min=2010 max=2099></label><label>배치 범위<select id=bookPolicy name=bookPolicy><option value=all>교육과정과 추정 학기 포함</option><option value=strict>해당 연도·학기 편성 기록만</option></select></label></div>
-<small>입학 연도 기준으로 계산합니다. 휴학·편입 시 첫해를 조정하세요. 연속된 두 학기를 한 학년으로 봅니다. 이 설정은 과목 검색과 자동 생성에 적용됩니다.</small>
-<p>학교 자료를 아래 양식의 UTF-8 CSV로 정리해 불러오세요. 여러 필수 선수과목은 | 로 구분합니다. 같은 전공과 과목은 파일의 학기 목록을 우선합니다. 새 파일은 이전에 불러온 목록을 교체합니다.</p>
-<div class=actions><a href="data/offerings.csv" download>CSV 양식 받기</a><button id=clearBook>기본 자료로 복원</button></div>
-<label>개설 목록 불러오기<input type=file id=bookFile name=bookFile accept=".csv,text/csv"></label>
-<div role=status id=bookStatus class=strip></div>
-</details>
-
-<div class=row><h3 aria-level=2>전공별 학기 계획 미리 보기</h3><button id=pairRules class=label>전공 선택 기준 보기 ↗</button></div>
-
-<div class=advgrid><label>제1트랙 후보<select id=majorA name=majorA></select></label><label>제2트랙 후보<select id=majorB name=majorB></select></label><label>계획 시작<select id=begin name=begin></select></label></div>
-<div id=pairHint></div>
-<button class=primary id=generate>학기별 계획 미리 보기 →</button>
-</div><div id=preview></div>
 </div>
 
 </div>
-<dialog id=reader aria-label="학교 자료"><div class=row><a id=original target=_blank rel=noopener hidden>원본 PDF 열기 ↗</a><a id=official target=_blank rel=noopener>학교 원문 ↗</a><button id=closeDoc>닫기</button></div><h2 id=docTitle></h2><pre id=docText></pre></dialog>
+<dialog id=reader aria-label="학교 자료"><div class=row><a id=original target=_blank rel=noopener hidden>원본 PDF 열기</a><a id=official target=_blank rel=noopener>학교 원문</a><button id=closeDoc>닫기</button></div><h2 id=docTitle></h2><pre id=docText></pre></dialog>
 <div id=plannerBody><section class=common><div class=row><b id=track></b><span id=summaryLine></span></div><progress id=bar aria-label="전체 활동 완료율" max=1 value=0></progress></section>
 <small id=termKey hidden>학기별 활동 수 · 진한 파랑은 완료</small><div id=terms aria-label="학기 선택"></div><button id=laterYears class=label aria-expanded=false>3·4학년 보기</button>
 <div id=workspace><section><div class=row><h2 id=semester tabindex=-1></h2><small id=termCredits></small><select id=filter name=filter aria-label="활동 유형 필터"><option>전체 유형</option></select></div>
@@ -451,7 +1111,7 @@ button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
 <div class=row><button class=primary id=commit>활동 추가</button><button type=button id=cancel hidden>수정 취소</button></div>
 </form></section></div>
 <details id=visionMore><summary>졸업 후 5년 계획</summary><section id=future><label for=vision><b>졸업 후 5년 계획</b></label><textarea id=vision name=vision rows=3 maxlength=2000 placeholder="첫 직무, 배우고 싶은 기술, 5년 뒤 도전할 일을 적어 보세요."></textarea><small>현재 브라우저에만 저장됩니다. 다른 기기에서는 백업 파일을 불러오세요. 학번·연락처 등 개인정보는 입력하지 마세요.</small></section>
-</details></div></div><details id=demoMore><summary>예시로 살펴보기 · 두 전공의 시간표 비교</summary><div id=compare>
+</details></div></div><details id=demoMore><summary>두 전공의 시간표 비교 예시</summary><p class=demoNote><small>비교 예시의 시간·분반·포인트·학생 이력은 시연용 가정입니다. 과목명은 2026 트랙가이드북 PDF 106·108·112쪽을 참고했습니다. 실제 개설 및 졸업 인정 여부는 별도 확인이 필요합니다. 비교 예시 점수와 직접 기록한 활동 합계는 별도입니다.</small></p><div id=compare>
 <div class=row><h1>가상 예시 · 웹공학과 함께 선택할 전공</h1><button id=reset>비교 예시 초기화</button></div>
 <p>두 계획의 공통 과목은 유지하고, 달라지는 활동만 비교해 보세요.</p>
 <section class=row><label>관심 분야<select id=goal name=goal><option>서비스 데이터 분석</option><option>모바일 앱 개발</option></select></label><label>이번 학기 취득 점수<input type=number id=points name=points min=0 max=200 step=1 value=180></label><button id=change aria-pressed=false>수업시간 변경 재현</button></section>
@@ -459,22 +1119,11 @@ button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
 <div id=cards class=grid></div>
 <div aria-live=polite id=feedback></div>
 <section><div class=row><h2 id=rep></h2><button id=print class=primary>상담표 인쇄 · PDF 저장</button></div><div id=summary></div></section>
-</div><footer>비교 예시의 시간·분반·포인트·학생 이력은 시연용 가정입니다. 과목명은 2026 트랙가이드북 PDF 106·108·112쪽을 참고했습니다. 실제 개설 및 졸업 인정 여부는 별도 확인이 필요합니다. 비교 예시 점수와 직접 기록한 활동 합계는 별도입니다.<br><a href="https://www.hansung.ac.kr/hansung/6213/subview.do">전공트랙제도</a>　<a href="https://www.hansung.ac.kr/hansung/6220/subview.do">비교과 포인트 기준</a>　<a href="https://www.hansung.ac.kr/bbs/hansung/2165/223155/artclView.do">트랙가이드</a></footer></details></div></main><style>:root {
-  --nav: 224px;
-  --ink: #18334a;
-  --line: #d9e3e6;
-  --green: #086858;
-  --ice: #e9f6f1;
-}
-[hidden] {
+</div></details></div></main><footer id=siteFoot><div class=bar><div><b>내다부기</b><p>한성대 신입생을 위한 학기 계획 도구</p></div>
+<nav aria-label="학교 바로가기"><b>학교 바로가기</b><a href="https://www.hansung.ac.kr/" target="_blank" rel=noopener>한성대학교 홈페이지</a><a href="https://info.hansung.ac.kr/jsp_21/student/kyomu/siganpyo_aui.jsp?viewMode=oc" target="_blank" rel=noopener>수업 시간표</a><a href="https://www.hansung.ac.kr/hansung/6213/subview.do" target="_blank" rel=noopener>전공트랙제도</a><a href="https://www.hansung.ac.kr/hansung/6220/subview.do" target="_blank" rel=noopener>비교과 포인트</a><a href="https://www.hansung.ac.kr/bbs/hansung/2165/223155/artclView.do" target="_blank" rel=noopener>트랙가이드북</a></nav>
+<div><b>이용 안내</b><p>학교 공식 서비스가 아니에요. 수강신청과 졸업 판정은 학교에서 확인하세요.</p><p>기록은 서버로 보내지 않고 이 브라우저에만 저장해요.</p><a href="https://github.com/Hansung-E-Advisior/naedabugi-app" target="_blank" rel=noopener>소스 보기 (GitHub)</a></div></div></footer><style>[hidden] {
   display: none !important;
 }
-body {
-  background: #f5f7f8;
-  color: var(--ink);
-  letter-spacing: -0.02em;
-}
-body,
 button,
 input,
 select,
@@ -482,8 +1131,7 @@ textarea {
   font-family: "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
 }
 button {
-  transition:
-    background-color 0.12s,
+  transition: background-color 0.12s,
     border-color 0.12s;
 }
 button:disabled {
@@ -495,135 +1143,11 @@ select:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 summary:focus-visible {
-  outline: 3px solid #df9328;
+  outline: 3px solid var(--sun);
   outline-offset: 2px;
 }
-#sidebar {
-  position: fixed;
-  inset: 0 auto 0 0;
-  width: var(--nav);
-  background: #102f45;
-  color: #e5f1f0;
-  display: flex;
-  flex-direction: column;
-  overflow: auto;
-  padding: 0 16px;
-  z-index: 3;
-}
-#sidebar > div {
-  width: 100%;
-  margin: 0;
-  padding: 0;
-}
-#sidebar .brand {
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  gap: 11px;
-  padding: 34px 6px 38px;
-}
-.brand b {
-  color: white;
-  letter-spacing: -0.04em;
-  line-height: 1.16;
-}
-.brand small {
-  font-size: 13px;
-  color: #95dbcd;
-  display: block;
-  margin-top: 5px;
-  letter-spacing: 0.04em;
-}
-#siteNav,
-#sidebar #barNav {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 5px;
-  padding: 0;
-  background: transparent;
-  flex-wrap: nowrap;
-}
-#sidebar #siteNav a {
-  text-decoration: none;
-  letter-spacing: normal;
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  text-align: left;
-  font-weight: 500;
-  font-size: 16px;
-  padding: 12px 15px;
-  border: 0;
-  border-radius: 9px;
-  background: none;
-  color: #d0e2eb;
-  flex: none;
-}
-#sidebar #siteNav a:hover {
-  background: #214255;
-  color: white;
-}
-#sidebar #siteNav [aria-current="page"] {
-  background: #c2f2df;
-  color: #103f3a;
-  font-weight: 750;
-}
-#sidebar #siteNav a {
-  transition: none;
-}
-#sidebar #fileTools {
-  margin-top: auto;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  padding: 28px 2px 23px;
-}
-#fileTools small,
 #planPrint {
   grid-column: 1/-1;
-}
-#fileTools small {
-  color: #c5d9df;
-  font-size: 13px;
-  padding: 6px 0;
-}
-#fileTools button {
-  border: 1px solid #476072;
-  background: none;
-  color: #ecf5f8;
-  padding: 7px 4px;
-  font-size: 14px;
-  font-weight: 500;
-}
-#fileTools button:hover {
-  background: #25495f;
-}
-main {
-  width: auto;
-  max-width: 1340px;
-  margin: 0 0 0 var(--nav);
-  padding: 34px clamp(22px, 4vw, 68px) 80px;
-}
-#pageTitle {
-  margin: 0 0 22px;
-}
-#screenTitle {
-  margin: 0;
-  font-size: 30px;
-  line-height: 1.35;
-  letter-spacing: -1.3px;
-  outline: 0;
-}
-#pageActions small {
-  font-weight: 600;
-  font-size: 15px;
-}
-#pageActions button {
-  color: #086858;
-  background: transparent;
-  border: 0;
-  font-size: 15px;
 }
 #reachTop {
   display: none;
@@ -633,17 +1157,8 @@ main #startHome {
   margin: 0;
   padding: 0;
 }
-#homeGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(306px, 1fr);
-  gap: 22px;
-  align-items: start;
-}
 #homeGrid .layout {
   margin: 0;
-}
-#homeGrid #experience {
-  padding: clamp(21px, 2.35vw, 36px);
 }
 #homeGrid .sceneCover {
   position: relative;
@@ -651,13 +1166,13 @@ main #startHome {
   margin: 15px 0 0;
   padding: 22px 23px 74px;
   overflow: hidden;
-  background: #e7f5ef;
+  background: var(--ice);
   border-radius: 14px 14px 0 0;
 }
 #homeGrid .sceneCover h2 {
   max-width: 82%;
-  font-size: clamp(22px, 2.1vw, 30px);
-  letter-spacing: -0.045em;
+  font-size: 22px;
+  letter-spacing: -0.02em;
   line-height: 1.3;
   margin: 0;
 }
@@ -670,9 +1185,9 @@ main #startHome {
   z-index: -1;
 }
 #homeGrid .sceneCover + .sample {
-  background: #e7f5ef;
+  background: var(--ice);
   margin: 0 0 22px;
-  border-top: 1px solid #c9e8df;
+  border-top: 1px solid var(--edge);
   border-radius: 0 0 14px 14px;
   font-size: 16px;
   padding: 13px 23px;
@@ -685,74 +1200,29 @@ main #startHome {
 #experience .row:last-child {
   margin-top: 17px;
 }
-#homeGrid #homeRight {
-  display: grid;
-  gap: 14px;
-}
-#homeRight > .row {
-  padding: 0 3px;
-}
-#homeRight #reach .lead {
-  display: block;
-  background: #163e51;
-  padding: 22px;
-}
-#homeRight #reach .lead h2 {
-  font-size: 21px;
-  margin: 9px 0;
-}
-#homeRight #reach .lead button {
-  margin-top: 14px;
-}
 #homeRight #reach .tools {
   gap: 3px 9px;
   justify-content: space-between;
 }
 #homeRight #reach .tools button {
-  font-size: 13px;
+  font-size: 14px;
 }
-#homeRight #reachOptions,
-#homeRight #weekMore {
+#homeRight #reachOptions {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 14px;
   background: white;
   padding: 9px 16px;
-}
-#homeRight #schoolSteps {
-  border: none;
-  padding: 6px 0;
-}
-#homeRight #weekMore summary {
-  font-size: 15px;
-}
-#homeLinks {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-#homeLinks button {
-  padding: 11px 5px;
-  font-size: 14px;
 }
 #homeLeft #nextWeek {
   margin: 16px 0;
 }
-#road #campus {
-  margin: 0;
-  border-radius: 16px;
-  border: 1px solid var(--line);
-  overflow: clip;
-}
-#campus [data-view] {
-  padding: clamp(19px, 2.3vw, 32px);
-}
 #campus [data-view] > h2,
 #campus [data-view] > .row h2 {
-  font-size: 23px;
-  letter-spacing: -0.04em;
+  font-size: 22px;
+  letter-spacing: -0.02em;
 }
 #campus [data-view] > p {
-  color: #486175;
+  color: var(--muted);
   margin-bottom: 20px;
 }
 #campus .fields {
@@ -765,11 +1235,11 @@ main #startHome {
 #entry input {
   min-height: 43px;
   padding: 9px 10px;
-  border-color: #b9ccd4;
+  border-color: var(--edge);
 }
 #campus .fields label,
 #campus .advgrid label {
-  color: #3f586a;
+  color: var(--muted);
 }
 #campus .result {
   padding: 15px 0;
@@ -779,18 +1249,18 @@ main #startHome {
   margin-top: 3px;
 }
 #matches .result > button:last-child {
-  color: #006450;
-  background: #f0faf6;
-  border-color: #a9d4c7;
+  color: var(--ink);
+  background: var(--ice);
+  border-color: var(--edge);
 }
 #matches .result > button:last-child:hover {
-  background: #c2f2df;
+  background: var(--ice);
 }
 #campus #gradNext,
 #fromGuide:not(:empty) {
-  background: #eff6f5;
+  background: var(--ice);
   padding: 13px 16px;
-  border-radius: 10px;
+  border-radius: 8px;
   margin: 14px 0;
 }
 #fromGuide button {
@@ -811,20 +1281,8 @@ main #startHome {
 #campus #bookPanel {
   margin: 13px 0;
 }
-#campus #overview {
-  padding: 19px 23px;
-}
 #overview #counts {
   margin-top: 4px;
-}
-#campus #overview #pairTitle {
-  font-size: 18px;
-}
-#plannerBody > .common {
-  padding: 15px 21px;
-  margin: 15px 0;
-  color: #16493f;
-  background: #e2f2ed;
 }
 #plannerBody #terms button {
   padding: 11px 2px;
@@ -842,30 +1300,6 @@ main #startHome {
 #workspace #addButtons {
   margin: 13px 0 19px;
 }
-#workspace #activities > p {
-  background: #f1f6f8;
-  border-radius: 10px;
-  padding: 22px;
-  color: #435d71;
-}
-#workspace .activity .row {
-  justify-content: flex-start;
-}
-#workspace .activity .row button:last-child {
-  margin-left: auto;
-  color: #944332;
-  border: 0;
-}
-#workspace .activity b {
-  margin: 5px 0;
-}
-#workspace .activity p {
-  font-size: 15px;
-  color: #446075;
-}
-#workspace #edit {
-  border-top: 3px solid var(--green);
-}
 #future {
   margin: 0;
   padding: 0;
@@ -877,7 +1311,7 @@ main #startHome {
 #visionMore,
 #demoMore {
   padding: 16px 20px;
-  border-radius: 12px;
+  border-radius: 14px;
   border: 1px solid var(--line);
   background: white;
   margin-top: 16px;
@@ -895,38 +1329,12 @@ main #startHome {
 #reader {
   max-width: min(850px, 94vw);
 }
-@media (min-width: 1600px) {
-  main {
-    margin-inline: auto;
-    padding-left: calc(var(--nav) + 20px);
-    max-width: 1530px;
-  }
-}
 @media (max-width: 1150px) {
-  :root {
-    --nav: 186px;
-  }
-  #sidebar {
-    padding-inline: 10px;
-  }
-  #sidebar .brand b {
-    font-size: 19px;
-  }
-  main {
-    padding: 24px;
-  }
-  #homeGrid {
-    gap: 15px;
-    grid-template-columns: minmax(0, 1.5fr) minmax(282px, 1fr);
-  }
   #plannerBody #terms {
     grid-template-columns: repeat(4, 1fr);
   }
 }
 @media (max-width: 940px) {
-  #homeGrid {
-    grid-template-columns: 1fr;
-  }
   #workspace.writing {
     grid-template-columns: 1fr;
   }
@@ -938,79 +1346,19 @@ main #startHome {
   }
 }
 @media (max-width: 740px) {
-  #sidebar {
-    position: static;
-    width: 100%;
-    padding: 12px;
-    display: block;
-  }
-  #sidebar .brand {
-    padding: 0 0 12px;
-  }
-  #sidebar #siteNav {
-    display: flex;
-    flex-flow: row wrap;
-  }
-  #sidebar #barNav {
-    display: contents;
-  }
-  #sidebar #siteNav a {
-    font-size: 14px;
-    padding: 6px;
-    order: 0;
-    gap: 5px;
-  }
-  #sidebar #siteNav svg {
-    width: 16px;
-  }
-  #sidebar #fileTools {
-    display: flex;
-    flex-wrap: wrap;
-    padding: 10px 0 0;
-  }
-  #fileTools small:first-child {
-    display: none;
-  }
-  #fileTools button {
-    padding: 4px 7px;
-    font-size: 12px;
-  }
-  main {
-    margin: 0;
-    padding: 14px;
-  }
-  #screenTitle {
-    font-size: 23px;
-  }
-  #pageTitle {
-    margin-bottom: 12px;
-  }
   #homeGrid .sceneCover h2 {
     max-width: 100%;
-  }
-  #homeGrid #experience {
-    padding: 14px;
   }
   #plannerBody #terms {
     grid-template-columns: repeat(2, 1fr);
   }
-  #homeRight #reach .lead {
-    padding: 15px;
-  }
 }
-@media print {
-  #sidebar,
-  main {
-    display: none;
-  }
-}
-
 #campus #courseShelf {
-  background: #eff6f5;
+  background: var(--ice);
   padding: 10px 14px;
   margin-block: 16px;
   gap: 12px;
-  border-radius: 10px;
+  border-radius: 8px;
   justify-content: flex-start;
 }
 #campus #courseShelf label {
@@ -1022,7 +1370,7 @@ main #startHome {
 #campus #courseShelf #found {
   flex: 1 1 190px;
   font-size: 14px;
-  color: #285463;
+  color: var(--blue);
 }
 #campus .result > .label {
   margin-inline-end: 5px;
@@ -1030,19 +1378,16 @@ main #startHome {
 #campus #ruleAlert:empty {
   display: none;
 }
-#campus #overview .row > div:first-child {
-  flex: 1 1 290px;
-}
 #campus #planMaker > h3,
 #campus #planMaker > .row h3 {
-  font-size: 21px;
+  font-size: 22px;
   margin-top: 8px;
 }
 #campus #preview .stage {
   padding: 18px 0;
 }
 #campus #preview .stage:nth-child(even) {
-  background: #f8fbfa;
+  background: var(--paper);
 }
 #campus #preview .stage {
   padding-inline: 14px;
@@ -1054,7 +1399,7 @@ main #startHome {
   margin-inline-start: 0;
 }
 #campus #preview label.opt:has(input:not(:checked)) {
-  color: #607180;
+  color: var(--muted);
 }
 #campus #preview .stage .opt:has(input:not(:checked)) span {
   text-decoration: line-through;
@@ -1076,17 +1421,16 @@ main #startHome {
   padding-bottom: 96px;
 }
 #homeGrid #experience > .row > .eyebrow {
-  font-size: 15px;
+  font-size: 16px;
 }
 #startHome .whyAsk {
-  font-size: 15px;
+  font-size: 16px;
   margin: 14px 0 8px;
 }
 #homeGrid #experience .sceneCover + .sample {
   margin-bottom: 10px;
 }
 #experience .nextActions,
-.receipt,
 #courseIdeas,
 .brief {
   display: flex;
@@ -1098,8 +1442,8 @@ main #startHome {
   margin: 12px 0 18px;
 }
 #experience .nextActions .outline {
-  color: #075f52;
-  border-color: #97cbbb;
+  color: var(--blue);
+  border-color: var(--edge);
 }
 #experience .nextActions .link {
   margin: 0 6px;
@@ -1112,7 +1456,7 @@ main #startHome {
 }
 #experience .finishTip {
   padding: 12px;
-  background: #f2f6f8;
+  background: var(--paper);
 }
 #experience .finishTip b {
   display: block;
@@ -1124,28 +1468,13 @@ main #startHome {
   padding: 6px 11px;
   color: var(--green);
   font-size: 14px;
-  border-radius: 16px;
+  border-radius: 14px;
 }
 #matches .result > button:disabled {
-  color: #365469;
-  background: #f1f4f6;
-  border-color: #e1e7eb;
+  color: var(--muted);
+  background: var(--ice);
+  border-color: var(--line);
   opacity: 1;
-}
-#campus #preview .draftIntro,
-.receipt {
-  background: #e5f6ef;
-  padding: 15px 18px;
-  border-radius: 12px;
-  color: #16493f;
-  margin: 10px 0;
-}
-#campus #preview .draftIntro p {
-  margin: 3px 0;
-}
-#campus .receipt {
-  justify-content: space-between;
-  margin: 14px 0 0;
 }
 #campus #preview .draftTitle h3 {
   font-size: 22px;
@@ -1158,53 +1487,22 @@ main #startHome {
   scroll-margin-top: 22px;
 }
 #preview .stage .opt:has(input:checked) {
-  border-left: 3px solid #c2eadf;
   padding-left: 10px;
 }
 #campus #preview .opt {
   padding-left: 13px;
 }
-#preview .opt span {
-  line-height: 1.7;
-}
-#workspace .activity {
-  position: relative;
-}
-#workspace .activity > small {
-  padding-right: 112px;
-}
-#workspace .activity .markDone {
-  position: absolute;
-  top: 12px;
-  right: 0;
-  color: var(--green);
-}
 #gradNext.newbie ~ #progressList progress {
   opacity: 0.5;
 }
 #gradNext.newbie ~ #progressList .meter small {
-  color: #456276;
+  color: var(--muted);
 }
-#journeyTracks {
-  background: #fff;
-  padding: 19px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-}
-#journeyTracks p {
-  font-size: 15px;
-  margin: 7px 0;
-}
-#journeyTracks small {
-  display: block;
-  margin-bottom: 12px;
-}
-#journeyTracks button,
 #trackSuggestions button {
   color: var(--green);
 }
 #trackSettings {
-  background: #f1f6f6;
+  background: var(--ice);
   padding: 12px 18px;
   border-radius: 14px;
 }
@@ -1218,13 +1516,13 @@ main #startHome {
 }
 #trackSettings p {
   margin: 6px 0;
-  color: #466478;
+  color: var(--muted);
 }
 #trackPick {
   padding-top: 12px;
 }
 #trackPick h3 {
-  font-size: 20px;
+  font-size: 18px;
 }
 #pairSuggestions button,
 #trackSources a,
@@ -1245,17 +1543,17 @@ main #startHome {
 }
 .ruleBad,
 .ruleInfo {
-  background: #eaf6f1;
+  background: var(--ice);
   padding: 14px 18px;
-  color: #145c51;
-  font-size: 15px;
+  color: var(--blue);
+  font-size: 16px;
   line-height: 1.65;
-  border-radius: 10px;
+  border-radius: 8px;
   margin: 14px 0;
 }
 .ruleBad {
-  background: #fff0dc;
-  color: #82410c;
+  background: var(--warn-bg);
+  color: var(--warn);
 }
 .ruleBad button,
 .ruleInfo button {
@@ -1281,9 +1579,9 @@ main #startHome {
   gap: 14px;
 }
 .pinGrid > div {
-  background: #eff6f5;
+  background: var(--ice);
   padding: 16px;
-  border-radius: 12px;
+  border-radius: 14px;
 }
 .pinGrid small {
   display: block;
@@ -1331,7 +1629,7 @@ main #startHome {
 }
 #campus #extraTitle {
   font-size: 14px;
-  color: #086357;
+  color: var(--blue);
 }
 #trackOffers,
 #trackCareer,
@@ -1377,12 +1675,11 @@ main #startHome {
 }
 #campus #pairMsg {
   font-size: 14px;
-  color: #456174;
+  color: var(--muted);
 }
 #campus #preview .stage .opt small {
   line-height: 1.6;
 }
-
 #campus #preview:not(:empty) {
   padding-top: 18px;
   scroll-margin-top: 0;
@@ -1401,15 +1698,9 @@ main #startHome {
     display: none !important;
   }
 }
-#recordTools {
-  margin-top: auto;
-  padding: 12px;
-  font-size: 14px;
-}
-#recordTools summary,
 #laterTerms summary {
   cursor: pointer;
-  font-weight: 650;
+  font-weight: 600;
 }
 #resumePlan:not([hidden]) {
   display: flex;
@@ -1418,42 +1709,31 @@ main #startHome {
   flex-wrap: wrap;
   gap: 10px;
   padding: 14px 18px;
-  background: #e0f3eb;
-  border-radius: 16px;
+  background: var(--ice);
+  border-radius: 14px;
   margin-bottom: 16px;
 }
 #laterTerms {
   margin: 16px 0;
   padding: 16px;
-  background: #f3f7fa;
+  background: var(--ice);
   border-radius: 14px;
 }
 .altStart {
   display: block;
   margin-top: 16px;
-  color: #465d70;
+  color: var(--muted);
   font-size: 14px;
 }
 #campus #draftStatus {
   display: block;
   margin-bottom: 12px;
-  color: #895307;
-}
-#homeNotices {
-  margin: 16px 0;
-}
-#homeNotices summary {
-  cursor: pointer;
-  font-weight: 600;
-  color: #39556b;
-}
-#homeNotices[open] summary {
-  margin-bottom: 10px;
+  color: var(--warn);
 }
 #matches .result strong {
   display: block;
-  color: #0d695b;
-  font-size: 13px;
+  color: var(--blue);
+  font-size: 14px;
 }
 #matches .result a {
   font-size: 14px;
@@ -1472,21 +1752,13 @@ main #startHome {
 #homeGrid #experience .answer,
 #experience .nextActions button,
 #campus .result button,
-#pageActions button,
 #resumePlan button {
   min-height: 44px;
 }
-#pageActions {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  flex-wrap: wrap;
-}
 #campus .courseFeedback {
-  background: #e5f5ee;
-  color: #123c36;
+  background: var(--ice);
+  color: var(--ink);
   margin-top: 12px;
-  border-left: 4px solid #107866;
   padding: 14px 16px;
   border-radius: 8px;
 }
@@ -1494,29 +1766,24 @@ main #startHome {
   margin: 10px 8px 0 0;
 }
 #campus .courseFeedback button:first-of-type {
-  background: #075f54;
+  background: var(--blue);
   color: white;
 }
-#activities .activity:focus,
 #courseShelf:focus,
 .courseFeedback:focus {
-  outline: 3px solid #047568;
+  outline: 3px solid var(--blue);
   outline-offset: 3px;
   scroll-margin: 14px;
 }
-#activities .activity:focus {
-  background: #e7f7f0;
-}
 #campus :is(button, summary, input, select, textarea, a):focus-visible,
 #startHome :is(button, summary, textarea, a):focus-visible {
-  outline: 3px solid #00665a;
+  outline: 3px solid var(--blue);
   outline-offset: 3px;
   box-shadow: 0 0 0 3px white;
 }
-#sidebar :focus-visible,
 #reachMain :focus-visible {
   outline: 3px solid white;
-  box-shadow: 0 0 0 3px #003937;
+  box-shadow: 0 0 0 3px var(--ink);
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -1528,19 +1795,19 @@ main #startHome {
   }
 }
 #campus .courseFeedback.needsCheck {
-  background: #fff3dc;
-  color: #703c06;
-  border-color: #a75609;
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-color: var(--warn);
 }
 #homeGrid #experience .rail i {
   min-width: 0;
 }
 #homeGrid #experience .answer:hover {
-  border-color: #0d7563;
-  background: #edf9f5;
+  border-color: var(--blue);
+  background: var(--ice);
 }
 #homeGrid #experience .answer:active {
-  background: #d5f2e7;
+  background: var(--ice);
 }
 #startHome .counselAdvice,
 #startHome .skipAlternative,
@@ -1548,7 +1815,7 @@ main #startHome {
   padding: 15px 18px;
   margin: 14px 0;
   background: var(--ice);
-  border-radius: 12px;
+  border-radius: 14px;
   color: var(--ink);
 }
 #resumePlan > div {
@@ -1581,14 +1848,13 @@ main #startHome {
 }
 #amountHelp:not(:empty) {
   display: block;
-  color: #86420b;
-  font-weight: 640;
+  color: var(--warn);
+  font-weight: 600;
 }
 #matches .sameSource button,
 #resumePlan button {
   margin: 5px 7px 0 0;
 }
-
 #refsList .refQuestions,
 #refsList .refLinks {
   display: grid;
@@ -1605,9 +1871,9 @@ main #startHome {
   padding: 12px 16px;
 }
 #refsList .refQuestions button {
-  background: #eef4ff;
-  color: #1f49a5;
-  font-weight: 700;
+  background: var(--ice);
+  color: var(--deep);
+  font-weight: 600;
 }
 #refsList .label {
   display: inline-block;
@@ -1620,7 +1886,6 @@ main #startHome {
 #refsList .strip button {
   margin: 4px;
 }
-
 #experience .skipAlternative {
   display: flex;
   flex-wrap: wrap;
@@ -1632,7 +1897,7 @@ main #startHome {
   margin: 0;
 }
 #ranks > div:focus-visible {
-  outline: 3px solid #2451cb;
+  outline: 3px solid var(--blue);
   outline-offset: 3px;
 }
 #ranks > div {
@@ -1643,7 +1908,7 @@ main #startHome {
 }
 #courseIdeas summary {
   cursor: pointer;
-  color: #2348a3;
+  color: var(--deep);
   font-weight: 600;
 }
 #courseIdeas .refLinks {
@@ -1658,173 +1923,16 @@ main #startHome {
   display: none;
 }
 @media screen and (min-width: 941px) {
-  :root {
-    --nav: clamp(195px, 16vw, 248px);
-    --ink: #182945;
-    --green: #2c51bd;
-    --line: #dbe2ee;
-    --ice: #edf3ff;
-    --blue: #3056cb;
-    --muted: #53647e;
-    --paper: #f4f6fb;
-    --shadow: 0 3px 9px #1f336007, 0 10px 30px #1f336004;
-  }
-  body {
-    background: var(--paper);
-    color: var(--ink);
-    font-family:
-      Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
-    letter-spacing: -0.022em;
-    line-height: 1.6;
-    font-size: 16px;
-  }
-  main {
-    margin: 0 0 0 var(--nav);
-    padding: 32px clamp(26px, 3.65vw, 74px) 72px;
-    max-width: 1420px;
-  }
-  @media (min-width: 1670px) {
-    main {
-      margin-left: calc(var(--nav) + (100vw - var(--nav) - 1420px) / 2);
-    }
-  }
-  #sidebar {
-    background: white;
-    border-right: 1px solid var(--line);
-    color: var(--ink);
-    padding: 0 clamp(12px, 1.2vw, 22px) 22px;
-  }
-  #sidebar .brand {
-    padding: 32px 10px 34px;
-    gap: 12px;
-  }
-  #sidebar .brand b {
-    color: #142644;
-    font-size: 23px;
-    font-weight: 850;
-    letter-spacing: -0.055em;
-  }
-  #sidebar .brand small {
-    font: 600 12px/1.3 system-ui;
-    color: #516589;
-    letter-spacing: 0.04em;
-    margin-top: 3px;
-  }
-  .brand path:nth-child(1) {
-    fill: #6b94ff;
-  }
-  .brand path:nth-child(2) {
-    fill: var(--blue);
-  }
-  .brand path:nth-child(3) {
-    stroke: #ff9651;
-  }
-  #sidebar #siteNav a {
-    color: #485a76;
-    font-weight: 600;
-    min-height: 48px;
-    padding: 11px 15px;
-    gap: 14px;
-    letter-spacing: -0.025em;
-    border-radius: 11px;
-  }
-  #sidebar #siteNav a:hover,
-  #sidebar #fileTools button:hover {
-    background: #f1f5ff;
-    color: #203d9d;
-  }
-  #sidebar #siteNav a[aria-current="page"] {
-    background: #e7eeff;
-    color: #244ec6;
-    font-weight: 780;
-  }
-  #sidebar #siteNav a[aria-current="page"] svg {
-    stroke-width: 2.1;
-  }
-  #barNav a:nth-child(3),
-  #barNav a:nth-child(6) {
-    position: relative;
-    margin-top: 24px;
-  }
-  #barNav a:nth-child(3):before,
-  #barNav a:nth-child(6):before {
-    content: "";
-    position: absolute;
-    height: 1px;
-    top: -15px;
-    inset-inline: 12px;
-    background: #e7ebf3;
-  }
-  #sidebar #recordTools {
-    padding: 16px 4px 0;
-    border-top: 1px solid #e6eaf1;
-    color: var(--muted);
-  }
-  #sidebar #recordTools summary {
-    font-size: 14px;
-    padding: 7px;
-  }
-  #sidebar #fileTools {
-    padding: 6px;
-    gap: 7px;
-  }
-  #sidebar #fileTools small {
-    color: var(--muted);
-    font-size: 13px;
-  }
-  #fileTools small:first-of-type {
-    display: none;
-  }
-  #sidebar #fileTools button {
-    color: #344866;
-    background: white;
-    border-color: var(--line);
-    border-radius: 8px;
-    padding: 8px 3px;
-    font-size: 14px;
-  }
-  #sidebar :focus-visible,
   main :is(button, summary, select, textarea, input, a):focus-visible {
-    outline: 3px solid #254bc4 !important;
+    outline: 3px solid var(--blue) !important;
     outline-offset: 3px;
     box-shadow: 0 0 0 3px white !important;
-  }
-  #pageTitle {
-    margin-bottom: 24px;
-    min-height: 46px;
-  }
-  #screenTitle {
-    color: #172945;
-    font-size: 31px;
-    letter-spacing: -0.055em;
-    font-weight: 820;
-  }
-  #pageActions button,
-  #pageActions small {
-    color: #465979;
-    font-size: 15px;
-    font-weight: 600;
-  }
-  #pageActions small {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-  }
-  body[data-screen="today"] #pageActions small:before {
-    content: "";
-    width: 19px;
-    height: 19px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23576c92' stroke-width='1.8' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4m8-4v4'/%3E%3C/svg%3E");
-  }
-  #pageActions button:hover {
-    color: var(--blue);
-    background: #e8efff;
   }
   main h2,
   main h3,
   main b,
   main strong {
-    letter-spacing: -0.035em;
+    letter-spacing: -0.02em;
   }
   main p,
   main small,
@@ -1839,14 +1947,14 @@ main #startHome {
   }
   #campus h2,
   #workspace h2 {
-    font-size: 24px;
+    font-size: 22px;
     line-height: 1.35;
-    font-weight: 780;
+    font-weight: 800;
     color: var(--ink);
     margin: 0;
   }
   #campus h3 {
-    font-size: 20px;
+    font-size: 18px;
     color: var(--ink);
   }
   #campus [data-view] > p:first-of-type {
@@ -1856,22 +1964,22 @@ main #startHome {
   }
   main :is(button, select, input, textarea) {
     font-family: inherit;
-    letter-spacing: -0.018em;
+    letter-spacing: -0.02em;
   }
   main button,
   #campus button,
   #startHome button {
-    color: #334768;
-    border-color: #d3ddec;
-    border-radius: 10px;
-    font-weight: 650;
+    color: var(--ink);
+    border-color: var(--line);
+    border-radius: 8px;
+    font-weight: 600;
   }
   main button:hover:not(:disabled),
   #campus button:hover:not(:disabled),
   #startHome button:hover:not(:disabled) {
-    color: #1f47bb;
-    border-color: #94aff8;
-    background-color: #f1f5ff;
+    color: var(--blue);
+    border-color: var(--edge);
+    background-color: var(--ice);
   }
   main .primary,
   #campus button.primary,
@@ -1881,13 +1989,13 @@ main #startHome {
     background: var(--blue);
     border-color: var(--blue);
     color: white;
-    box-shadow: 0 2px 4px #1f3da31a;
+    box-shadow: none;
     padding: 11px 18px;
   }
   main button.primary:hover:not(:disabled),
   #campus button.primary:hover:not(:disabled),
   #startHome button.primary:hover:not(:disabled) {
-    background: #2043af;
+    background: var(--blue);
     color: white;
   }
   main a,
@@ -1895,23 +2003,23 @@ main #startHome {
   #startHome .link,
   #campus summary,
   main summary {
-    color: #2a50b8;
+    color: var(--blue);
     text-underline-offset: 4px;
   }
   #campus :is(select, input:not([type="checkbox"])),
   #plannerBody :is(select, input:not([type="checkbox"])),
   main textarea {
-    border: 1px solid #ccd6e6;
-    border-radius: 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
     background-color: white;
-    color: #263c5e;
+    color: var(--ink);
     min-height: 46px;
-    box-shadow: 0 1px 2px #324b7406;
+    box-shadow: none;
     padding-inline: 12px;
-    font-size: 15px;
+    font-size: 16px;
   }
   main input::placeholder {
-    color: #6a7991;
+    color: var(--muted);
   }
   main input[type="checkbox"] {
     accent-color: var(--blue);
@@ -1919,27 +2027,14 @@ main #startHome {
   #campus label,
   #campus .fields label,
   #campus .advgrid label {
-    color: #394e70;
-    font-size: 15px;
+    color: var(--muted);
+    font-size: 16px;
     font-weight: 600;
   }
   #campus .fields,
   #campus .columns,
   #campus .advgrid {
     gap: 16px;
-  }
-  #campus [data-view],
-  #plannerBody section,
-  #homeGrid #experience,
-  #homeGrid #nextWeek,
-  #homeRight #journeyTracks {
-    background: white;
-    border: 1px solid #dfe5f0;
-    border-radius: 19px;
-    box-shadow: var(--shadow);
-  }
-  #campus [data-view] {
-    padding: clamp(22px, 2.25vw, 36px);
   }
   #campus .strip,
   #campus .ruleInfo,
@@ -1948,45 +2043,38 @@ main #startHome {
   #campus #trackSettings,
   #campus #fromGuide:not(:empty),
   #resumePlan:not([hidden]) {
-    color: #203f83;
-    background: #eef3ff;
-    border-radius: 13px;
-    border-color: #d3dff9;
-  }
-  #homeGrid {
-    grid-template-columns: minmax(0, 1.8fr) minmax(310px, 1fr);
-    gap: clamp(18px, 2vw, 32px);
-  }
-  #homeGrid #experience {
-    padding: clamp(20px, 2vw, 32px);
+    color: var(--deep);
+    background: var(--ice);
+    border-radius: 14px;
+    border-color: var(--line);
   }
   #homeGrid #experience .rail {
     margin: 0 0 15px;
   }
   #homeGrid #experience .rail i {
     height: 5px;
-    border-radius: 4px;
-    background: #e5eaf4;
+    border-radius: 8px;
+    background: var(--ice);
   }
   #homeGrid #experience .rail i.on {
-    background: #436be3;
+    background: var(--blue);
   }
   #homeGrid #experience > .row > .eyebrow {
-    color: #2853c4;
-    font-size: 15px;
+    color: var(--blue);
+    font-size: 16px;
   }
   #homeGrid .sceneCover {
-    background: #e6eeff;
-    border-radius: 15px 15px 0 0;
+    background: var(--ice);
+    border-radius: 14px 14px 0 0;
     padding: 24px 26px 36px;
     min-height: clamp(153px, 12vw, 200px);
     display: flex;
     align-items: center;
   }
   #homeGrid .sceneCover h2 {
-    color: #172f64;
-    font-weight: 810;
-    font-size: clamp(24px, 2.1vw, 34px);
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 22px;
     max-width: 52%;
     line-height: 1.32;
     text-wrap: balance;
@@ -2003,40 +2091,40 @@ main #startHome {
     z-index: -1;
   }
   #homeGrid #experience .sceneCover + .sample {
-    background: #f2f6ff;
+    background: var(--ice);
     border: none;
-    color: #30497c;
+    color: var(--deep);
     padding: 14px 24px;
     margin-bottom: 18px;
     border-radius: 0 0 14px 14px;
   }
   #homeGrid #experience .sample {
-    background: #edf3ff;
-    color: #263f74;
+    background: var(--ice);
+    color: var(--deep);
   }
   #homeGrid #experience .choiceTitle {
-    font-size: 20px;
-    letter-spacing: -0.04em;
+    font-size: 18px;
+    letter-spacing: -0.02em;
     color: var(--ink);
   }
   #homeGrid #experience .answer {
-    color: #223654;
+    color: var(--ink);
     background: white;
-    border: 1.5px solid #d9e1ef;
-    font-size: 17px;
+    border: 1.5px solid var(--line);
+    font-size: 16px;
     padding: 13px 16px;
     min-height: 57px;
     display: flex;
     align-items: center;
     gap: 13px;
-    border-radius: 12px;
+    border-radius: 14px;
   }
   #homeGrid #experience .answer span {
-    background: #edf2ff;
-    color: #2c53c3;
+    background: var(--ice);
+    color: var(--blue);
     display: inline-grid;
     place-items: center;
-    border-radius: 9px;
+    border-radius: 8px;
     width: 32px;
     height: 32px;
     margin: 0;
@@ -2044,7 +2132,7 @@ main #startHome {
   }
   #homeGrid #experience .answer:after {
     content: "";
-    border: solid #879abc;
+    border: solid var(--edge);
     border-width: 2px 2px 0 0;
     transform: rotate(45deg);
     width: 7px;
@@ -2053,106 +2141,23 @@ main #startHome {
     flex: none;
   }
   #homeGrid #experience .answer:hover {
-    border-color: #5277e3;
-    color: #2144a1;
-    background: #f5f8ff;
+    border-color: var(--blue);
+    color: var(--deep);
+    background: var(--paper);
   }
   #homeGrid #experience .answer:hover span {
     background: var(--blue);
     color: white;
   }
-  #homeGrid #homeRight {
-    gap: 15px;
-  }
-  #homeRight > .row {
-    padding: 2px 0;
-  }
-  #termPicker #season {
-    background: #e3e9f4;
-    border-radius: 11px;
-  }
-  #termPicker #season button {
-    color: #4c5f80;
-    padding: 9px 12px;
-  }
-  #termPicker #season button[aria-pressed="true"] {
-    color: #234fc9;
-    background: white;
-    box-shadow: 0 1px 5px #1029511a;
-  }
-  #homeRight .altStart {
-    font-size: 15px;
-    color: #526583;
-    margin: 10px 0 -5px;
-  }
-  #homeRight #journeyTracks {
-    padding: 24px;
-    border-radius: 16px;
-  }
-  #homeRight #journeyTracks > b:first-child {
-    color: #192f54;
-    font-size: 21px;
-  }
-  #homeRight #journeyTracks small {
-    color: #465c7e;
-  }
-  #homeRight #journeyTracks button {
-    background: #eaf0ff;
-    color: #244cc3;
-    border: 0;
-    margin-top: 14px;
-    padding: 12px 16px;
-  }
-  #homeRight #journeyTracks button:hover {
-    background: #d9e5ff;
-  }
-  #homeRight #homeLinks {
-    margin: 0;
-    gap: 10px;
-  }
-  #homeRight #homeLinks button {
-    background: white;
-    border-color: #dce3ef;
-    color: #2b4d99;
-    padding: 13px 5px;
-  }
-  #homeRight #weekMore,
-  #homeRight #homeNotices {
-    background: white;
-    border: 1px solid #dde4ef;
-    border-radius: 13px;
-    margin: 0;
-    padding: 14px 17px;
-  }
-  #homeRight #weekMore > summary,
-  #homeRight #homeNotices > summary {
-    font-size: 15px;
-    color: #30476d;
-    font-weight: 650;
-  }
-  #homeRight #reach .lead {
-    background: #213d77;
-    padding: 20px;
-  }
-  #homeRight #reach .lead :is(h2, p, small) {
-    color: white;
-  }
-  #homeRight #reach .lead button {
-    background: #ecf2ff;
-    color: #1c3f8c;
-  }
   #homeRight #reach .tools button {
-    color: #38527c;
+    color: var(--muted);
   }
   #startHome > #miniStatus + details {
     margin-top: 18px;
-    border-color: #dce4f1;
+    border-color: var(--line);
   }
 }
 @media screen and (min-width: 941px) {
-  #sidebar #siteNav a {
-    text-decoration: none;
-  }
   #homeGrid .sceneCover {
     min-height: clamp(156px, 12.5vw, 213px);
   }
@@ -2161,35 +2166,8 @@ main #startHome {
     object-fit: contain;
     object-position: bottom right;
   }
-  #homeGrid #journeyTracks > b:first-child {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  #journeyTracks > b:first-child:before {
-    content: "";
-    flex: none;
-    width: 39px;
-    height: 39px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23eaf0ff'/%3E%3Cpath d='M20 7v26' stroke='%23203976' stroke-width='2.3'/%3E%3Cpath d='M11 10h17l4 4-4 4H11z' fill='%23466cda'/%3E%3Cpath d='M28 21H11l-4 4 4 4h17z' fill='%23ffad55'/%3E%3C/svg%3E");
-  }
-  #homeRight #journeyTracks button {
-    margin-top: 5px;
-  }
-  #homeRight #journeyTracks small {
-    padding: 12px 0;
-    border-block: 1px solid #e6eaf3;
-  }
-  #homeGrid #homeRight #reach .lead button:hover {
-    color: #132d80;
-  }
-  #homeRight details summary::marker,
   #refsList summary::marker {
-    color: #647db5;
-  }
-  #homeRight #homeLinks button:hover {
-    border-color: #93abed;
-    background: #f8faff;
+    color: var(--muted);
   }
   #campus #trackSettings {
     padding: 21px 24px;
@@ -2204,11 +2182,11 @@ main #startHome {
   #campus #matchingPairs b,
   #preview .stage > strong,
   #campus #ranks strong {
-    color: #274a9e;
+    color: var(--deep);
   }
   #campus #trackPick {
     margin-top: 25px;
-    border-top: 1px solid #e2e8f2;
+    border-top: 1px solid var(--line);
   }
   #campus #trackOffers:not(:empty) {
     margin-top: 22px;
@@ -2218,20 +2196,20 @@ main #startHome {
   }
   #campus .pinGrid > div,
   #campus #ranks > div {
-    background: #f7f9ff;
-    border: 1px solid #dce5f8;
+    background: var(--paper);
+    border: 1px solid var(--line);
     padding: 20px;
     border-radius: 14px;
   }
   #campus .pinGrid > div:hover,
   #campus #ranks > div:hover {
-    border-color: #95ace9;
+    border-color: var(--edge);
   }
   #campus .pinGrid button,
   #campus #ranks .actions button {
-    color: #2447a9;
+    color: var(--blue);
     background: white;
-    border-color: #cbdaf8;
+    border-color: var(--line);
   }
   #campus #trackActions,
   #campus #trackSteps {
@@ -2262,7 +2240,7 @@ main #startHome {
     margin-top: 4px;
   }
   #campus #advisor label.opt:has(:checked) {
-    background: #f1f5ff;
+    background: var(--ice);
   }
   #campus #advisor > .actions:first-of-type,
   #campus #fromGuide:not(:empty) {
@@ -2288,27 +2266,27 @@ main #startHome {
   #campus #signals button,
   #campus #courseIdeas button,
   #campus #refTopics button {
-    border-radius: 24px;
-    font-size: 15px;
+    border-radius: 14px;
+    font-size: 16px;
     padding: 8px 15px;
     line-height: 1.4;
     background: white;
-    color: #394e6b;
-    border: 1px solid #d3ddeb;
+    color: var(--muted);
+    border: 1px solid var(--line);
   }
   #campus #signals button:hover,
   #campus #courseIdeas button:hover,
   #campus #refTopics button:hover {
-    background: #f1f5ff;
-    color: #254fbe;
-    border-color: #829eea;
+    background: var(--ice);
+    color: var(--blue);
+    border-color: var(--edge);
   }
   #campus #signals [aria-pressed="true"],
   #campus #signals [aria-pressed="true"]:hover {
-    color: #1e45af;
-    background: #e9efff;
-    border-color: #4971df;
-    box-shadow: inset 0 0 0 1px #4971df;
+    color: var(--blue);
+    background: var(--ice);
+    border-color: var(--blue);
+    box-shadow: inset 0 0 0 1px var(--blue);
   }
   #campus #signals [aria-pressed="true"]:before {
     content: "✓";
@@ -2322,9 +2300,9 @@ main #startHome {
   #campus #planMaker {
     margin-top: 30px;
     padding: 24px;
-    background: #f5f8fe;
-    border: 1px solid #e1e8f7;
-    border-radius: 15px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
   }
   #campus #planMaker h3 {
     margin: 0;
@@ -2360,7 +2338,7 @@ main #startHome {
   }
   #campus #courseIdeas > b {
     flex-basis: 100%;
-    font-size: 15px;
+    font-size: 16px;
   }
   #campus #courseIdeas small {
     margin-inline: 10px 2px;
@@ -2371,71 +2349,61 @@ main #startHome {
   #campus #matches .result {
     padding: 21px 12px;
     gap: 14px;
-    border-color: #e0e6ef;
+    border-color: var(--line);
     align-items: center;
   }
   #campus #matches .result:hover {
-    background: #f9fbff;
+    background: var(--paper);
   }
   #campus #matches .result b {
-    font-size: 20px;
+    font-size: 18px;
     margin: 4px 0;
   }
   #campus #matches .result strong {
     font-size: 14px;
-    color: #3057b6;
+    color: var(--blue);
   }
   #campus #matches .result > div:first-child {
     min-width: 0;
   }
   #campus #matches .result small {
-    font-size: 15px;
+    font-size: 16px;
   }
   #campus #matches .result a,
   #campus #matches .label {
     font-size: 14px;
-    color: #3256b1;
+    color: var(--blue);
   }
   #campus #matches .result .addCourseRow {
-    background: #eaf0ff;
-    color: #244dc1;
-    border: 1px solid #cad8ff;
+    background: var(--ice);
+    color: var(--blue);
+    border: 1px solid var(--line);
     padding: 10px 17px;
-    font-size: 15px;
+    font-size: 16px;
   }
   #campus #matches .result .addCourseRow:hover:not(:disabled) {
     color: white;
     background: var(--blue);
   }
   #campus #matches .result .addCourseRow:disabled {
-    background: #eef3f9;
-    color: #425676;
+    background: var(--ice);
+    color: var(--muted);
     opacity: 1;
     border-color: transparent;
   }
   #campus #matches .courseFeedback {
-    background: #eaf5ef;
-    border-color: #238264;
+    background: var(--ice);
+    border-color: var(--blue);
   }
   #campus #matches .courseFeedback.needsCheck {
-    background: #fff4dc;
-    border-color: #be6e0a;
-  }
-  #campus #overview {
-    padding: 24px;
-  }
-  #plannerBody > .common {
-    background: #213d7c;
-    color: white;
-    border: none;
-    padding: 22px 26px;
-    margin: 20px 0 18px;
+    background: var(--warn-bg);
+    border-color: var(--warn);
   }
   #plannerBody > .common b {
-    font-size: 19px;
+    font-size: 18px;
   }
   #plannerBody > .common small {
-    color: #dce8ff;
+    color: var(--ice);
   }
   #plannerBody > .common progress,
   #progressList progress {
@@ -2445,77 +2413,53 @@ main #startHome {
     border: none;
     overflow: hidden;
     border-radius: 8px;
-    background: #e5ebf6;
-    accent-color: #436edd;
+    background: var(--ice);
+    accent-color: var(--blue);
   }
   #plannerBody > .common progress {
     margin: 14px 0 10px;
   }
   #plannerBody > .common progress::-webkit-progress-bar {
-    background: #dfe7f6;
+    background: var(--ice);
   }
   #plannerBody > .common progress::-webkit-progress-value {
-    background: #315bcc;
+    background: var(--blue);
   }
   #progressList progress::-webkit-progress-bar {
-    background: #e8eef8;
+    background: var(--ice);
   }
   #progressList progress::-webkit-progress-value {
-    background: #436edd;
+    background: var(--blue);
   }
   #plannerBody #terms {
     gap: 9px;
     margin-bottom: 18px;
   }
   #plannerBody #terms button {
-    border-radius: 12px;
+    border-radius: 14px;
     border: 1px solid var(--line);
-    color: #435576;
+    color: var(--muted);
     box-shadow: none;
-    font-size: 15px;
+    font-size: 16px;
     background: white;
     padding: 13px 4px;
   }
   #plannerBody #terms button span {
-    font-size: 13px;
-    color: #586a87;
-    font-weight: 500;
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 400;
   }
   #plannerBody #terms button[aria-pressed="true"] {
-    color: #2248ac;
-    background: #e9f0ff;
+    color: var(--blue);
+    background: var(--ice);
     border-color: var(--blue);
     box-shadow: inset 0 0 0 1px var(--blue);
   }
   #plannerBody #terms button[aria-pressed="true"] span {
-    color: #2a50b4;
+    color: var(--blue);
   }
   #plannerBody #terms button:hover {
-    border-color: #5879d0;
-  }
-  #plannerBody #activities > p {
-    background: #f8faff;
-    border: 1px dashed #c3d2ed;
-    text-align: center;
-    padding: 30px 16px;
-  }
-  #plannerBody #activities .activity {
-    border-radius: 12px;
-    padding: 18px 20px;
-    border: 1px solid var(--line);
-    margin-top: 12px;
-  }
-  #plannerBody #activities .activity:focus {
-    background: #f2f6ff;
-    outline-color: #3b62ca;
-  }
-  #plannerBody #activities .activity b {
-    font-size: 19px;
-  }
-  #plannerBody #activities .markDone {
-    background: #ecf2ff;
-    color: #244cb2;
-    border-color: #c6d6f9;
+    border-color: var(--blue);
   }
   #campus #gradNext {
     padding: 18px 20px;
@@ -2523,8 +2467,7 @@ main #startHome {
   }
   #campus #progressList .meter {
     display: grid;
-    grid-template-columns:
-      minmax(105px, 1.2fr) minmax(86px, 1fr) minmax(120px, 2fr)
+    grid-template-columns: minmax(105px, 1.2fr) minmax(86px, 1fr) minmax(120px, 2fr)
       minmax(108px, 1fr);
     padding: 17px 12px;
     align-items: center;
@@ -2532,17 +2475,17 @@ main #startHome {
     font-variant-numeric: tabular-nums;
   }
   #campus #progressList .meter small {
-    color: #2750ad;
-    font-weight: 650;
-    font-size: 15px;
+    color: var(--blue);
+    font-weight: 600;
+    font-size: 16px;
     text-align: right;
   }
   #campus #progressList .meter span {
-    color: #566985;
-    font-size: 15px;
+    color: var(--muted);
+    font-size: 16px;
   }
   #campus #progressList .meter:hover {
-    background: #f9fbff;
+    background: var(--paper);
   }
   #campus #progressList .strip {
     margin: 22px 0 12px;
@@ -2566,15 +2509,15 @@ main #startHome {
     padding: 0;
     margin: 0;
     border: none;
-    border-bottom: 1px solid #e1e7f1;
+    border-bottom: 1px solid var(--line);
   }
   #campus #refsList details[open] {
     padding: 0 18px 16px;
-    background: #f6f9ff;
+    background: var(--paper);
   }
   #campus #refsList details[open] summary {
     padding-inline: 0;
-    color: #224cb6;
+    color: var(--blue);
   }
   #campus #refsList summary {
     display: flex;
@@ -2582,15 +2525,15 @@ main #startHome {
     gap: 14px;
     min-height: 58px;
     padding: 13px 12px;
-    font-weight: 640;
-    color: #2d415e;
+    font-weight: 600;
+    color: var(--ink);
     list-style: none;
   }
   #refsList summary::-webkit-details-marker {
     display: none;
   }
   #refsList summary:hover {
-    background: #f5f8ff;
+    background: var(--paper);
   }
   #refsList summary:before {
     content: "";
@@ -2607,16 +2550,16 @@ main #startHome {
     height: 7px;
     flex: none;
     transform: rotate(45deg);
-    border: solid #6b80a8;
+    border: solid var(--muted);
     border-width: 0 2px 2px 0;
   }
   #refsList [open] summary:after {
     transform: rotate(225deg);
   }
   #reader {
-    border: 1px solid #cad5eb;
-    border-radius: 20px;
-    box-shadow: 0 25px 80px #112a5440;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: none;
     padding: 26px;
   }
   #reader::backdrop {
@@ -2629,10 +2572,8 @@ main #startHome {
     white-space: pre-wrap;
   }
   @media (prefers-reduced-motion: no-preference) {
-    main button,
-    #sidebar #siteNav a {
-      transition:
-        color 0.14s,
+    main button {
+      transition: color 0.14s,
         background-color 0.14s,
         border-color 0.14s,
         box-shadow 0.14s;
@@ -2648,33 +2589,26 @@ main #startHome {
   }
   #campus #matchingPairs .pinGrid > div p {
     margin: 2px 0 8px;
-    font-size: 15px;
+    font-size: 16px;
   }
   #campus #matchingPairs .pinGrid > div > button:last-child {
     margin-top: auto;
   }
-  #campus #preview .draftIntro {
-    background: #eff4ff;
-    color: #25488f;
-  }
   #campus #preview .stage:nth-child(even) {
     background: white;
-  }
-  #campus #preview .stage .opt:has(input:checked) {
-    border-left: 3px solid #6485e1;
   }
   #campus #preview .opt:has(input:not(:checked)) span {
     text-decoration: none;
   }
   #campus #preview label.opt:has(input:not(:checked)) {
-    color: #364b6f;
+    color: var(--muted);
   }
   #campus #preview label.opt:hover {
-    background: #f4f7fe;
+    background: var(--paper);
   }
   #campus #preview #laterTerms {
     padding: 20px;
-    background: #f7f9ff;
+    background: var(--paper);
   }
   #campus #preview #laterTerms .stage {
     padding-inline: 15px;
@@ -2692,23 +2626,14 @@ main #startHome {
   }
   #campus .primary:disabled,
   #campus button.primary:disabled {
-    background: #e5eaf3;
-    color: #4e5c75;
+    background: var(--ice);
+    color: var(--muted);
     opacity: 1;
-    border-color: #e5eaf3;
+    border-color: var(--line);
     box-shadow: none;
   }
 }
 @media screen and (min-width: 941px) and (max-height: 790px) {
-  main {
-    padding-top: 20px;
-  }
-  #pageTitle {
-    margin-bottom: 16px;
-  }
-  #homeGrid #experience {
-    padding-block: 20px;
-  }
   #homeGrid .sceneCover {
     min-height: 143px;
   }
@@ -2724,28 +2649,23 @@ main #startHome {
     margin-top: 12px;
   }
 }
-
-#practiceHome,
 #practiceTracks {
-  background: #ecf7f4;
-  color: #10614e;
-  border: 1px solid #baded6;
-  font-weight: 700;
+  background: var(--ice);
+  color: var(--blue);
+  border: 1px solid var(--edge);
+  font-weight: 600;
   padding: 12px 15px;
   margin: 4px 0 12px;
-  border-radius: 12px;
-}
-#practiceHome {
-  width: 100%;
+  border-radius: 14px;
 }
 #practiceDialog {
   width: min(660px, 88vw);
   max-height: 94vh;
   padding: 26px 30px;
   border: 0;
-  border-radius: 22px;
-  color: #192f50;
-  box-shadow: 0 16px 75px #0c224332;
+  border-radius: 14px;
+  color: var(--ink);
+  box-shadow: none;
   line-height: 1.6;
   word-break: keep-all;
 }
@@ -2754,7 +2674,7 @@ main #startHome {
 }
 #practiceDialog h2 {
   margin: 20px 0 10px;
-  font-size: 24px;
+  font-size: 22px;
   outline: none;
 }
 #practiceDialog h3 {
@@ -2763,12 +2683,12 @@ main #startHome {
 #practiceDialog button {
   margin: 4px 4px 4px 0;
   padding: 11px 14px;
-  border-radius: 12px;
-  font-weight: 650;
+  border-radius: 14px;
+  font-weight: 600;
 }
 #practiceDialog button[aria-pressed="true"],
 #practiceDialog .primary {
-  background: #244ec4;
+  background: var(--blue);
   color: white;
 }
 #practiceDialog .row,
@@ -2780,7 +2700,7 @@ main #startHome {
 }
 #practiceDialog .row {
   justify-content: space-between;
-  color: #345487;
+  color: var(--deep);
 }
 .practiceGrid {
   display: grid;
@@ -2792,8 +2712,8 @@ main #startHome {
   border-radius: 14px;
   margin: 16px 0;
   padding: 16px;
-  background: #eff5ff;
-  color: #123672;
+  background: var(--ice);
+  color: var(--ink);
 }
 #practiceDialog details {
   margin-top: 16px;
@@ -2802,15 +2722,15 @@ main #startHome {
   transition: none;
 }
 #practiceDialog button:focus-visible {
-  outline: 3px solid #1d5fca;
+  outline: 3px solid var(--blue);
   outline-offset: 2px;
 }
 #practiceDialog button:hover {
-  border-color: #2963c0;
+  border-color: var(--blue);
 }
 #practiceDialog .practiceChart {
   padding: 12px 16px;
-  background: #f3f7fc;
+  background: var(--ice);
   border-radius: 14px;
   margin: 14px 0;
 }
@@ -2820,18 +2740,17 @@ main #startHome {
   gap: 14px;
   align-items: center;
   padding: 4px 0;
-  font-size: 15px;
+  font-size: 16px;
   font-variant-numeric: tabular-nums;
 }
 .practiceChart i {
   height: 12px;
-  border-radius: 5px;
-  background: #466dde;
+  border-radius: 8px;
+  background: var(--blue);
 }
 .practiceChart b {
   text-align: right;
 }
-
 /* Short first views. Keep the same controls on small screens. */
 #campus
   #signals:not(.expanded)
@@ -2840,7 +2759,7 @@ main #startHome {
 }
 #campus #signals button:last-child {
   border: none;
-  color: #284eae;
+  color: var(--blue);
   background: transparent;
 }
 #campus .rankReasons,
@@ -2850,20 +2769,20 @@ main #startHome {
 #campus .rankReasons summary,
 #campus .courseAbout summary,
 #homeGrid .sceneHint summary {
-  color: #415875;
+  color: var(--muted);
   cursor: pointer;
   font-size: 14px;
   font-weight: 600;
 }
 #campus #ranks .rankLead {
   line-height: 1.55;
-  font-size: 15px;
-  color: #354962;
+  font-size: 16px;
+  color: var(--ink);
   margin: 10px 0;
 }
 #campus #ranks .rankWarning {
-  color: #864410;
-  font-weight: 650;
+  color: var(--warn);
+  font-weight: 600;
 }
 #campus #ranks .actions {
   margin-top: auto;
@@ -2892,11 +2811,7 @@ main #startHome {
   margin-top: 0;
 }
 #homeGrid #experience .sceneCover {
-  border-radius: 16px;
-}
-#termPicker {
-  justify-content: flex-end;
-  gap: 12px;
+  border-radius: 14px;
 }
 #homeGrid #experience .sceneHint {
   max-width: 100%;
@@ -2912,35 +2827,8 @@ main #startHome {
   padding: 9px 0;
 }
 @media (min-width: 941px) {
-  body {
-    background: #f7f9fc;
-  }
-  body[data-screen="today"] #pageTitle,
-  body[data-screen="today"] main #startHome {
-    max-width: 830px;
-    margin-inline: auto;
-  }
-  body[data-screen="today"] #pageTitle {
-    margin-bottom: 22px;
-  }
-  body[data-screen="today"] #pageActions {
-    display: none;
-  }
-  #termPicker b {
-    font-size: 14px;
-    color: #53647c;
-  }
-  #homeGrid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-  }
   #homeGrid #homeLeft .layout {
     margin: 0;
-  }
-  #homeGrid #experience {
-    border: 1px solid #e1e7f0;
-    box-shadow: 0 6px 24px #293e6206;
-    padding: 28px 32px 16px;
   }
   #homeGrid #experience .rail {
     display: none;
@@ -2952,10 +2840,10 @@ main #startHome {
     min-height: 175px;
     margin: 16px 0 24px;
     padding: 24px 32px;
-    background: #ebf1ff;
+    background: var(--ice);
   }
   #homeGrid .sceneCover h2 {
-    font-size: 30px;
+    font-size: 32px;
     max-width: 48%;
     margin: 0;
   }
@@ -2963,95 +2851,25 @@ main #startHome {
     width: 54%;
   }
   #homeGrid #experience .choiceTitle {
-    font-size: 19px;
+    font-size: 18px;
     margin: 16px 0;
   }
   #homeGrid #experience .answer {
     padding: 13px 18px;
     min-height: 62px;
     margin: 10px 0;
-    border-color: #dae2ef;
+    border-color: var(--line);
   }
   #homeGrid #experience .row:last-child {
     margin: 8px 0 0;
   }
-  #homeGrid #homeRight {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-  }
-  #homeRight #homeNotices,
-  #homeRight #weekMore {
-    grid-column: 1/-1;
-    box-shadow: none;
-    background: transparent;
-    border: none;
-    border-top: 1px solid #dfe6ef;
-    border-radius: 0;
-    padding: 0;
-  }
-  #homeRight #homeNotices {
-    order: 4;
-  }
-  #homeRight #weekMore {
-    order: 5;
-  }
-  #homeRight #homeNotices > summary,
-  #homeRight #weekMore > summary {
-    font-size: 15px;
-    color: #475971;
-    padding: 10px 4px;
-  }
-  #homeRight #homeLinks {
-    display: block;
-    order: 3;
-    margin: 0;
-  }
-  #homeRight #journeyTracks.simple {
-    padding: 0;
-    background: none;
-    border: 0;
-    box-shadow: none;
-  }
-  #homeRight #journeyTracks:not(.simple) {
-    order: -1;
-    grid-column: 1/-1;
-    padding: 16px 22px;
-  }
-  #homeRight:has(#journeyTracks:not(.simple)) {
-    grid-template-columns: 1fr 1fr;
-  }
-  #homeGrid #homeRight :is(#practiceHome, #planShortcut),
-  #homeGrid #homeRight #journeyTracks.simple button {
-    background: white;
-    border: 1px solid #dfe5ee;
-    color: #354b6a;
-    width: 100%;
-    height: 100%;
-    min-height: 52px;
-    padding: 10px;
-    font-size: 15px;
-    margin: 0;
-    border-radius: 12px;
-  }
-  #homeGrid #homeRight :is(#practiceHome, #planShortcut):hover,
-  #homeGrid #homeRight #journeyTracks.simple button:hover {
-    color: #2248aa;
-    background: #eff4ff;
-    border-color: #a0b9ee;
-  }
   #startHome #miniStatus:empty {
     display: none;
   }
-  #campus [data-view],
-  #plannerBody section {
-    box-shadow: none;
-    border-color: #e1e7f0;
-  }
   #campus [data-view] > .sourceNote,
   #campus #trackIntro {
-    font-size: 15px;
-    color: #50627d;
+    font-size: 16px;
+    color: var(--muted);
     margin: 0 0 20px;
   }
   #campus [data-view]:has(#cq) > .fields {
@@ -3075,7 +2893,7 @@ main #startHome {
     font-size: 14px;
   }
   #campus #trackSettings {
-    background: #f5f7fb;
+    background: var(--ice);
     border: 0;
     padding: 20px 24px;
   }
@@ -3089,8 +2907,8 @@ main #startHome {
   #campus #practiceTracks {
     margin-right: 8px;
     background: white;
-    border-color: #dce4f0;
-    color: #304f86;
+    border-color: var(--line);
+    color: var(--deep);
     padding: 10px 14px;
   }
   #campus #practiceTracks[hidden] {
@@ -3121,7 +2939,7 @@ main #startHome {
   #campus #planMaker {
     background: transparent;
     border: 0;
-    border-top: 1px solid #e1e8f2;
+    border-top: 1px solid var(--line);
     border-radius: 0;
     margin-top: 28px;
     padding: 24px 0 0;
@@ -3141,15 +2959,8 @@ main #startHome {
     display: block;
     margin: 16px 0;
   }
-  #plannerBody.emptyPlan .common {
-    display: none;
-  }
-  #plannerBody .common {
-    background: white;
-    color: #233956;
-  }
   #plannerBody .common :is(b, span) {
-    color: #233956;
+    color: var(--ink);
   }
   #plannerBody .common progress {
     height: 7px;
@@ -3157,11 +2968,7 @@ main #startHome {
   #plannerBody #terms button {
     min-height: 60px;
   }
-  #campus #overview #pairTitle {
-    font-size: 18px;
-  }
 }
-#pageTitle #termPicker[hidden],
 #campus #matchingPairs:has(#pairOptions:empty),
 #plannerBody #terms button span:empty {
   display: none;
@@ -3176,14 +2983,6 @@ main #startHome {
   padding-top: 0;
   border-top: none;
 }
-#campus #ranks button.checkEligibility {
-  align-self: flex-start;
-  font-size: 14px;
-  text-align: left;
-  padding: 4px 0;
-  margin: 0 0 10px;
-  min-height: 36px;
-}
 #campus #ranks .rankReasons {
   margin: 6px 0;
 }
@@ -3197,14 +2996,8 @@ main #startHome {
 }
 #campus #advisor #matchingPairs > summary {
   padding: 12px 0;
-  color: #284eae;
-  font-weight: 650;
-}
-#termPicker[hidden] {
-  display: none;
-}
-#pageTitle #pageActions:empty {
-  display: none;
+  color: var(--blue);
+  font-weight: 600;
 }
 #campus #courseIdeas .courseOptions {
   order: 5;
@@ -3217,7 +3010,7 @@ main #startHome {
 }
 #campus #courseIdeas .courseOptions summary {
   font-size: 14px;
-  color: #425777;
+  color: var(--muted);
   cursor: pointer;
   padding: 8px 0;
 }
@@ -3246,16 +3039,16 @@ main #startHome {
   height: auto;
 }
 .nbArt.sky {
-  --picture: #e5eeff;
+  --picture: var(--ice);
 }
 .nbArt.mint {
-  --picture: #ddf5ee;
+  --picture: var(--ice);
 }
 .nbArt.peach {
-  --picture: #fff0dc;
+  --picture: var(--warn-bg);
 }
 .nbArt.iris {
-  --picture: #eeeaff;
+  --picture: var(--ice);
 }
 .pictureChoice {
   display: grid;
@@ -3285,9 +3078,9 @@ main #startHome {
   background: var(--picture);
 }
 #homeGrid #experience .pictureChoice .answer:hover {
-  border-color: #315bcc;
-  box-shadow: 0 4px 12px #1835880e;
-  color: #163b9d;
+  border-color: var(--blue);
+  box-shadow: none;
+  color: var(--deep);
 }
 @media (prefers-reduced-motion: no-preference) {
   .pictureChoice .answer use {
@@ -3307,7 +3100,7 @@ main #startHome {
   width: 100%;
   height: 88px;
   background: var(--picture);
-  border-radius: 10px;
+  border-radius: 8px;
   margin-bottom: 8px;
 }
 #trackDiagram:not([hidden]),
@@ -3325,19 +3118,19 @@ main #startHome {
   text-align: left;
   gap: 12px;
   padding: 10px;
-  background: #f4f7fc;
+  background: var(--ice);
   border-color: transparent;
 }
 #trackDiagram button:hover {
-  border-color: #4569ce;
+  border-color: var(--blue);
 }
 #trackDiagram small {
   display: block;
-  color: #486087;
+  color: var(--muted);
 }
 #trackDiagram b {
-  color: #1d3454;
-  font-size: 17px;
+  color: var(--ink);
+  font-size: 16px;
 }
 #trackDiagram .nbArt {
   width: 30%;
@@ -3348,9 +3141,8 @@ main #startHome {
   width: 18px;
   height: 18px;
   justify-self: center;
-  background:
-    linear-gradient(#637da3 0 0) center/100% 2px no-repeat,
-    linear-gradient(#637da3 0 0) center/2px 100% no-repeat;
+  background: linear-gradient(var(--muted) 0 0) center/100% 2px no-repeat,
+    linear-gradient(var(--muted) 0 0) center/2px 100% no-repeat;
 }
 .nbPair .nbArt {
   justify-self: center;
@@ -3376,18 +3168,8 @@ main #startHome {
   height: 99px;
   padding: 5px;
   background: var(--picture);
-  border-radius: 10px;
+  border-radius: 8px;
   margin-bottom: 12px;
-}
-.courseIdentity > .nbArt,
-.activity > .nbArt,
-.refQuestions .nbArt,
-#campus .meter > .nbArt {
-  display: none;
-}
-#activities > p .nbArt {
-  margin: 0 auto 10px;
-  width: 112px;
 }
 #plannerBody #terms.hasRecords button {
   display: flex;
@@ -3401,21 +3183,21 @@ main #startHome {
   display: flex;
   align-items: end;
   justify-content: center;
-  border-bottom: 1px solid #cad6eb;
+  border-bottom: 1px solid var(--line);
 }
 .termChart i {
   display: block;
-  border-radius: 4px 4px 0 0;
+  border-radius: 8px 8px 0 0;
 }
 .termChart > i {
   display: flex;
   align-items: end;
-  background: #a6bfe9;
+  background: var(--edge);
   width: 28px;
 }
 .termChart i i {
   width: 100%;
-  background: #315bcc;
+  background: var(--blue);
 }
 @media (min-width: 941px) {
   #homeGrid #experience[data-phase="pick"] {
@@ -3430,10 +3212,10 @@ main #startHome {
     margin: 10px 0 16px;
   }
   #homeGrid .sceneCover h2 {
-    font-size: 27px;
+    font-size: 32px;
     max-width: 55%;
     line-height: 1.35;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.02em;
   }
   #homeGrid .dayCampus {
     width: 45%;
@@ -3447,45 +3229,13 @@ main #startHome {
     grid-column: 1/-1;
     justify-self: center;
   }
-  .courseIdentity {
-    position: relative;
-    padding-left: 86px;
-  }
-  .courseIdentity > .nbArt,
-  #campus .meter > .nbArt {
-    display: block;
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 78px;
-  }
-  #campus #progressList .meter {
-    position: relative;
-    padding-left: 70px;
-  }
-  #campus .meter > .nbArt {
-    width: 62px;
-  }
   #campus #progressList .meter.targetOnly:has(span:empty) progress {
     visibility: hidden;
   }
   #campus #progressList .meter.targetOnly:has(span:empty) small {
-    color: #244db5;
-    font-weight: 700;
+    color: var(--blue);
+    font-weight: 600;
     font-size: 16px;
-  }
-  .refQuestions .nbArt {
-    display: inline-block;
-    width: 62px;
-    vertical-align: middle;
-    margin-right: 8px;
-  }
-  .activity > .nbArt {
-    display: block;
-    width: 78px;
-    float: left;
-    margin-right: 12px;
   }
 }
 @media (max-width: 940px) {
@@ -3508,7 +3258,7 @@ main #startHome {
   }
   #homeGrid #experience .pictureChoice .answer {
     flex-direction: row;
-    font-size: 15px;
+    font-size: 16px;
     padding: 0 8px 0 0;
     gap: 8px;
   }
@@ -3521,7 +3271,7 @@ main #startHome {
 #termKey:not([hidden]) {
   display: block;
   margin: 0 0 8px;
-  color: #465d81;
+  color: var(--muted);
 }
 #campus .refQuestions button {
   display: flex;
@@ -3538,7 +3288,6 @@ main #startHome {
 #experience .sample .nbArt {
   width: min(26%, 125px);
 }
-
 /* First views show one next step. Everything else stays one click away. */
 #plannerBody #terms:not(.allYears) .later,
 #advisor:not(.ranked) #scopeField,
@@ -3570,7 +3319,7 @@ main #startHome {
   grid-template-columns: minmax(0, 1fr);
 }
 #campus .saveBox {
-  border-top: 1px solid #d8e2f0;
+  border-top: 1px solid var(--line);
   margin-top: 16px;
   padding-top: 12px;
 }
@@ -3619,7 +3368,7 @@ main #startHome {
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  border-top: 1px solid #d3dff9;
+  border-top: 1px solid var(--line);
 }
 .todoList li small {
   margin-left: auto;
@@ -3631,32 +3380,12 @@ main #startHome {
   padding: 8px 0;
   margin: 0;
 }
-#resumePlan .todoList .todoTick {
-  flex: none;
-  width: 26px;
-  height: 26px;
-  min-height: 26px;
-  margin: 0;
-  padding: 0;
-  border: 2px solid #5b78c4;
-  border-radius: 50%;
-  background: #fff;
-  color: #fff;
-  line-height: 1;
-  position: relative;
-}
 /* The circle stays small while the touch area covers the row height. */
-#resumePlan .todoList .todoTick::after {
-  content: "";
-  position: absolute;
-  inset: -10px;
-}
 main summary,
 main .label,
 main a[target="_blank"],
 main a[href*="HSP-Library"],
 main a[href*="hansung.ac.kr"],
-#recordTools > summary,
 #startHome summary {
   min-height: 28px;
   align-content: center;
@@ -3673,26 +3402,19 @@ main summary {
 #reader {
   overscroll-behavior: contain;
 }
-#resumePlan .todoList .todoTick[aria-pressed="true"] {
-  background: #315bcc;
-  border-color: #315bcc;
-}
-#resumePlan .todoList .todoTick[aria-pressed="true"]::before {
-  content: "✓";
-}
 #resumePlan .todoList .todoTick[aria-pressed="true"] + .label {
-  color: #566985;
+  color: var(--muted);
 }
 @media (min-width: 941px) {
   #campus #matches .result {
     padding: 12px;
   }
   #campus #matches .result b {
-    font-size: 17px;
+    font-size: 16px;
     margin: 1px 0;
   }
   #campus #matches .result strong {
-    font-size: 13px;
+    font-size: 14px;
   }
   #campus #matches .result small {
     font-size: 14px;
@@ -3702,14 +3424,6 @@ main summary {
     margin: 2px 0 0;
     padding: 0;
     border: 0;
-  }
-  #campus .courseIdentity {
-    padding-left: 68px;
-  }
-  #campus .courseIdentity > .nbArt {
-    width: 54px;
-    top: 4px;
-    transform: none;
   }
   #plannerBody #terms.hasRecords .termChart,
   #plannerBody #termKey {
@@ -3732,56 +3446,13 @@ main summary {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: #334b73;
-    font-size: 13px;
-    font-weight: 500;
-  }
-  #plannerBody #activities .activity {
-    padding: 12px 16px;
-  }
-  #plannerBody #activities .sourceMemo {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  #plannerBody #activities .activity > p {
+    color: var(--muted);
     font-size: 14px;
-    margin: 2px 0;
+    font-weight: 400;
   }
   #plannerBody #terms.hasRecords {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  #workspace #activities .activity .row {
-    position: absolute;
-    right: 16px;
-    bottom: 10px;
-    margin: 0;
-    gap: 4px;
-  }
-  #workspace #activities .activity .row button {
-    border: 0;
-    background: none;
-    padding: 6px 8px;
-    font-size: 14px;
-  }
-  #workspace #activities .activity .markDone {
-    top: 10px;
-    right: 16px;
-    padding: 6px 12px;
-  }
-  #workspace #activities .activity > b,
-  #workspace #activities .activity > p {
-    padding-right: 250px;
-  }
-  #workspace #activities .activity {
-    padding-left: 88px;
-  }
-  #workspace #activities .activity > .nbArt {
-    position: absolute;
-    left: 14px;
-    top: 14px;
-    width: 60px;
   }
   #campus #courseShelf {
     padding: 8px 14px;
@@ -3832,8 +3503,8 @@ main summary {
   #campus #progressList progress::-webkit-progress-bar {
     background: linear-gradient(
       90deg,
-      #a9c0f0 var(--planned, 0%),
-      #e6ecf7 var(--planned, 0%)
+      var(--edge) var(--planned, 0%),
+      var(--ice) var(--planned, 0%)
     );
   }
 }
@@ -3842,16 +3513,6 @@ main summary:hover {
   text-underline-offset: 4px;
 }
 /* 2.3: one question on the first visit, and course names on phones too. */
-#startHome #askYear:not([hidden]) {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  margin: 0 0 14px;
-}
-#startHome #askYear .actions {
-  margin: 0;
-}
 #plannerBody #termCredits {
   margin: 0 auto 0 10px;
 }
@@ -3870,9 +3531,880 @@ main summary:hover {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 13px;
+    font-size: 14px;
     color: inherit;
   }
+}
+
+/* Site frame: tokens, header, first screen, lists and footer. */
+:root {
+  --ink: #172a46;
+  --muted: #53637c;
+  --blue: #2f55c9;
+  --deep: #1f3f9f;
+  --green: var(--blue);
+  --line: #dde4ee;
+  --edge: #b7c4d6;
+  --ice: #eef3fb;
+  --paper: #f6f8fb;
+  --warn: #8a4310;
+  --warn-bg: #fff3e0;
+  --sun: #f08a3c;
+  --shadow: none;
+  --bar: 68px;
+  --gutter: clamp(16px, 4vw, 40px);
+}
+html {
+  scroll-padding-top: calc(var(--bar) + 16px);
+}
+body {
+  margin: 0;
+  background: white;
+  color: var(--ink);
+  font: 400 16px/1.6 Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+}
+:where(h1, h2) {
+  font-weight: 800;
+}
+:where(b, strong, h3, h4, th, legend, optgroup) {
+  font-weight: 600;
+}
+.bar,
+main {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+main {
+  padding-top: 40px;
+  padding-bottom: 88px;
+  min-height: 70vh;
+}
+
+/* Header */
+#sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+#sidebar .bar {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: var(--bar);
+}
+#sidebar .brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 22px;
+  white-space: nowrap;
+}
+#sidebar .brand b {
+  font-weight: 800;
+}
+#sidebar .brand svg {
+  width: 30px;
+  height: 30px;
+}
+.brand path:nth-child(1) {
+  fill: #7d9bee;
+}
+.brand path:nth-child(2) {
+  fill: var(--blue);
+}
+.brand path:nth-child(3) {
+  stroke: var(--sun);
+}
+#siteNav {
+  display: flex;
+  align-self: stretch;
+  flex: 1;
+  min-width: 0;
+}
+#barNav {
+  display: flex;
+}
+#siteNav a {
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+  border-top: 3px solid transparent;
+}
+#siteNav a svg {
+  display: none;
+}
+#siteNav a:hover {
+  color: var(--blue);
+}
+#siteNav a[aria-current="page"] {
+  color: var(--blue);
+  font-weight: 600;
+  border-bottom-color: var(--blue);
+}
+.mine {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.mine #status {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.35;
+  max-width: 220px;
+}
+#recordTools {
+  position: relative;
+}
+#recordTools summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 9px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#recordTools summary::-webkit-details-marker {
+  display: none;
+}
+#recordTools summary::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 2px 3px 9px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+#fileTools {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 190px;
+  padding: 8px;
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px #172a4626;
+}
+#fileTools button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  text-align: left;
+  background: white;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 16px;
+}
+#fileTools button:hover {
+  background: var(--ice);
+}
+#sidebar :focus-visible,
+#siteFoot :focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: -3px;
+}
+.skip:focus {
+  z-index: 30;
+}
+
+/* Page title */
+#pageTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin: 0 0 28px;
+}
+#screenTitle {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.3;
+  outline: 0;
+}
+#pageActions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+#pageActions small {
+  font-size: 14px;
+  color: var(--muted);
+}
+#pageActions button {
+  padding: 6px 0;
+  background: none;
+  border: 0;
+  color: var(--blue);
+  font-size: 16px;
+}
+#termPicker {
+  gap: 12px;
+}
+#season {
+  display: flex;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  overflow: hidden;
+}
+#season button {
+  min-height: 42px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 0;
+  background: white;
+  color: var(--muted);
+  font-size: 14px;
+}
+#season button[aria-pressed="true"] {
+  background: var(--ice);
+  color: var(--deep);
+}
+body.fresh[data-screen="today"] #pageTitle {
+  display: none;
+}
+
+/* First screen for a student with nothing saved */
+body.fresh[data-screen="today"] main {
+  padding-top: 0;
+}
+#startHome #welcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin: 0 0 48px;
+  padding: 0 0 44px;
+  background: var(--ice);
+  box-shadow: 0 0 0 100vmax var(--ice);
+  clip-path: inset(0 -100vmax);
+  border: 0;
+  border-radius: 0;
+}
+.welcomeText {
+  display: contents;
+}
+#startHome #welcome h1 {
+  align-self: end;
+  margin: 0;
+  padding-top: 56px;
+  font-size: clamp(32px, 4vw, 46px);
+  font-weight: 800;
+  line-height: 1.24;
+  letter-spacing: -0.035em;
+  outline: 0;
+}
+#startHome #welcome p {
+  max-width: 34ch;
+  margin: 16px 0 32px;
+  color: var(--ink);
+  font-size: 18px;
+}
+.welcomeArt {
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: end;
+  line-height: 0;
+}
+.welcomeArt .dayCampus {
+  display: block;
+  position: static;
+  width: 100%;
+  height: auto;
+}
+#startBar {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1.8fr 1fr auto;
+  align-items: end;
+  gap: 12px;
+  padding: 18px;
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+}
+#startBar label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+#startBar select {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+  font-size: 16px;
+}
+#startHome #startBar button {
+  height: 48px;
+  padding: 0 28px;
+  white-space: nowrap;
+}
+body.fresh .sceneCover .dayCampus,
+body.fresh .sceneCover #campusArt {
+  display: none;
+}
+
+/* Home below the first screen: the exercise, then short links beside it. */
+@media (min-width: 941px) {
+  #homeGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 56px;
+    align-items: start;
+  }
+}
+#homeGrid #experience,
+#homeGrid #nextWeek {
+  margin: 0 0 24px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+#homeRight > :is(button, div, details) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+#startHome #homeRight :is(#practiceHome, #homeLinks button, #journeyTracks button),
+#homeRight > details > summary {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 2px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+}
+
+#startHome #homeRight :is(#practiceHome, #homeLinks button, #journeyTracks button):hover,
+#homeRight > details > summary:hover {
+  color: var(--blue);
+}
+#homeRight #journeyTracks:not(.simple) {
+  padding: 14px 2px 4px;
+}
+#homeRight #journeyTracks > b {
+  font-size: 18px;
+}
+#homeRight #journeyTracks > small {
+  display: block;
+}
+#homeRight #journeyTracks:not(.simple) button {
+  color: var(--blue);
+}
+#homeRight #weekMore section {
+  padding: 0 2px 12px;
+}
+#homeRight #reachBottom {
+  padding: 0 2px 14px;
+}
+.lead {
+  padding: 14px 16px;
+  background: var(--ice);
+  border-radius: 8px;
+}
+.lead :is(h2, p, small) {
+  color: var(--ink);
+}
+#startHome .lead h2 {
+  margin: 4px 0 8px;
+  font-size: 18px;
+}
+.lead small,
+.lead p {
+  font-size: 14px;
+}
+#startHome #resumePlan {
+  display: block;
+  margin: 0 0 40px;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+}
+#startHome #resumePlan > button {
+  margin-top: 16px;
+}
+
+/* One surface per screen. Lists use dividers instead of nested boxes. */
+#campus,
+#campus [data-view],
+#campus section,
+#plannerBody section {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+#plannerBody #workspace section + section {
+  margin-top: 32px;
+}
+
+/* Course cards in the plan */
+#activities .activity {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: 10px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+#activities .activity:first-child {
+  border-top: 1px solid var(--line);
+}
+#activities .activity:focus {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+#activities .activity > * {
+  grid-column: 2;
+  margin: 0 0 12px;
+}
+#activities .activity > .markDone {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  margin: 6px 0 0 -8px;
+}
+#activities .activity > .activityMore {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.activityMore > summary {
+  display: flex;
+  align-items: center;
+  gap: 4px 14px;
+  min-height: 56px;
+  padding: 6px 0;
+  cursor: pointer;
+  list-style: none;
+  color: var(--ink);
+}
+.activityMore > summary::-webkit-details-marker {
+  display: none;
+}
+.activityMore > summary b {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+.activityMore > summary span {
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.activityMore > summary .state {
+  color: var(--deep);
+  font-weight: 600;
+}
+.activityMore > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: 0 5px 4px 0;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.activityMore[open] > summary::after {
+  margin-bottom: -4px;
+  transform: rotate(225deg);
+}
+.activityMore > :is(p, small) {
+  display: block;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.activityMore > .row {
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 6px 0 16px;
+}
+#activities .activity > :is(.ownMemo, small) {
+  font-size: 14px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+#activities .attention {
+  color: var(--warn);
+}
+#activities > p {
+  padding: 28px 0;
+  color: var(--muted);
+}
+/* A 44px target around a 28px mark. */
+:is(#plannerBody, #startHome) .todoTick.todoTick {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  margin-left: -8px;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.todoTick::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 2px solid var(--edge);
+  border-radius: 50%;
+  background: white;
+}
+.todoTick:hover::before {
+  border-color: var(--blue);
+}
+.todoTick[aria-pressed="true"]::before {
+  background: var(--blue);
+  border-color: var(--blue);
+}
+.todoTick[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  top: 13px;
+  width: 5px;
+  height: 11px;
+  border: solid white;
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+
+/* Plan summary, then the semesters */
+#overview > .row {
+  align-items: center;
+}
+#overview #pairTitle {
+  display: block;
+  font-size: 18px;
+}
+#overview #counts:empty {
+  display: none;
+}
+#plannerBody > .common {
+  margin: 28px 0 20px;
+}
+#terms button {
+  min-height: 0;
+}
+.receipt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: var(--ice);
+  border-radius: 8px;
+}
+.receipt b {
+  font-weight: 600;
+}
+
+/* Plan preview */
+.draftIntro b {
+  display: none;
+}
+.draftIntro p,
+.planCheck {
+  margin: 0 0 4px;
+  color: var(--muted);
+}
+#preview .stage > strong {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-size: 18px;
+}
+#preview .stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+}
+#preview .stage > :is(strong, small) {
+  grid-column: 1 / -1;
+}
+#campus #preview label.opt {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  color: var(--ink);
+  cursor: pointer;
+}
+#preview .opt i {
+  margin-left: 10px;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+}
+#preview .why {
+  display: contents;
+}
+#preview .why > summary {
+  grid-column: 2;
+  align-self: center;
+  font-size: 14px;
+  font-weight: 400;
+}
+#preview .why > :not(summary) {
+  font-size: 14px;
+}
+#trackDetail.previewing {
+  display: none;
+}
+.planStart {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin: 20px 0;
+}
+#campus .planStart label {
+  display: grid;
+  gap: 4px;
+}
+
+/* Footer */
+#siteFoot {
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+#siteFoot .bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.6fr;
+  gap: 32px 48px;
+  padding-top: 40px;
+  padding-bottom: 48px;
+}
+#siteFoot b {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-weight: 600;
+}
+#siteFoot p {
+  margin: 0 0 6px;
+}
+#siteFoot a {
+  color: var(--ink);
+}
+#siteFoot nav a {
+  display: block;
+  width: fit-content;
+  padding: 4px 0;
+  text-decoration: none;
+}
+#siteFoot a:hover {
+  color: var(--blue);
+  text-decoration: underline;
+}
+
+@media (max-width: 1100px) {
+  #siteNav a {
+    padding: 0 10px;
+  }
+  #sidebar .bar {
+    gap: 16px;
+  }
+  .mine #status {
+    max-width: 110px;
+  }
+}
+@media (max-width: 940px) {
+  :root {
+    --bar: 100px;
+  }
+  main {
+    padding-top: 24px;
+    padding-bottom: 56px;
+  }
+  #sidebar .bar {
+    flex-wrap: wrap;
+    gap: 0 12px;
+    justify-content: space-between;
+    align-content: stretch;
+  }
+  #sidebar .brand {
+    height: 54px;
+  }
+  #siteNav {
+    order: 3;
+    flex: 0 0 calc(100% + 2 * var(--gutter));
+    height: 45px;
+    margin: 0 calc(-1 * var(--gutter));
+    padding: 0 calc(var(--gutter) - 10px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #siteNav a {
+    flex: none;
+    padding: 0 10px;
+  }
+  .mine {
+    gap: 10px;
+  }
+  .mine #status {
+    max-width: 150px;
+    text-align: right;
+  }
+  #recordTools summary {
+    padding: 7px 12px;
+    font-size: 14px;
+  }
+  #screenTitle {
+    font-size: 22px;
+  }
+  #pageTitle {
+    margin-bottom: 18px;
+  }
+  #startHome #welcome {
+    display: block;
+    margin-bottom: 28px;
+    padding-bottom: 24px;
+  }
+  #startHome #welcome h1 {
+    padding-top: 28px;
+  }
+  #startHome #welcome p {
+    margin: 10px 0 18px;
+    font-size: 16px;
+  }
+  .welcomeArt {
+    display: none;
+  }
+  #startBar {
+    grid-template-columns: 1fr 1fr;
+    padding: 16px;
+  }
+  #startBar label:nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  #startBar button {
+    grid-column: 1 / -1;
+  }
+  body.fresh .sceneCover #campusArt {
+    display: block;
+  }
+  #siteFoot .bar {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  #siteFoot nav a {
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+  }
+}
+@media print {
+  #sidebar,
+  main,
+  #siteFoot {
+    display: none;
+  }
+}
+#homeLeft + #homeRight #practiceHome {
+  border-bottom: 1px solid var(--line) !important;
+}
+#homeRight > details > summary::after {
+  content: "";
+  float: right;
+  width: 7px;
+  height: 7px;
+  margin: 7px 6px 0 0;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+#homeRight > details[open] > summary::after {
+  margin-top: 11px;
+  transform: rotate(225deg);
+}
+/* Text links beside the search button share one baseline and target size. */
+#advisor :is(#fromGuide > .label, #openPlan) {
+  min-height: 44px;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  text-decoration: underline;
+}
+#siteFoot div > a {
+  display: inline-block;
+  padding: 4px 0;
+}
+/* Long notices, such as a failed save, never squeeze into the menu. */
+.mine #status.long {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-width: none;
+  padding: 10px 16px;
+  background: var(--ice);
+  color: var(--deep);
+  font-weight: 600;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+}
+#sidebar:has(#status.long) {
+  margin-bottom: 40px;
+}
+@media (max-width: 520px) {
+  #sidebar:has(#status.long) {
+    margin-bottom: 60px;
+  }
+}
+#activities .activity > .activityMore[open] {
+  padding-bottom: 14px;
+}
+/* The start bar holds the main button until something is saved. */
+body.fresh #homeGrid #experience button.primary {
+  background: white;
+  border-color: var(--blue);
+  color: var(--blue);
 }
 </style><div id=report></div>
 <dialog id=practiceDialog aria-labelledby=practiceTitle><div class=row><strong>1분 체험 · 일상에서 시작하기</strong><button id=practiceClose>오늘은 여기까지</button></div><h2 id=practiceTitle tabindex=-1></h2><div id=practiceBody></div></dialog>
@@ -4195,6 +4727,8 @@ function creditReview(rows, profile = plan.profile) {
 }
 function notice(t) {
   $("status").textContent = t;
+  // Anything longer than a save message gets its own line under the menu.
+  $("status").classList.toggle("long", t.length > 16);
 }
 function valid(v) {
   let num = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
@@ -4555,7 +5089,7 @@ function save(replace = false) {
     );
     return changedElsewhere;
   } catch {
-    notice("브라우저 저장 불가 · 백업 저장을 이용하세요.");
+    notice("브라우저 저장 불가 · ‘내 기록’에서 파일로 백업하세요.");
   }
 }
 window.addEventListener("storage", (e) => {
@@ -4699,6 +5233,8 @@ function summary(r) {
       : "")
   );
 }
+// Cards the student has opened stay open when the list is redrawn.
+const openRows = new Set();
 function render() {
   if (academicReady) refresh();
   const rows = plan.rows,
@@ -4785,7 +5321,7 @@ function render() {
   $("termCredits").textContent = courses.length
     ? "담은 학점 " +
       courses.reduce((sum, r) => sum + +r.amount, 0) +
-      (unknown ? " · 학점 미확인 " + unknown + "과목" : "")
+      (unknown ? " (학점 미확인 " + unknown + "과목)" : "")
     : "";
   let box = $("activities");
   box.replaceChildren();
@@ -4797,67 +5333,76 @@ function render() {
       return;
     let block = el(box, "div", "", "activity");
     block.dataset.rowIndex = i;
-    block.append(visuals.art(visuals.subject(r.task + " " + r.kind)));
     block.tabIndex = -1;
-    block.setAttribute("aria-label", r.task + " · " + summary(r));
-    el(block, "small", summary(r));
-    el(block, "b", r.task);
-    if (facultyExample(r))
-      el(
-        block,
-        "small",
-        r.transcriptChecked
-          ? "교수진 예시 · 성적표 대조 완료"
-          : "교수진 예시 · 실제 수강한 과목인지 성적표 대조 필요",
-      );
-    const timing = placement(r);
-    if (timing) {
-      el(block, "b", timing.now);
-      const source = el(block, "details", "");
-      el(source, "summary", timing.then);
-      if (r.separateMemo) el(source, "p", r.courseMemo);
-      el(source, "p", r.memo);
-    } else {
-      if (r.separateMemo) el(block, "small", r.courseMemo);
-      if (r.memo) {
-        const memo = el(block, "p", r.memo);
-        // Copied source notes take one line. The student's own notes and
-        // prerequisites are always shown in full.
-        if (
-          r.ref &&
-          !r.separateMemo &&
-          !personalMemo(r) &&
-          !/필수 선수|권장 선행/.test(r.memo)
-        ) {
-          memo.className = "sourceMemo";
-          memo.title = r.memo;
-        }
-      }
-    }
-    if (r.state === "계획" || r.state === "신청") {
-      const mark = btn(block, "완료로 표시", () => {
+    block.setAttribute("aria-label", r.task + " " + summary(r));
+    const finished = r.state === "완료";
+    if (
+      ["계획", "신청"].includes(r.state) ||
+      (finished && ["신청", "계획"].includes(r.previousState))
+    ) {
+      const mark = btn(block, "", () => {
         if (editing >= 0) {
           $("task").focus();
           return;
         }
-        r.previousState = r.state;
-        r.state = "완료";
+        if (finished) {
+          r.state = r.previousState;
+          delete r.previousState;
+        } else {
+          r.previousState = r.state;
+          r.state = "완료";
+        }
         save();
         render();
+        $("activities")
+          .querySelector('[data-row-index="' + plan.rows.indexOf(r) + '"] .markDone')
+          ?.focus();
       });
-      mark.className = "markDone";
-    } else if (
-      r.state === "완료" &&
-      ["신청", "계획"].includes(r.previousState)
-    ) {
-      btn(block, "완료 취소", () => {
-        r.state = r.previousState;
-        delete r.previousState;
-        save();
-        render();
-      }).className = "markDone";
+      mark.className = "markDone todoTick";
+      mark.setAttribute("aria-pressed", String(finished));
+      mark.setAttribute("aria-label", r.task + " 완료");
     }
-    let actions = el(block, "div", "", "row");
+    // Name, type and credits are enough to scan; the rest opens on request.
+    const body = el(block, "details", "", "activityMore");
+    body.open = openRows.has(r.id);
+    body.ontoggle = () =>
+      body.open ? openRows.add(r.id) : openRows.delete(r.id);
+    const head = el(body, "summary", "");
+    el(head, "b", r.task);
+    el(head, "span", r.kind);
+    if (+r.amount) el(head, "span", r.amount + units(r.kind));
+    else if (units(r.kind))
+      el(
+        head,
+        "span",
+        r.zeroChecked
+          ? "0" + units(r.kind)
+          : (r.kind === "비교과" ? "포인트" : "학점") + " 미확인",
+      );
+    if (r.state !== "계획") el(head, "span", r.state, "state");
+    el(body, "p", summary(r));
+    const own = personalMemo(r);
+    if (own) el(block, "p", own, "ownMemo");
+    if (facultyExample(r))
+      el(
+        r.transcriptChecked ? body : block,
+        "small",
+        r.transcriptChecked
+          ? "교수진 예시 · 성적표 대조 완료"
+          : "교수진 예시예요. 수강한 과목인지 성적표와 대조하세요.",
+      );
+    if (referenceWarning(r))
+      el(block, "small", "참고용이에요. 내 학번에 맞는지 확인하세요.", "attention");
+    if (r.preparation)
+      el(block, "small", "트랙 조건을 아직 채우지 못한 준비용이에요.", "attention");
+    const timing = placement(r);
+    if (timing) {
+      el(block, "small", timing.now, "attention");
+      el(body, "small", timing.then);
+    }
+    if (r.separateMemo) el(body, "p", r.courseMemo);
+    if (r.memo && r.memo !== own) el(body, "p", r.memo);
+    let actions = el(body, "div", "", "row");
     if (r.ref && academicReady) refBtn(actions, r.ref, r.page, "관련 자료");
     const modify = btn(actions, "수정 · 이동", () => {
       if (dirtyEntry && !confirm("작성 중인 입력을 닫을까요?")) return;
@@ -4888,11 +5433,11 @@ function render() {
     modify.classList.add("editActivity");
     if (r.state === "완료" && units(r.kind) === "학점") {
       el(
-        block,
+        body,
         "small",
-        "완료는 진행률에만 반영돼요. 성적표에서 인정 학점을 확인한 뒤 입력하세요.",
+        "인정 학점을 입력해야 졸업 학점에 더해져요.",
       );
-      btn(block, "성적표 보고 인정 학점 입력", () => {
+      btn(body, "성적표 보고 인정 학점 입력", () => {
         modify.click();
         if (editing !== i) return;
         $("state").value = "인정";
@@ -4941,7 +5486,7 @@ function render() {
       $("filter").selectedIndex
         ? "해당 유형의 활동이 없습니다."
         : "이 학기에 담은 활동이 없어요.",
-    ).prepend(visuals.art("calendar"));
+    );
   $("useDemo").hidden = false;
   $("hint").textContent = "가상 활동 3건이 2학년 1학기 계획에 추가됩니다.";
 }
@@ -5471,7 +6016,7 @@ function refresh() {
   $("pairTitle").textContent =
     [v.first, v.second].filter(Boolean).join(" + ") ||
     (plan.rows.length
-      ? "내가 담은 수업과 활동 · " + plan.rows.length + "건"
+      ? "담은 수업과 활동 " + plan.rows.length + "건"
       : "나의 계획");
   $("choose").textContent = v.first ? "탐색 조합 수정" : "두 트랙 설계";
   $("changeTrack").hidden = !v.first;
@@ -6019,7 +6564,6 @@ function appendResults() {
       saved = [prof().first, prof().second].filter(Boolean);
     let item = el($("matches"), "div", "", "result"),
       info = el(item, "div", "");
-    info.prepend(visuals.art(visuals.subject(c[0] + " " + c[1])));
     info.classList.add("courseIdentity");
     const tags = el(info, "div", "", "courseTags");
     const a = book.info(c);
@@ -6099,7 +6643,7 @@ function appendResults() {
     }
     if (c[5]) el(about, "p", c[5]);
     if (!c[5] || fromRow(c) === 8) {
-      const link = el(about, "a", "학교 시간표 조회 ↗");
+      const link = el(about, "a", "학교 시간표 조회");
       link.href = $("bookPanel").querySelector("a").href;
       link.target = "_blank";
       link.rel = "noopener";
@@ -6390,7 +6934,7 @@ for (const q of ["트랙 신청", "수강신청", "장학금", "졸업"])
   btn($("refTopics"), q, () => queryReference(q));
 btn($("refTopics"), "검색 초기화", () => queryReference(""));
 function schoolLink(parent, label, url = "https://www.hansung.ac.kr/") {
-  const link = el(parent, "a", label + " ↗", "label");
+  const link = el(parent, "a", label + "", "label");
   link.href = url;
   link.target = "_blank";
   link.rel = "noopener noreferrer";
@@ -6403,10 +6947,8 @@ const refQuestions = [
 ];
 function refHome(box) {
   const quick = el(box, "div", "", "refQuestions");
-  for (const [i, [title, q]] of refQuestions.entries()) {
-    const option = btn(quick, title, () => queryReference(q));
-    option.prepend(visuals.art(["course", "calendar", "flow", "grad"][i]));
-  }
+  for (const [title, q] of refQuestions)
+    btn(quick, title, () => queryReference(q));
   el(box, "h3", "주제별 자료").setAttribute("aria-level", 2);
   const groups = new Map();
   for (const [key, [title]] of Object.entries(refs)) {
@@ -6501,7 +7043,7 @@ function searchRefs() {
       "p",
       "학교 공지에서 ‘국가장학금’을 검색해 보세요. 여기서는 신청 가능 여부를 확정할 수 없어요.",
     );
-    const link = el(box, "a", "학교 공지 열기 ↗");
+    const link = el(box, "a", "학교 공지 열기");
     Object.assign(link, {
       href: refs[142][1],
       target: "_blank",
@@ -6854,17 +7396,6 @@ function graduate() {
       : 0;
     let x = el(box, "div", "", "meter");
     x.classList.toggle("targetOnly", !accepted.length && !!total);
-    const icon =
-      label === "총 취득"
-        ? "grad"
-        : label === "교양"
-          ? "course"
-          : label === "비교과"
-            ? "calendar"
-            : label === "전공 합계"
-              ? "flow"
-              : visuals.subject(label);
-    x.append(visuals.art(icon));
     el(x, "b", label);
     const waiting =
       unit === "점" ? sum(pending.filter((r) => r.kind === "비교과")) : 0;
@@ -7566,13 +8097,12 @@ function createTrackLab(R) {
       "fallbackTrack",
     ];
   let last = null,
-    pins = [],
-    candidate = null;
+    pins = [];
   window.trackHomeTerm = (j) => {
     $("standing").value = String(j + 1);
+    $("begin").selectedIndex = j;
   };
   window.trackResetAfterUpdate = (previous) => {
-    candidate = null;
     if (last !== plan) return;
     for (const key of ["year", "admit", "route", "first", "second"]) {
       const control = $(
@@ -7586,7 +8116,14 @@ function createTrackLab(R) {
       )
         control.value = prof()[key] || "";
     }
+    if (previous.year !== prof().year) $("baseYear").value = prof().year;
     paint();
+  };
+  // The plan starts from the conditions shown on this screen.
+  const planFrom = () => {
+    $("baseYear").value = $("labYear").value;
+    if ($("standing").value)
+      $("begin").selectedIndex = Number($("standing").value) - 1;
   };
   const txt = (parent, text) => el(parent, "p", text);
   const fill = (id, list) => list.forEach((item) => opt(id, item));
@@ -7622,7 +8159,6 @@ function createTrackLab(R) {
   }
   let requested = "";
   $("globalEligible").onchange = () => {
-    candidate = null;
     paint();
   };
   const draft = () => ({
@@ -7708,7 +8244,6 @@ function createTrackLab(R) {
   function showExamples() {
     browse = true;
     a.value = b.value = "";
-    candidate = null;
     paint();
     jumpTo("trackOffers");
   }
@@ -7719,9 +8254,6 @@ function createTrackLab(R) {
     showExamples();
   };
   $("backOffers").onclick = showExamples;
-  $("fastPreview").onclick = () => $("pairToPlan").click();
-  $("seeConditions").onclick = () => jumpTo("conditionTitle");
-  $("seeCareer").onclick = () => jumpTo("trackCareer");
   function recommend(box, v, c, scores) {
     box.replaceChildren();
     const unknown = !scores && !c.entryUnit;
@@ -7751,10 +8283,10 @@ function createTrackLab(R) {
       box,
       "small",
       unknown
-        ? "소속 확인 전 · 가이드북 예시"
+        ? "가이드북에 있는 예시예요. 학부를 고르면 맞춰 보여드려요."
         : activity.size || scores
           ? "관심 활동을 반영한 예시"
-          : "가이드북 예시 · 적합도 순위 아님",
+          : "가이드북에 있는 예시예요. 순위가 아니에요.",
     );
     const grid = el(box, "div", "", "pinGrid");
     const pages = Math.ceil(pool.length / 3);
@@ -7769,7 +8301,7 @@ function createTrackLab(R) {
         "small",
         topic
           ? "내가 좋아한 활동 · " + topic
-          : "진로 예시 · " + (t.q.career || t.q.kind),
+          : "진로 예: " + (t.q.career || t.q.kind),
       );
       el(card, "b", t.x + " + " + t.y);
       const sample = [t.x, t.y]
@@ -7778,7 +8310,7 @@ function createTrackLab(R) {
       txt(
         card,
         sample.length
-          ? "수업 예시 · " + sample.join(", ")
+          ? "수업 예: " + sample.join(", ")
           : t.q.career || "두 전공의 교과 비교",
       );
       const extra = el(card, "details", "");
@@ -7829,7 +8361,6 @@ function createTrackLab(R) {
     }
     requested = "";
     $("globalEligible").checked = plan.trackContext?.globalEligible === true;
-    candidate = null;
     for (const k of keys) {
       const val = plan.trackContext?.[k];
       $(k).selectedIndex = 0;
@@ -7841,6 +8372,7 @@ function createTrackLab(R) {
     }
     for (const k of ["Year", "Admit", "Route"])
       $("lab" + k).value = prof()[k.toLowerCase()];
+    $("baseYear").value = $("labYear").value;
     a.value = prof().first;
     b.value = prof().second;
     if (!a.value && ownTrack($("entryUnit").value))
@@ -7859,12 +8391,12 @@ function createTrackLab(R) {
     const title = result.errors.length
       ? "조건을 다시 확인하세요"
       : result.notes.length
-        ? "조건부 탐색 · 추가 확인 필요"
+        ? "신청 전에 확인할 점"
         : "입력한 조건에서 제한 사항이 발견되지 않았어요";
     box.className = result.errors.length ? "ruleBad" : "ruleInfo";
     el(box, "b", title);
     for (const t of [...result.errors, ...result.notes, ...result.facts])
-      el(box, "div", "· " + t);
+      el(box, "div", t);
     if (result.errors.length) {
       txt(
         box,
@@ -7925,7 +8457,7 @@ function createTrackLab(R) {
     box.replaceChildren();
     if (!x) return;
     const info = pair(x, y);
-    el(box, "h3", info.kind + " · " + label(v));
+    el(box, "h3", y ? "함께 배우면" : "배우는 내용");
     if (info.kind === "전공 심화")
       el(
         box,
@@ -7933,12 +8465,12 @@ function createTrackLab(R) {
         "유사 분야를 연결하는 조합이에요. 한 학과에서 78학점을 이수하는 심화전공과 구분하세요.",
       );
     if (info.career) {
-      el(box, "b", "가이드북 연계 진로 · " + info.career);
+      el(box, "b", "함께 배우면 가는 길: " + info.career);
       refBtn(
         box,
         252,
         info.page,
-        (info.reverse ? "상대 트랙 " : "") + "추천표 ↗",
+        (info.reverse ? "상대 트랙 " : "") + "추천표",
       );
     } else if (y)
       txt(
@@ -7954,17 +8486,17 @@ function createTrackLab(R) {
         txt(panel, "개별 교육과정 확인");
         continue;
       }
-      if (d.skill) txt(panel, "역량 · " + d.skill);
-      if (d.courses.length) txt(panel, "수업 · " + d.courses.join(", "));
-      if (d.job) el(panel, "small", "진로 · " + d.job);
-      refBtn(panel, 252, d.page - 1, "전공 소개 ↗");
-      refBtn(panel, 252, d.page, "역량·교과 ↗");
+      if (d.skill) txt(panel, "역량: " + d.skill);
+      if (d.courses.length) txt(panel, "수업: " + d.courses.join(", "));
+      if (d.job) el(panel, "small", "진로: " + d.job);
+      refBtn(panel, 252, d.page - 1, "전공 소개");
+      refBtn(panel, 252, d.page, "역량·교과");
     }
     if (y) {
       const topics = [x, y].map((n) => evidence(n)?.courses[0] || n);
       txt(
         box,
-        "탐색 과제 제안 · 「" +
+        "해볼 만한 과제: 「" +
           topics[0] +
           "」과 「" +
           topics[1] +
@@ -7979,14 +8511,14 @@ function createTrackLab(R) {
     if (!v.first) return;
     const before = impact(prof()),
       after = impact(v);
-    el(box, "h3", "트랙별 학점 변화 · 인정 기록 기준");
+    el(box, "h3", "트랙별 학점 변화");
     txt(
       box,
       "선택한 전공에 속하는 학점 " +
         before.major +
         " → " +
         after.major +
-        "학점　 ·　일반선택 전환 예상 " +
+        "학점, 일반선택으로 바뀔 학점 " +
         after.converted +
         "학점",
     );
@@ -7999,7 +8531,7 @@ function createTrackLab(R) {
         part.credits +
           "학점" +
           (part.target
-            ? " / " + part.target + "학점 · " + part.left + "학점 남음"
+            ? " / " + part.target + "학점, " + part.left + "학점 남음"
             : " · 기준 개별 확인"),
       );
       if (part.areas.length)
@@ -8050,7 +8582,7 @@ function createTrackLab(R) {
     el(box, "small", "가이드북에서 연결한 제2트랙 · 눌러서 비교");
     for (const name of candidates) {
       const q = pair(v.first, name);
-      btn(box, name + " · " + (q.career || q.kind), () => {
+      btn(box, name + " (" + (q.career || q.kind) + ")", () => {
         b.value = name;
         paint();
       }).setAttribute("aria-pressed", name === v.second);
@@ -8127,7 +8659,6 @@ function createTrackLab(R) {
       if (check.errors.length || check.notes.length)
         el(col, "small", check.errors[0] || check.notes[0]);
       const restore = (previous) => {
-        candidate = null;
         const snapshot = t.snapshot || {};
         requested = "";
         if (previous)
@@ -8154,6 +8685,7 @@ function createTrackLab(R) {
         b.value = v.second;
         $("labRoute").value = v.route;
         $("trackExtra").open = true;
+        planFrom();
         paint();
         jumpTo("pickTitle");
       };
@@ -8225,10 +8757,12 @@ function createTrackLab(R) {
       el(words, "small", title);
       el(words, "b", name || placeholder);
     }
-    diagram.hidden = R.plus(c.entryUnit);
+    diagram.hidden = R.plus(c.entryUnit) || !!v.first;
     $("trackStatus").textContent = "";
-    $("trackSaved").hidden = !prof().first;
-    $("trackReset").hidden = !prof().first;
+    const moved =
+      !!prof().first &&
+      (v.first !== prof().first || v.second !== prof().second);
+    $("trackSaved").hidden = $("trackReset").hidden = !moved;
     $("extraTitle").textContent =
       "입학 조건 확인·변경　" +
       v.year +
@@ -8255,21 +8789,15 @@ function createTrackLab(R) {
     $("pickTitle").textContent = v.first ? label(v) : "직접 고르기";
     for (const id of [
       "backOffers",
-      "trackSteps",
-      "conditionTitle",
-      "trackActions",
-      "saveHint",
+      "planMaker",
+      "trackDetail",
     ])
       $(id).hidden = !v.first;
+    if (R.plus(c.entryUnit)) $("trackDetail").hidden = true;
     $("gradeHelp").hidden = !check.codes.length;
     $("gradeFields").hidden =
       !check.codes.length && !P.quota[v.second] && v.first !== P.special;
     $("morePairs").open = !!v.first && !v.second;
-    $("fastPreview").textContent =
-      (c.standing ? terms[Number(c.standing) - 1] : "학기") + " 계획 미리 보기";
-    $("seeConditions").textContent = check.errors.length
-      ? "선택 제한 확인"
-      : "선택 조건 확인";
     if (!v.first) recommend($("trackOffers"), v, c);
     else $("trackOffers").replaceChildren();
     if (R.plus(c.entryUnit)) {
@@ -8281,10 +8809,8 @@ function createTrackLab(R) {
         "미래플러스대학은 일반 트랙 선택 대상에서 제외돼요. 학과별 수업은 따로 계획할 수 있어요.",
       );
       btn(box, "내 학과 수업 계획 보기", () => {
-        go(5);
-        $("majorA").value = c.entryUnit;
-        $("majorB").value = "";
-        $("majorA").onchange();
+        a.value = c.entryUnit;
+        paint();
         $("generate").click();
       });
     }
@@ -8325,10 +8851,6 @@ function createTrackLab(R) {
     $("globalEligible").disabled = !c.entryUnit || !R.global(c.entryUnit);
     $("trackCommit").disabled = !!check.errors.length || !canConfirm(v, c);
     $("pinTrack").disabled = !(v.first && v.second);
-    $("pairToPlan").disabled =
-      !v.first ||
-      !all.includes(v.first) ||
-      (!!v.second && !all.includes(v.second));
     $("saveHint").textContent =
       v.first && check.errors.length
         ? "조건 미충족 · 조합 저장은 보류하고 준비 활동만 담을 수 있어요."
@@ -8336,10 +8858,6 @@ function createTrackLab(R) {
     if (!canConfirm(v, c))
       $("saveHint").textContent =
         "대상 제한 · 소속 학과와 외국인 학생 자격을 확인하기 전에는 관심 활동만 담을 수 있어요.";
-    $("pairToPlan").textContent =
-      v.first && check.errors.length
-        ? "준비 활동 미리 보기 →"
-        : "이 조합으로 학기 계획 미리 보기 →";
     compareMajors(v);
     if (v.first && check.notes.length && !c.shift)
       btn($("trackCheck"), "주간·야간 입력하기", () => {
@@ -8347,9 +8865,9 @@ function createTrackLab(R) {
         jumpTo("shift");
       });
     pinned();
+    window.syncPair?.(v, c);
   }
   window.syncTrackFields = (before, latest) => {
-    candidate = null;
     if (last !== plan) return;
     for (const k of keys) {
       if (before[k] === latest[k]) continue;
@@ -8407,7 +8925,6 @@ function createTrackLab(R) {
     "second",
   ]))
     $(k).onchange = () => {
-      candidate = null;
       const pendingGrade = failedGrades.has(k) && $(k).value !== "B0 이상";
       if (pendingGrade) {
         $(k).value = "B0 미만";
@@ -8426,6 +8943,7 @@ function createTrackLab(R) {
         ownTrack($(k).value)
       )
         a.value = $(k).value;
+      if (k === "labYear" || k === "standing") planFrom();
       if (k === "labRoute" && [2, 3, 4].includes($("labRoute").selectedIndex))
         b.value = "";
       keepEntry(k);
@@ -8470,45 +8988,26 @@ function createTrackLab(R) {
     pinned();
     $("trackPins").scrollIntoView({ block: "nearest" });
   };
-  $("pairToPlan").onclick = () => {
-    candidate = { v: draft(), c: ctx(), owner: plan };
-    go(5);
-    $("baseYear").value = candidate.v.year;
-    if (candidate.c.standing)
-      $("begin").selectedIndex = Number(candidate.c.standing) - 1;
-    else $("begin").selectedIndex = plan.explore?.term === 1 ? 1 : 0;
-    $("majorA").value = a.value;
-    $("majorB").value = b.value;
-    $("majorA").onchange();
-    $("generate").click();
-  };
   for (const [title, url] of [
     [P.version, P.notice],
     ["선택·변경 기준", P.change],
     ["전공 이수학점", P.credit],
   ]) {
-    const link = el($("trackSources"), "a", title + " ↗");
+    const link = el($("trackSources"), "a", title + "");
     link.href = url;
     link.target = "_blank";
     link.rel = "noopener";
   }
   refBtn($("trackSources"), 252, 167, "가이드북 선택·변경");
   function forAdvisor(first, second) {
-    const use =
-      candidate?.owner === plan &&
-      candidate.v.first === first &&
-      candidate.v.second === second;
-    const v = {
-        ...(use ? candidate.v : last === plan ? draft() : prof()),
-        first,
-        second,
-      },
-      c = use ? candidate.c : current();
+    const v = { ...(last === plan ? draft() : prof()), first, second },
+      c = current();
     return { v, c, check: inspect(v, c), restricted: !canConfirm(v, c) };
   }
   function review(x, y, fromSearch = false, preparation = null) {
+    // The start screen covers the workspace until it is closed.
+    if (!$("startHome").hidden) window.exitGuide();
     go(2);
-    candidate = null;
     if (preparation) {
       const saved = preparation.snapshot || {};
       for (const k of [...keys, "labYear", "labAdmit", "labRoute"]) {
@@ -8532,6 +9031,7 @@ function createTrackLab(R) {
           $(k).value = value;
       }
       $("trackExtra").open = true;
+      planFrom();
     }
     requested = fromSearch ? x : "";
     a.value = x;
@@ -8547,7 +9047,7 @@ function createTrackLab(R) {
     const semester = Number(c.standing) || (plan.explore?.term || 0) + 1;
     box.classList.toggle("simple", !v.first && semester === 1);
     if (!v.first && semester === 1) {
-      btn(box, "내 학부 트랙 보기 →", () =>
+      btn(box, "내 학부 트랙 보기", () =>
         $("barNav").querySelector('[data-screen-index="2"]').click(),
       );
       return;
@@ -8580,14 +9080,14 @@ function createTrackLab(R) {
             : "졸업 전 실제 인정 학점을 확인하세요.",
     );
     if (semester === 2 && !v.second) {
-      const link = el(box, "a", "학교 공지에서 신청 대상과 기간 확인 ↗");
+      const link = el(box, "a", "학교 공지에서 신청 대상과 기간 확인");
       Object.assign(link, {
         href: refs[142][1],
         target: "_blank",
         rel: "noopener",
       });
     }
-    btn(box, v.first ? "두 트랙 다시 비교 →" : "내 학부에서 조합 찾기 →", () =>
+    btn(box, v.first ? "두 트랙 다시 비교" : "내 학부에서 조합 찾기", () =>
       $("barNav").querySelector('[data-screen-index="2"]').click(),
     );
   }
@@ -8598,8 +9098,23 @@ function createTrackLab(R) {
     forAdvisor,
     review,
     recommend,
-    clear: () => {
-      candidate = null;
+    // Entry from the first screen, with the admission unit already asked.
+    start: (unit) => {
+      if (!$("startHome").hidden) window.exitGuide();
+      go(2);
+      if ($("entryUnit").value !== unit) {
+        $("entryUnit").value = unit;
+        $("entryUnit").onchange();
+      }
+      if (unit) jumpTo("trackOffers");
+      else showExamples();
+    },
+    choose: () => {
+      manual = true;
+      paint();
+      if ($("trackPick").hidden) return $("entryUnit").focus();
+      $("first").focus({ preventScroll: true });
+      $("first").scrollIntoView({ block: "center" });
     },
     current,
     draft,
@@ -9036,21 +9551,17 @@ const programs = tracks
     return { n, col, p, dept: unit(n, p), jobs, skills, courses };
   });
 const byName = (n) => programs.find((t) => t.n === n);
-const A = $("majorA"),
-  B = $("majorB"),
+// A and B mirror the pair chosen on the track screen.
+const A = { value: "" },
+  B = { value: "" },
   scope = $("scope"),
   start = $("begin"),
   job = $("job"),
   preview = $("preview"),
   cards = $("ranks"),
   note = $("rankNote");
-let suggested = "",
-  searched = false;
-function forgetSuggestion() {
-  if (suggested && A.value === suggested) A.value = "";
-  suggested = "";
-  reset();
-}
+let searched = false;
+const forgetSuggestion = () => reset();
 const featured = [
   "웹 개발",
   "데이터·AI",
@@ -9093,10 +9604,6 @@ const prefs = () => ({
 for (const d of new Set(programs.map((t) => t.dept)))
   scope.add(new Option(d, d));
 terms.forEach((t) => start.add(new Option(t)));
-for (const s of [A, B]) {
-  s.add(new Option(s === A ? "트랙 선택" : "선택 안 함", ""));
-  programs.forEach((t) => s.add(new Option(t.n, t.n)));
-}
 function interestParts() {
   const clean = job.value
     .trim()
@@ -9278,87 +9785,44 @@ function ranked() {
     })
     .sort((x, y) => y.score - x.score);
 }
-// The planner appears once there is something to plan.
-let planOpen = false;
-function paintPlan() {
-  const ranked = !!cards.children.length;
-  $("planMaker").hidden = !(planOpen || ranked || A.value || B.value);
-  $("openPlan").hidden = !$("planMaker").hidden;
-  $("rankHelp").hidden = !ranked;
-  $("advisor").classList.toggle("ranked", ranked || !!scope.value);
-}
-$("openPlan").onclick = () => {
-  planOpen = true;
-  paintPlan();
-  $("planMaker").scrollIntoView({ block: "start" });
-  A.focus({ preventScroll: true });
+let pairKey = "",
+  previewStamp = "";
+window.syncPair = (v, c) => {
+  const key = JSON.stringify([v, c]);
+  if (key === pairKey) return;
+  pairKey = key;
+  A.value = byName(v.first)?.n || "";
+  B.value = byName(v.second)?.n || "";
+  invalidate();
 };
-function hint() {
-  const box = $("pairHint");
-  box.replaceChildren();
-  for (const o of A.options) o.disabled = !!o.value && o.value === B.value;
-  for (const o of B.options) o.disabled = !!o.value && o.value === A.value;
-  const t = byName(A.value);
-  const missingFirst = !t && !!B.value;
-  $("generate").disabled = missingFirst;
-  paintPlan();
-  $("generate").textContent = A.value
-    ? "학기별 계획 미리 보기 → " +
-      [A.value, B.value].filter(Boolean).join(" + ")
-    : "학기별 계획 미리 보기 →";
-  if (missingFirst) {
-    el(box, "b", "제2트랙 후보 · " + B.value);
-    el(box, "p", "제1트랙을 고르면 두 분야를 함께 배우는 계획을 볼 수 있어요.");
-    btn(box, "제1트랙 고르기", () => {
-      const target =
-        [...cards.children]
-          .find((c) => c.dataset.name !== B.value)
-          ?.querySelector(".actions button") || A;
-      target.focus();
-      target.scrollIntoView({ block: "center" });
-    });
-  }
-  if (!t) return;
-  const estimate = lab.forAdvisor(A.value, B.value);
-  const info = TR.pair(A.value, B.value);
-  if (info.career) el(box, "b", "함께 탐색할 진로 · " + info.career);
-  const tip = el(box, "div", "", "actions");
-  btn(tip, "트랙 조건과 학점 변화 확인 →", () =>
-    lab.review(A.value, B.value, true),
-  );
-  const links = related[t.n] || [];
-  if (links.length) {
-    const line = el(box, "div", "", "strip");
-    el(line, "b", "함께 살펴볼 전공　");
-    refBtn(line, 252, t.p + 1, "추천표 보기 ↗");
-    const rank = ranked().filter(
-      (x) =>
-        links.includes(x.n) &&
-        !lab.blockedOption(x.n, 2, estimate.v, estimate.c),
-    );
-    for (const x of rank)
-      btn(line, x.n, () => {
-        B.value = x.n;
-        invalidate();
-      }).className = "label";
-  }
-  if (B.value && !links.includes(B.value))
-    el(
-      box,
-      "small",
-      "추천표에서 확인되지 않은 조합입니다. 소속 학부에 이수 가능 여부를 확인하세요.",
-    );
-}
+$("openPlan").onclick = () => {
+  go(2);
+  lab.choose();
+};
 function invalidate() {
   preview.replaceChildren();
-  hint();
+  $("pairHint").replaceChildren();
+  labelPlan();
+}
+// One button, named after the semester it opens.
+function labelPlan() {
+  $("generate").disabled = !A.value;
+  $("generate").textContent =
+    terms[start.selectedIndex] +
+    (lab.forAdvisor(A.value, B.value).check.errors.length
+      ? " 준비 활동 미리 보기"
+      : " 계획 미리 보기");
+  // One main action at a time: make the plan, then save it.
+  $("generate").classList.toggle("primary", !preview.children.length);
+  $("trackDetail").classList.toggle("previewing", !!preview.children.length);
 }
 function reset() {
   note.replaceChildren();
   cards.replaceChildren();
   $("pairOptions").replaceChildren();
   $("matchingPairs").open = false;
-  invalidate();
+  $("rankHelp").hidden = true;
+  $("advisor").classList.toggle("ranked", !!scope.value);
 }
 job.oninput = scope.onchange = forgetSuggestion;
 job.addEventListener("keydown", (e) => {
@@ -9367,29 +9831,19 @@ job.addEventListener("keydown", (e) => {
     $("rankNow").click();
   }
 });
-A.onchange = () => {
-  suggested = "";
-  if (A.value === B.value) B.value = "";
-  invalidate();
-};
-B.onchange = start.onchange = invalidate;
+start.onchange = invalidate;
 $("pairRules").onclick = () => readDoc(272);
 $("advisorStart").onclick = () => {
-  go(5);
-  const saved = byName(prof().first);
-  if (saved) {
-    A.value = saved.n;
-    B.value = byName(prof().second)?.n || "";
-    A.onchange();
+  if (byName(prof().first)) {
+    // Another pair may be open on the track screen; plan the saved one.
+    lab.review(prof().first, byName(prof().second)?.n || "");
     $("generate").click();
-  } else if (A.value) {
-    $("planMaker").scrollIntoView({ block: "start" });
-    A.focus({ preventScroll: true });
-  } else {
-    // Nothing chosen yet, so start from the interest question.
-    window.scrollTo(0, 0);
-    job.focus({ preventScroll: true });
+    return;
   }
+  // Nothing chosen yet, so start from the interest question.
+  go(5);
+  window.scrollTo(0, 0);
+  job.focus({ preventScroll: true });
 };
 window.findPrograms = (query, run = false) => {
   if (run) {
@@ -9450,7 +9904,6 @@ function suggest() {
       "p",
       "지금 입력은 추천 점수에 넣지 않았어요. 저장된 전공은 그대로예요.",
     );
-    $("generate").disabled = true;
     btn(note, "다른 활동 체험하기", () => window.openPractice());
     btn(note, "다시 입력", () => {
       job.value = "";
@@ -9576,8 +10029,6 @@ function suggest() {
     }
     if (!constrained || unsure) practice();
     if (constrained && !unsure) btn(note, "소속 조건 확인", () => go(2));
-    if (A.value)
-      el(note, "p", "이전 선택 유지 · " + A.value + " (이번 검색과 별개)");
     examples();
     return;
   }
@@ -9674,13 +10125,6 @@ function suggest() {
             : "관련 수업·진로 기준"),
       );
     el(card, "small", t.col);
-    const lead = t.reasons[0] || "";
-    el(
-      card,
-      "p",
-      lead.length > 44 ? lead.slice(0, 44) + "…" : lead,
-      "rankLead",
-    );
     const lessons = [
       ...new Set(
         t.courses
@@ -9690,10 +10134,12 @@ function suggest() {
           .map(([n]) => n),
       ),
     ].slice(0, 3);
+    const job = t.reasons.find((r) => r.startsWith("진로 · "));
+    if (job) el(card, "p", "진로: " + job.slice(5, 45), "rankLead");
     if (lessons.length)
-      el(card, "p", "배우는 수업 · " + lessons.join(", "), "rankCourses");
+      el(card, "p", "배우는 수업: " + lessons.join(", "), "rankCourses");
     const why = el(card, "details", "", "rankReasons");
-    el(why, "summary", "추천 근거 · 일치 점수 " + t.score + "점");
+    el(why, "summary", "추천 근거 (일치 점수 " + t.score + "점)");
     for (const r of t.reasons.slice(0, 3)) el(why, "small", r);
     if (t.hits.length) el(why, "small", "일치한 표현 · " + t.hits.join(", "));
     const limits = TR.inspect(
@@ -9704,47 +10150,18 @@ function suggest() {
       el(card, "small", "외국인 대상 · 소속 확인 필요", "rankWarning");
 
     el(why, "small", limits.notes.join(" ") || "소속과 신청 시기 확인 필요");
-    btn(
-      card,
-      limits.codes?.length
-        ? "소속 입력 · 기초 성적 확인"
-        : "소속 입력 · 조건 확인",
-      () => {
-        lab.review(t.n, "", true);
-        $("entryUnit").focus();
-      },
-    ).className = "label checkEligibility";
-    refBtn(why, 252, t.p, "졸업 후 진로 ↗");
-    refBtn(why, 252, t.p + 1, "역량·교과 근거 ↗");
+    refBtn(why, 252, t.p, "졸업 후 진로");
+    refBtn(why, 252, t.p + 1, "역량·교과 근거");
     const bar = el(card, "div", "", "actions");
-    btn(bar, "제1트랙 선택", () => {
-      if (t.n === B.value) {
-        el(
-          note,
-          "p",
-          "이미 제2트랙으로 선택했어요. 다른 제1트랙을 골라 주세요.",
-        );
-        A.focus();
-        return;
-      }
-      A.value = t.n;
-      A.onchange();
-      $("planMaker").scrollIntoView({ block: "start" });
-    });
-    btn(bar, "제2트랙 선택", () => {
-      if (t.n === A.value) {
-        el(
-          note,
-          "p",
-          "이미 제1트랙으로 선택했어요. 다른 제2트랙을 골라 주세요.",
-        );
-        B.focus();
-        return;
-      }
-      B.value = t.n;
-      invalidate();
-      $("planMaker").scrollIntoView({ block: "start" });
-    });
+    const first = A.value || prof().first;
+    if (first && first !== t.n)
+      btn(bar, "내 트랙과 함께 보기", () =>
+        lab.review(first, t.n, true),
+      ).className = "checkEligibility";
+    btn(bar, "이 전공으로 트랙 짜기", () => {
+      lab.review(t.n, "", true);
+      if (!$("entryUnit").value) $("entryUnit").focus();
+    }).className = "checkEligibility";
   }
   results.slice(0, 3).forEach(drawCard);
   if (results.length > 3) {
@@ -9785,30 +10202,11 @@ function suggest() {
   if (lab.current().entryUnit && A.value)
     alternatives(rankings.filter((t) => !results.includes(t)));
   const tied = results[1]?.score === results[0].score || broad;
-  if (tied)
-    el(
-      note,
-      "p",
-      "동점이거나 여러 뜻이 있는 검색이에요. 같은 점수의 순서는 적합도 차이를 뜻하지 않아요. 제1트랙 후보를 직접 골라 주세요.",
-    );
-  if (A.value)
-    el(
-      note,
-      "p",
-      "이전 선택 · " +
-        A.value +
-        " 유지 중. 다른 계획을 보려면 결과에서 제1트랙을 골라 주세요.",
-    );
-  else if (!tied && !TR.global(results[0].n) && results[0].n !== B.value) {
-    suggested = A.value = results[0].n;
-    el(note, "p", "자동 선택 · " + A.value + " · 최고 일치 점수");
-  } else if (TR.global(results[0].n))
-    el(
-      note,
-      "p",
-      "대상 제한이 있는 학과예요. 소속 확인 후 선택하거나 다른 후보를 살펴보세요.",
-    );
-  hint();
+  if (tied) el(note, "p", "점수가 같으면 순서는 적합도 차이가 아니에요.");
+  if (TR.global(results[0].n))
+    el(note, "p", "대상 제한이 있는 학과예요. 소속을 먼저 확인하세요.");
+  $("rankHelp").hidden = false;
+  $("advisor").classList.add("ranked");
 }
 $("rankNow").onclick = suggest;
 function draft(arr, from, goal, issues) {
@@ -9971,24 +10369,15 @@ function check(parent, title, on) {
   const span = el(label, "span", title);
   return { box, span };
 }
+// Ranking depends on the records and conditions, not on the pair being tried.
+const recordStamp = () => JSON.stringify([plan.rows, prof(), plan.trackContext]);
 const snapshot = () =>
   JSON.stringify([plan.rows, prof(), plan.vision, prefs(), A.value, B.value]);
 $("generate").onclick = () => {
   preview.replaceChildren();
+  labelPlan();
   const arr = [A.value, B.value].filter(Boolean).map(byName);
-  if (!A.value || A.value === B.value) {
-    const box = $("pairHint");
-    box.querySelector(".pickFirst")?.remove();
-    const tip = el(
-      box,
-      "p",
-      "먼저 제1트랙을 골라 주세요. 제2트랙은 비워 둬도 돼요.",
-      "strip pickFirst",
-    );
-    tip.setAttribute("role", "alert");
-    A.focus();
-    return;
-  }
+  if (!A.value) return;
   const p = prefs(),
     stamp = snapshot(),
     goal =
@@ -10017,7 +10406,10 @@ $("generate").onclick = () => {
   const affected = TR.impact(scenario.v);
   const title = el(preview, "div", "", "row draftTitle");
   el(title, "h3", focus + " 학기 계획안");
-  btn(title, "전공·시작 학기 바꾸기", () => $("majorA").focus());
+  btn(title, "미리 보기 닫기", () => {
+    invalidate();
+    $("generate").focus();
+  });
   const intro = el(preview, "div", "", "draftIntro");
   el(intro, "b", terms[p.start] + "부터 살펴보세요");
   el(intro, "p", "담을 활동을 선택하세요. 실제 수강신청은 학교에서 따로 해요.");
@@ -10063,9 +10455,11 @@ $("generate").onclick = () => {
       el(d, "summary", "추가 확인 사항 " + rest.length + "개");
       rest.forEach((n) => el(d, "p", n));
     }
-    btn(box, "트랙 설계에서 조건 확인", () =>
-      lab.review(A.value, B.value, true),
-    );
+    btn(box, "조건과 학점 확인", () => {
+      invalidate();
+      $("conditionTitle").focus({ preventScroll: true });
+      $("conditionTitle").scrollIntoView({ block: "start" });
+    });
   }
   const quickMsg = el(preview, "p", "");
   quickMsg.setAttribute("role", "status");
@@ -10093,16 +10487,6 @@ $("generate").onclick = () => {
         "p",
         t.n + "의 배치 가능한 교과목이 없어 직접 추가해야 합니다.",
       );
-  const phases = [
-    "관심 분야 맛보기",
-    "트랙 선택 준비",
-    "전공 기초",
-    "직무 검증",
-    "융합 프로젝트",
-    "포트폴리오",
-    "졸업 준비",
-    "진로 실행",
-  ];
   const items = [],
     stages = new Map();
   const later = document.createElement("details");
@@ -10114,7 +10498,7 @@ $("generate").onclick = () => {
     el(
       stage,
       "strong",
-      terms[i] + "　·　" + book.showTime(book.exact(i)) + "　·　" + phases[i],
+      terms[i] + " (" + book.showTime(book.exact(i)) + ")",
     );
     if (old.length)
       el(
@@ -10135,26 +10519,32 @@ $("generate").onclick = () => {
     for (const r of list) {
       const { box, span } = check(stage, r.kind + "　" + r.task, i === p.start);
       items.push({ box, r });
+      if (r.amount) el(span, "i", r.amount + "학점");
+      const why = el(stage, "details", "", "why");
+      el(why, "summary", "자세히").setAttribute(
+        "aria-label",
+        r.task + " 자세히",
+      );
       el(
-        span,
-        "small",
+        why,
+        "p",
         r.memo
           .split(" · ")
           .filter((part) => !repeated.includes(part))
-          .join(" · ") + (r.amount ? " · " + r.amount + "학점" : ""),
+          .join(", "),
       );
       if (r.kind === "전공" && book.info(book.course(r)).ref === 252)
-        refBtn(span, 252, 147, "선수 근거 ↗");
+        refBtn(why, 252, 147, "선수 근거");
       if (r.ref)
         refBtn(
-          span,
+          why,
           r.ref,
           r.page,
           r.kind === "전공" || r.ref === 174
-            ? "교과 출처 ↗"
+            ? "교과 출처"
             : r.kind === "교양"
-              ? "신청 안내 ↗"
-              : "제도 안내 ↗",
+              ? "신청 안내"
+              : "제도 안내",
         );
     }
   }
@@ -10182,7 +10572,7 @@ $("generate").onclick = () => {
           book.label(course, term ?? p.start),
       );
       if (!info.times.length)
-        btn(intro, "학교 시간표에서 개설 확인 ↗", () =>
+        btn(intro, "학교 시간표에서 개설 확인", () =>
           $("bookPanel").querySelector("a").click(),
         );
     }
@@ -10349,7 +10739,7 @@ $("generate").onclick = () => {
       return;
     }
     if (refreshBeforeCommit() || snapshot() !== stamp) {
-      msg.textContent = "그사이 계획이 바뀌었어요. ‘학기별 계획 미리 보기’를 다시 눌러 주세요.";
+      msg.textContent = "그사이 계획이 바뀌었어요. ‘계획 미리 보기’를 다시 눌러 주세요.";
       return;
     }
     const selected = items.filter((x) => x.box.checked).map((x) => x.r);
@@ -10401,14 +10791,6 @@ $("generate").onclick = () => {
             "건 추가",
     );
     preview.replaceChildren();
-    $("counts").textContent = !selected.length
-      ? "활동 추가 없이 저장했어요."
-      : "계획 " +
-        selected.length +
-        "건 추가 · 기존 " +
-        (next.rows.length - selected.length) +
-        "건 유지 · " +
-        $("status").textContent;
   });
   apply.className = "primary";
   apply.id = "saveFirst";
@@ -10448,7 +10830,7 @@ $("generate").onclick = () => {
       range = [...new Set(chosen.map((x) => terms[x.r.term]))],
       credits = chosen.filter((x) => units(x.r.kind) === "학점").length;
     breakdown.textContent = chosen.length
-      ? "교과 " + credits + "건 · 비교과·기타 " + (chosen.length - credits) + "건"
+      ? "교과 " + credits + "건, 비교과와 기타 " + (chosen.length - credits) + "건"
       : "";
     apply.disabled = !only && blocked;
     if (chosen.length)
@@ -10489,6 +10871,8 @@ $("generate").onclick = () => {
     count();
   });
   allTerms.id = "allTerms";
+  previewStamp = stamp + JSON.stringify(plan.trackContext);
+  labelPlan();
   preview.tabIndex = -1;
   preview.focus({ preventScroll: true });
   preview.scrollIntoView({ block: "start" });
@@ -10496,44 +10880,49 @@ $("generate").onclick = () => {
 let last, lastProfile, leaving;
 window.leaveAdvisor = () => {
   leaving = {
-    stamp: snapshot(),
+    stamp: recordStamp(),
+    pair: A.value + "/" + B.value,
     top: window.scrollY,
     standing: currentTerm(),
-    context: JSON.stringify(plan.trackContext),
   };
 };
 
-return () => {
+// The preview is dropped when the records behind it have changed.
+window.openPlanDesk = () => {
+  if (last !== plan) open();
+  if (
+    preview.children.length &&
+    previewStamp !== snapshot() + JSON.stringify(plan.trackContext)
+  ) {
+    invalidate();
+    $("trackStatus").textContent =
+      "기록이 바뀌었어요. 계획을 다시 미리 보세요.";
+  } else labelPlan();
+};
+function open() {
   if (last === plan) {
     const changed = lastProfile !== JSON.stringify(prof());
     if (changed && JSON.parse(lastProfile).year !== prof().year)
       $("baseYear").value = prof().year;
     lastProfile = JSON.stringify(prof());
-    if (
-      leaving &&
-      (changed ||
-        leaving.stamp !== snapshot() ||
-        leaving.context !== JSON.stringify(plan.trackContext))
-    ) {
-      if (leaving.standing !== currentTerm())
-        start.selectedIndex = currentTerm();
-      invalidate();
-      if (cards.children.length) {
+    if (leaving) {
+      const outdated = changed || leaving.stamp !== recordStamp();
+      if (
+        cards.children.length &&
+        (outdated || leaving.pair !== A.value + "/" + B.value)
+      ) {
         const expanded = cards.children.length > 3;
         $("rankNow").click();
         if (expanded) note.querySelector('[aria-controls="ranks"]')?.click();
+        if (outdated)
+          el(note, "p", "학번이나 기록이 바뀌어 추천을 다시 계산했어요.");
       }
-      el(
-        note,
-        "p",
-        "학번·학기 또는 기록이 바뀌었어요. 현재 조건으로 계획을 다시 미리 보세요.",
-      );
-    } else if (leaving) window.advisorScroll = leaving.top;
+      if (!outdated) window.advisorScroll = leaving.top;
+    }
     leaving = null;
     return;
   }
   leaving = null;
-  suggested = "";
   lastProfile = JSON.stringify(prof());
   last = plan;
   const p = plan.advisor || {};
@@ -10547,7 +10936,8 @@ return () => {
   );
   scope.value = programs.some((t) => t.dept === p.scope) ? p.scope : "";
   start.selectedIndex =
-    Number.isInteger(p.start) && p.start >= 0 && p.start < 8
+    // A saved start that has already passed is no longer useful.
+    Number.isInteger(p.start) && p.start >= currentTerm() && p.start < 8
       ? p.start
       : plan.trackContext?.standing || plan.explore
         ? currentTerm()
@@ -10561,8 +10951,6 @@ return () => {
                   .map((r) => r.term),
               ),
           );
-  A.value = byName(prof().first)?.n || "";
-  B.value = byName(prof().second)?.n || "";
   reset();
   const recent = $("recentSearch"),
     prev = plan.recentSearch;
@@ -10570,8 +10958,9 @@ return () => {
   if (typeof prev?.first === "string" && byName(prev.first)) {
     btn(
       recent,
-      "최근 탐색 이어보기 · " +
-        [prev.job, prev.first, prev.second].filter(Boolean).join(" · "),
+      "최근에 보던 " +
+        [prev.first, prev.second].filter(Boolean).join(" + ") +
+        " 이어보기",
       () => {
         job.value = String(prev.job || "").slice(0, 48);
         scope.value = prev.scope || "";
@@ -10582,19 +10971,16 @@ return () => {
               prev.interests.includes(b.textContent),
           ),
         );
-        suggested = "";
-        A.value = prev.first;
-        B.value = byName(prev.second)?.n || "";
         $("rankNow").click();
-        invalidate();
-        note.scrollIntoView({ block: "center" });
+        lab.review(prev.first, byName(prev.second)?.n || "", true);
       },
     );
   }
   if ([prof().first, prof().second].some((n) => n && !byName(n)))
     note.textContent =
       "기존 전공 중 가이드북에 없는 항목이 있습니다. 적용하면 선택한 전공으로 변경됩니다.";
-};
+}
+return open;
 
 })();
 function startGuide(scenes) {
@@ -10735,7 +11121,7 @@ function startGuide(scenes) {
     )
       button.textContent = "✓ 마친 활동이에요";
     if (exists) {
-      const link = action(p, terms[state.term] + "에서 보기 →", () =>
+      const link = action(p, terms[state.term] + "에서 보기", () =>
         window.seeActivity(exists),
       );
       link.dataset.savedIndex = plan.rows.indexOf(exists);
@@ -10857,7 +11243,7 @@ function startGuide(scenes) {
     );
     action(
       tip,
-      term ? "팀상담 안내 보기 ↗" : "지도교수 상담 안내 보기 ↗",
+      term ? "팀상담 안내 보기" : "지도교수 상담 안내 보기",
       () => readDoc(252, term ? 24 : 23),
     );
     const details = el(tip, "details", "");
@@ -10868,7 +11254,7 @@ function startGuide(scenes) {
       "자율전공설계지원센터 · 02-760-4287\n2026 트랙가이드북 기준",
       "memoText",
     );
-    action(details, "전공설계 상담 신청 방법 ↗", () => readDoc(252, 24));
+    action(details, "전공설계 상담 신청 방법", () => readDoc(252, 24));
     journey.replaceChildren();
     el(
       journey,
@@ -10897,24 +11283,16 @@ function startGuide(scenes) {
       home.dataset.hasRecords = String(hasRecords);
     }
     $("nextWeek").hidden = !n;
-    // Asked once. A saved profile means the year is already known.
-    $("askYear").hidden = !!plan.profile;
-    [...$("askYear").querySelectorAll("button")].forEach((b) => {
-      b.onclick = () => {
-        const year = b.textContent.match(/20\d\d/)?.[0];
-        if (!year) {
-          $("barNav").querySelector('[data-screen-index="3"]').click();
-          $("year").focus();
-          return;
-        }
-        $("year").value = year;
-        update();
-        draw();
-        $("miniStatus").textContent =
-          year + "학번으로 맞췄어요. 졸업 점검에서 바꿀 수 있어요.";
-        stage.focus({ preventScroll: true });
-      };
-    });
+    // The start bar is for students with nothing saved yet.
+    const fresh = !plan.rows.length && !plan.profile?.first;
+    document.body.classList.toggle("fresh", fresh);
+    $("welcome").hidden = !fresh;
+    $("startYear").value = prof().year;
+    $("startUnit").value = plan.trackContext?.entryUnit || "";
+    const termList = $("startTerm");
+    while (termList.options.length > 2) termList.remove(2);
+    if (state.term > 1) termList.add(new Option(terms[state.term]));
+    termList.selectedIndex = Math.min(state.term, 2);
     $("season").parentElement.querySelector("b").textContent =
       state.term > 1 ? terms[state.term] + " · 신입생 학기로 변경" : "내 학기";
     [...$("season").children].forEach((b, j) => {
@@ -11038,7 +11416,7 @@ function startGuide(scenes) {
           draw();
         });
       else
-        action(row, "둘 다 모르겠어요 · 다른 상황 보기 →", () => {
+        action(row, "둘 다 모르겠어요 · 다른 상황 보기", () => {
           if (!state.skipped.includes(i)) state.skipped.push(i);
           persist();
           if (exploredAll()) {
@@ -11138,12 +11516,12 @@ function startGuide(scenes) {
       openCourse.id = "openExperienceCourse";
       action(
         related,
-        "이 전공으로 계획 미리 보기 →",
+        "이 전공으로 계획 미리 보기",
         () => window.tryMajor(name, true, course[0]),
         "outline",
       );
 
-      action(related, "학교 가이드북에서 살펴보기 ↗", () =>
+      action(related, "학교 가이드북에서 살펴보기", () =>
         readDoc(252, track[2] + 1),
       );
     } else {
@@ -11193,7 +11571,7 @@ function startGuide(scenes) {
         );
         if (likes.length)
           for (const [key, v] of likes)
-            action(stage, scenes[key].choices[v.pick][2] + " 다시 보기 →", () =>
+            action(stage, scenes[key].choices[v.pick][2] + " 다시 보기", () =>
               jump(+key),
             );
         else {
@@ -11230,12 +11608,12 @@ function startGuide(scenes) {
           topic +
           "을 생각해 봤는데, 저한테 맞는지 모르겠어요. 직접 경험하려면 어디에서 시작할까요?”",
       );
-      action(talk, "전공설계 상담 방법 보기 ↗", () => readDoc(252, 24));
+      action(talk, "전공설계 상담 방법 보기", () => readDoc(252, 24));
     }
     const nav = el(stage, "div", "", "row");
     action(
       nav,
-      n < count ? "다른 체험 해보기 →" : "체험 다시 둘러보기",
+      n < count ? "다른 체험 해보기" : "체험 다시 둘러보기",
       next,
       d.like ? "primary" : "link",
     );
@@ -11260,6 +11638,37 @@ function startGuide(scenes) {
     e.preventDefault();
     view(true);
   };
+  window.fillStart = () => {
+    for (const [id, from] of [
+      ["startYear", "year"],
+      ["startUnit", "entryUnit"],
+    ])
+      $(id).replaceChildren(
+        ...[...$(from).options].map((o) => o.cloneNode(true)),
+      );
+    if (!home.hidden) draw();
+  };
+  $("startYear").onchange = () => {
+    $("year").value = $("startYear").value;
+    update();
+  };
+  $("startTerm").onchange = () =>
+    $("season").children[$("startTerm").selectedIndex]?.click();
+  $("startUnit").onchange = () => {
+    plan.trackContext = {
+      ...plan.trackContext,
+      entryUnit: $("startUnit").value,
+    };
+    save();
+  };
+  $("startBar").onsubmit = (e) => {
+    e.preventDefault();
+    lab.start($("startUnit").value);
+  };
+  document.querySelector(".welcomeArt").append(
+    $("art").content.querySelector(".dayCampus").cloneNode(true),
+  );
+  document.querySelector(".brand").onclick = (e) => $("toStart").onclick(e);
   $("planShortcut").onclick = () => {
     if (!plan.rows.length && editing < 0) {
       plan.term = state.term;
@@ -11534,7 +11943,7 @@ function outreach(months, scenes) {
       title,
       why +
         " 2026년 월별 안내를 참고했어요. 정확한 날짜는 해당 연도 공지가 기준이에요.",
-      "학사일정 확인 ↗",
+      "학사일정 확인",
       () => window.open(refs[201][1], "_blank", "noopener"),
       why + "\n" + refs[201][1],
     );
@@ -11634,9 +12043,9 @@ function outreach(months, scenes) {
         body,
         "b",
         checklist.length > 1
-          ? "이번 학기 할 일 · " +
+          ? "이번 학기 할 일 (" +
               terms[currentTerm()] +
-              " · " +
+              ") " +
               checklist.filter((r) => !open(r)).length +
               "/" +
               checklist.length +
@@ -11741,7 +12150,7 @@ function outreach(months, scenes) {
         });
         btn(body, "상담 방법", () => readDoc(252, 24));
       }
-      btn(resume, "계획에서 확인 →", () => window.seeActivity(row));
+      btn(resume, "계획에서 확인", () => window.seeActivity(row));
       if (open(row) && row.term < currentTerm()) {
         el(
           body,
@@ -11945,7 +12354,7 @@ const lab=createTrackLab(TR);
     e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
   const controls = [...$("barNav").children, $("toStart")];
   controls.forEach((b, i) => {
-    b.textContent = pages[i] || "오늘";
+    b.textContent = pages[i] || "홈";
     b.insertAdjacentHTML(
       "afterbegin",
       '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
@@ -11960,7 +12369,7 @@ const lab=createTrackLab(TR);
       };
   });
   // Match DOM and keyboard navigation to the visual order.
-  [2, 5, 1, 0, 3, 4].forEach((i) => {
+  [5, 2, 1, 0, 3, 4].forEach((i) => {
     $("barNav").append(controls[i]);
     controls[i].dataset.screenIndex = i;
   });
@@ -12038,7 +12447,7 @@ const lab=createTrackLab(TR);
     const home = i === -1;
     $("plannerBody").hidden = i !== 0;
     $("demoMore").hidden = i !== 2;
-    $("screenTitle").textContent = home ? "오늘의 한 걸음" : pages[i];
+    $("screenTitle").textContent = home ? "이번 학기" : pages[i];
     document.title = $("screenTitle").textContent + " | 내다부기";
     $("termPicker").hidden = !home;
     $("pageActions").replaceChildren();
@@ -12051,8 +12460,6 @@ const lab=createTrackLab(TR);
       }).format(new Date());
       el($("pageActions"), "small", stamp);
     } else {
-      if (plan.rows.length)
-        btn($("pageActions"), "오늘로 돌아가기", () => navigate(-1));
     }
     controls.forEach((b, n) => {
       const active = n === (home ? 6 : i);
@@ -12060,11 +12467,16 @@ const lab=createTrackLab(TR);
       else b.removeAttribute("aria-current");
     });
     document.body.dataset.screen = routes[home ? 6 : i];
-    if (!home && (plan.rows.length || prof().first || dirtyEntry))
-      // On a phone the open menu would cover a third of the screen.
-      $("recordTools").open = matchMedia("(min-width: 941px)").matches;
+    $("recordTools").open = false;
+    const tab = controls[home ? 6 : i];
+    // Keep the current page in view on the scrolling phone menu.
+    const strip = $("siteNav");
+    strip.scrollLeft = tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
     if (home) lab.overview();
-    if (i === 2) lab.reset();
+    if (i === 2) {
+      lab.reset();
+      window.openPlanDesk();
+    }
     if (i === 5) guideMatches();
     $("planIntro").hidden = !!plan.rows.length || !!prof().first;
     if (i === 0 && editing >= 0) $("edit").hidden = false;
@@ -12081,7 +12493,10 @@ const lab=createTrackLab(TR);
     }
     window.scrollTo(0, i === 5 ? window.advisorScroll || 0 : 0);
     window.advisorScroll = 0;
-    if (was !== -2) $("screenTitle").focus({ preventScroll: true });
+    if (was !== -2)
+      $(home && document.body.classList.contains("fresh") ? "welcomeTitle" : "screenTitle").focus({
+        preventScroll: true,
+      });
   }
   function sync() {
     const review = creditReview(plan.rows),
@@ -12118,13 +12533,13 @@ const lab=createTrackLab(TR);
       ([i, v]) => v?.like === 0 && experienceData[i]?.choices?.[v.pick],
     );
     if (!matches.length) {
-      btn(box, "모르겠다면 1분 체험 →", () => navigate(-1)).className = "label";
+      btn(box, "모르겠다면 1분 체험", () => navigate(-1)).className = "label";
       return;
     }
     el(box, "small", "다시 해보고 싶은 활동에서 이어지는 전공");
     for (const [i, v] of matches) {
       const [, major, topic] = experienceData[i].choices[v.pick];
-      btn(box, topic + "  →  " + major, () => window.tryMajor(major));
+      btn(box, topic + " (" + major + ")", () => window.tryMajor(major));
     }
   }
   window.seeTerm = (i) => {
@@ -12182,6 +12597,7 @@ const lab=createTrackLab(TR);
       '[data-row-index="' + plan.rows.indexOf(row) + '"]',
     );
     if (block) {
+      block.querySelector(".activityMore").open = true;
       block.focus({ preventScroll: true });
       block.scrollIntoView({ block: "center" });
     }
@@ -12217,20 +12633,10 @@ const lab=createTrackLab(TR);
   };
   window.tryMajor = (name, fromScene = false, course = "") => {
     window.sceneLink = { name, course };
-    lab.clear();
-    if (visible !== 5) navigate(5);
-    $("majorA").value = name;
-    if (fromScene) {
-      $("majorB").value = "";
-      $("begin").selectedIndex = currentTerm();
-    }
-    $("majorA").onchange();
-    if (fromScene) {
-      $("generate").click();
-      return;
-    }
-    $("planMaker").scrollIntoView({ block: "start" });
-    $("majorA").focus({ preventScroll: true });
+    lab.review(name, "", true);
+    if (!fromScene) return;
+    $("begin").selectedIndex = currentTerm();
+    $("generate").click();
   };
   // Restore only the immediately preceding draft. Never discard later edits.
   const receipt = el($("plannerBody"), "div", "", "receipt");
@@ -12326,6 +12732,18 @@ const lab=createTrackLab(TR);
       receipt.hidden = true;
     }
   };
+  // The menu closes like any other site menu: outside click or Escape.
+  document.addEventListener("click", (e) => {
+    if (!$("recordTools").contains(e.target)) $("recordTools").open = false;
+  });
+  $("recordTools").addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !$("recordTools").open) return;
+    $("recordTools").open = false;
+    $("recordTools").querySelector("summary").focus();
+  });
+  $("fileTools").addEventListener("click", (e) => {
+    if (e.target.tagName === "BUTTON") $("recordTools").open = false;
+  });
   window.showScreen = show;
   window.refreshShell = sync;
   window.addEventListener("popstate", (e) => {
@@ -12379,11 +12797,6 @@ const lab=createTrackLab(TR);
   $("cancel").addEventListener("click", sync);
   $("activities").addEventListener("click", sync);
   $("demoMore").append($("useDemo"), $("hint"));
-  $("bookPanel").before(
-    $("planMaker").querySelector(":scope > .row"),
-    $("planMaker").querySelector(".advgrid"),
-    $("pairHint"),
-  );
   const destination = $("cterm").parentElement;
   const resultRow = $("found").parentElement;
   resultRow.id = "courseShelf";
@@ -12398,6 +12811,7 @@ const lab=createTrackLab(TR);
     target.focus();
     target.scrollIntoView({ block: "start" });
   };
+  window.fillStart();
   const initial = readRoute();
   if (initial.known) {
     historyMove = true;
@@ -12519,7 +12933,7 @@ const lab=createTrackLab(TR);
         [
           "도서관 반납함을 찾고 있어요",
           "갈림길에서 어떤 표지를 보여 줄까요?",
-          ["반납함 →", "오른쪽으로 20m", "반납함 → 20m"],
+          ["반납함", "오른쪽으로 20m", "반납함 → 20m"],
           [
             "방향이 바로 보여요.",
             "거리는 알지만 어디로 가는지 설명이 더 필요해요.",
@@ -12544,7 +12958,7 @@ const lab=createTrackLab(TR);
     const n = ids.filter(valid).length;
     $("practiceHome").textContent = n
       ? "내가 해본 활동 " + n + "개 · 이어보기"
-      : "공대생을 위한 1분 체험 →";
+      : "공대생을 위한 1분 체험";
   }
   function page(s) {
     title.textContent = s;

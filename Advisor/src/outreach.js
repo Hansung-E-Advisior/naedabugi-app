@@ -233,7 +233,7 @@ function outreach(months, scenes) {
       title,
       why +
         " 2026년 월별 안내를 참고했어요. 정확한 날짜는 해당 연도 공지가 기준이에요.",
-      "학사일정 확인 ↗",
+      "학사일정 확인",
       () => window.open(refs[201][1], "_blank", "noopener"),
       why + "\n" + refs[201][1],
     );
@@ -333,9 +333,9 @@ function outreach(months, scenes) {
         body,
         "b",
         checklist.length > 1
-          ? "이번 학기 할 일 · " +
+          ? "이번 학기 할 일 (" +
               terms[currentTerm()] +
-              " · " +
+              ") " +
               checklist.filter((r) => !open(r)).length +
               "/" +
               checklist.length +
@@ -440,7 +440,7 @@ function outreach(months, scenes) {
         });
         btn(body, "상담 방법", () => readDoc(252, 24));
       }
-      btn(resume, "계획에서 확인 →", () => window.seeActivity(row));
+      btn(resume, "계획에서 확인", () => window.seeActivity(row));
       if (open(row) && row.term < currentTerm()) {
         el(
           body,

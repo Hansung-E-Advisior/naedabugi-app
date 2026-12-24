@@ -1,3 +1,4 @@
+const season = require("./season.cjs");
 const { chromium } = require("playwright-core"),
   assert = require("node:assert/strict"),
   { pathToFileURL } = require("node:url");
@@ -54,12 +55,12 @@ const { chromium } = require("playwright-core"),
   };
   const hit = (name) => p.getByText(name, { exact: true }).first().click();
   const yes = () => p.once("dialog", (d) => d.accept());
-  const edit = () =>
-    p
-      .locator("#activities button")
-      .filter({ hasText: "수정 · 이동" })
-      .first()
-      .click();
+  const edit = async () => {
+    const card = p.locator("#activities .activity").first();
+    if (!(await card.locator(".activityMore").evaluate((e) => e.open)))
+      await card.locator("summary").click();
+    await card.locator(".editActivity").click();
+  };
   const query = (s) => fill("rq", s);
   const otherTab = async () => {
     const z = await ctx.newPage();
@@ -95,6 +96,7 @@ const { chromium } = require("playwright-core"),
       p = z;
       await nav(0);
       if (remove) {
+        await p.locator("#activities .activity summary").first().click();
         yes();
         await hit("삭제");
       } else {
@@ -132,7 +134,7 @@ const { chromium } = require("playwright-core"),
     await c("experience .answer");
     await c("experience .answer");
     p = z;
-    await c("season button:last-child");
+    await season(p, 1);
     p = a;
     await p.reload();
     await has("experience", /1개 체험 기록/);
@@ -155,7 +157,7 @@ const { chromium } = require("playwright-core"),
     console.log("01–04 OK");
     await init();
     await saveGrade();
-    await c("fastPreview");
+    await c("generate");
     await c("saveFirst");
     await c("toStart");
     await hit("트랙 조건 다시 확인");
@@ -232,7 +234,7 @@ const { chromium } = require("playwright-core"),
         .evaluate((x) => document.activeElement === x),
     );
     await evidence("more");
-    await p.locator("#ranks .actions button").nth(8).click();
+    await p.locator("#ranks .actions button").nth(4).click();
     await c("generate");
     const stage = await p.innerText("#preview");
     assert(stage.includes("계획안"));
@@ -240,6 +242,7 @@ const { chromium } = require("playwright-core"),
     await p.goBack();
     assert.equal(await p.locator("#ranks>div").count(), 14);
     assert.equal(await p.innerText("#preview"), stage);
+    await nav(5);
     await hit("추가 후보 접기");
     assert.equal(await p.locator("#ranks>div").count(), 3);
     await init();
@@ -286,15 +289,15 @@ const { chromium } = require("playwright-core"),
       await has("ranks", /일치 점수/);
     }
     await rank("개발자");
-    await p.locator("#ranks .actions button").nth(1).click();
-    assert(await p.isDisabled("#generate"));
-    await hit("제1트랙 고르기");
+    await c("openPlan");
+    assert(!(await p.isVisible("#generate")));
+    await nav(5);
     await p.locator("#ranks .actions button").nth(2).click();
-    assert(!(await p.isDisabled("#generate")));
+    assert(await p.isEnabled("#generate"));
     await init();
     await c("experience .answer");
     await c("experience .answer");
-    await hit("다른 체험 해보기 →");
+    await hit("다른 체험 해보기");
     for (let i = 0; i < 4; i++) await skip();
     await has("experience", /답한 체험 1개/);
     await c("experience .primary");

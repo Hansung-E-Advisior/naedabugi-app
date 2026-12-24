@@ -26,10 +26,8 @@ const { chromium } = require("playwright-core"),
       saved = () =>
         p.evaluate(() => JSON.parse(localStorage.getItem("hsu-road-v1")));
 
-    // 1. The year is asked once.
-    assert(await p.isVisible("#askYear"));
-    await p.click('#askYear button:has-text("' + year + '")');
-    assert(await p.isHidden("#askYear"));
+    // 1. The year is asked in the start bar and kept.
+    await p.selectOption("#startYear", year);
     assert.equal((await saved()).profile.year, year);
 
     // 2, 11. Admission details stay and each department is listed once.
@@ -52,7 +50,7 @@ const { chromium } = require("playwright-core"),
       .locator('#trackOffers button:has-text("이 조합 살펴보기")')
       .first()
       .click();
-    await p.click("#fastPreview");
+    await p.click("#generate");
     const draft = await text("#preview");
     assert.match(draft, new RegExp(year + "-1"));
     assert.match(draft, /교양 사고와 표현/);
@@ -61,16 +59,16 @@ const { chromium } = require("playwright-core"),
     if (year === "2027") {
       assert.match(draft, /2026학번 기준이에요/);
       assert.doesNotMatch(draft, /자동 신청 대상/);
-    } else assert.match(draft, /자동 신청 대상/);
+    } else assert.match(await p.textContent("#preview"), /자동 신청 대상/);
     await p.click("#saveFirst");
 
     // 12, 15. Credits per semester, and names instead of bars.
-    assert.match(await text("#termCredits"), /담은 학점 10 · 학점 미확인 2과목/);
+    assert.match(await text("#termCredits"), /담은 학점 10 \(학점 미확인 2과목\)/);
     assert(await p.locator(".termNames small").first().isVisible());
     assert(await p.locator(".termChart").first().isHidden());
     assert.equal(
       await p.$eval("#recordTools", (e) => e.open),
-      width > 940,
+      false,
     );
 
     // 5. Graduation says what was left out.
@@ -125,8 +123,10 @@ const { chromium } = require("playwright-core"),
     const nav = (i) => p.click('#barNav [data-screen-index="' + i + '"]');
     await p.goto(url);
     // 1. Older students go to the full list.
-    await p.click('#askYear button:has-text("이전 학번")');
-    assert.equal(await p.evaluate(() => document.activeElement.id), "year");
+    assert((await p.locator("#startYear option").count()) > 5);
+    await p.selectOption("#startYear", "2019");
+    await nav(3);
+    assert.equal(await p.inputValue("#year"), "2019");
     await p.selectOption("#year", "2026");
 
     // 3, 14. One notice per added course, matching how it is enrolled.

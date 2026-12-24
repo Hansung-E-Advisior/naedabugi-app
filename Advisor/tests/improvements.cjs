@@ -1,3 +1,5 @@
+const pick = require("./pick.cjs");
+const season = require("./season.cjs");
 const { chromium } = require("playwright-core"),
   assert = require("node:assert/strict"),
   { pathToFileURL } = require("node:url");
@@ -17,7 +19,7 @@ const { chromium } = require("playwright-core"),
       has = async (id, re) => assert.match(await p.innerText("#" + id), re);
     await p.goto(url);
     assert(!(await p.isVisible("#backup")));
-    await click("season button:last-child");
+    await season(p, 1);
     await click("journeyTracks button");
     assert.equal(await val("standing"), "2");
     await p.reload();
@@ -38,7 +40,9 @@ const { chromium } = require("playwright-core"),
       ),
     );
     await nav(5);
+    await nav(2);
     assert.equal(await val("begin"), "1학년 2학기");
+    await nav(5);
     await click("rankNow");
     await has("rankNote", /예시/);
     await p.fill("#job", "인공지능");
@@ -47,7 +51,7 @@ const { chromium } = require("playwright-core"),
     await p.fill("#job", "개발자");
     await p.press("#job", "Enter");
     assert(!/순위/.test(await p.innerText("#ranks")));
-    await p.selectOption("#majorA", "웹공학트랙");
+    await pick(p, "웹공학트랙");
     await click("bookPanel summary");
     await p.fill("#baseYear", "2027");
     await click("generate");

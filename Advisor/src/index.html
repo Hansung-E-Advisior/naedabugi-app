@@ -1,60 +1,447 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>내다부기 | 한성대 신입생 학기 계획</title><meta name="theme-color" media="(min-width: 941px)" content="#f7f9fc"><meta name="theme-color" media="(max-width: 940px)" content="#102f45">
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>내다부기 | 한성대 신입생 학기 계획</title><meta name="theme-color" content="#ffffff"><meta name="description" content="한성대 신입생이 입학한 학부에서 고를 수 있는 트랙과 학기별 수업 계획을 확인하는 도구"><meta property="og:type" content="website"><meta property="og:title" content="내다부기 | 한성대 신입생 학기 계획"><meta property="og:description" content="입학한 학부를 고르면 트랙과 이번 학기 수업을 보여드려요."><meta property="og:url" content="https://hansung-e-advisior.github.io/naedabugi-app/"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f55c9'/%3E%3Cpath d='M7 9l8 3v12l-8-3zM25 9l-8 3v12l8-3z' fill='white'/%3E%3C/svg%3E">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f1f5f7;color:#122e45;font:16px/1.55 "Apple SD Gothic Neo",system-ui;word-break:keep-all}main,header>div{width:min(94%,1090px);margin:auto}header{background:#112f48;color:white}header>div,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header>div{padding:14px 0}header b{font-size:22px}header span{color:#a5e6d9}h1{font-size:30px;margin:22px 0 0;letter-spacing:-1px}h2{margin:4px 0 10px;font-size:21px}p{margin:4px 0 12px}small{font-size:14px;color:#48637b}section,article{border:1px solid #d0dee6;background:white;border-radius:15px;padding:18px;margin:12px 0}article{margin:0}button,select,input{font:inherit;color:inherit;border:1px solid #bacdd8;background:white;border-radius:9px;padding:8px 13px}input{width:86px}button{cursor:pointer;font-weight:600}button:hover{border-color:#138474;background:#e3f5f0}button:focus-visible{outline:3px solid #f4a12a}button[aria-pressed=true],.primary{background:#0a675e;color:white;border-color:#0a675e}button.primary:hover{background:#124e4b}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.chosen{border:2px solid #148074;padding:17px}.common{background:#dff2ee;border:none;color:#0a514e}.warning{background:#fff0d9;border-color:#edc385;color:#7c4305}.pill{font-size:14px;padding:4px 10px;border-radius:8px;background:#e9eff5}.course{font-size:18px;font-weight:600;margin:12px 0 3px}.msg{font-weight:bold;margin-bottom:6px}a{color:#075487}footer{font-size:14px;color:#53697e;margin:18px 0}label{display:flex;align-items:center;gap:8px}#report{display:none} @media(max-width:700px){.grid{grid-template-columns:1fr}h1{font-size:24px}.row{gap:8px}}@media print{header,main{display:none}#report{display:block;padding:1cm;white-space:pre-wrap}}
+* {
+  box-sizing: border-box;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+h1 {
+  font-size: 32px;
+  margin: 22px 0 0;
+  letter-spacing: -0.02em;
+}
+h2 {
+  margin: 4px 0 10px;
+  font-size: 22px;
+}
+p {
+  margin: 4px 0 12px;
+}
+small {
+  font-size: 14px;
+  color: var(--muted);
+}
+section,
+article {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 14px;
+  padding: 18px;
+  margin: 12px 0;
+}
+article {
+  margin: 0;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--edge);
+  background: white;
+  border-radius: 8px;
+  padding: 8px 13px;
+}
+input {
+  width: 86px;
+}
+button {
+  cursor: pointer;
+  font-weight: 600;
+}
+button:hover {
+  border-color: var(--blue);
+  background: var(--ice);
+}
+button:focus-visible {
+  outline: 3px solid var(--sun);
+}
+button[aria-pressed=true],
+.primary {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+}
+button.primary:hover {
+  background: var(--ink);
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.chosen {
+  border: 2px solid var(--blue);
+  padding: 17px;
+}
+.warning {
+  background: var(--warn-bg);
+  border-color: var(--sun);
+  color: var(--warn);
+}
+.pill {
+  font-size: 14px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--ice);
+}
+.course {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 12px 0 3px;
+}
+.msg {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+a {
+  color: var(--deep);
+}
+label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#report {
+  display: none;
+}
+@media(max-width:700px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  h1 {
+    font-size: 22px;
+  }
+  .row {
+    gap: 8px;
+  }
+}
+@media print {
+  #report {
+    display: block;
+    padding: 1cm;
+    white-space: pre-wrap;
+  }
+}
 </style>
 <a class="skip" href="#campus">본문으로 바로가기</a>@@SYMBOLS@@@@SHELL@@
 
 <style>
-#hero{padding:20px 0 6px}#hero h1{margin:0}#terms{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin:14px 0}#terms button{padding:12px 4px;text-align:center;font-size:15px}#terms span{display:block;font-size:13px;font-weight:400}#terms button[aria-pressed=true]{box-shadow:0 4px 10px #0a675e22}
-#workspace{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start}#workspace section{margin:0;min-width:0}#workspace label{display:grid;gap:3px;font-size:14px;color:#414f62}#workspace :is(input,select),textarea{width:100%;min-width:0;padding:10px;font-size:16px;color:#122e45}textarea{border:1px solid #bacdd8;border-radius:9px;font:inherit;resize:vertical}form{display:grid;gap:12px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.activity{border-top:1px solid #d8e2e7;padding:14px 0;overflow-wrap:anywhere}.activity:last-child{padding-bottom:0}.activity button{font-size:14px;padding:5px 10px}.activity b{display:block;margin:7px 0}.activity p{white-space:pre-wrap;font-size:14px;color:#476076}
-#bar{width:100%;height:10px;accent-color:#0a675e}#status{color:#08665b;font-weight:600}#summaryLine{margin-top:5px}#future{margin:16px 0}#compare{padding-top:10px;border-top:1px solid #c9d6df}#road a{color:#0a675e}#road small{display:block}#filter{max-width:145px}#road button[hidden],#road [hidden]{display:none}
-@media(max-width:820px){#terms{grid-template-columns:repeat(4,1fr)}#workspace{grid-template-columns:1fr}#road .pair{gap:6px}#terms button{font-size:14px}}
-@media print{#report{overflow-wrap:anywhere}}
+#hero {
+  padding: 20px 0 6px;
+}
+#hero h1 {
+  margin: 0;
+}
+#terms {
+  display: grid;
+  grid-template-columns: repeat(8,1fr);
+  gap: 7px;
+  margin: 14px 0;
+}
+#terms button {
+  padding: 12px 4px;
+  text-align: center;
+  font-size: 16px;
+}
+#terms span {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+}
+#terms button[aria-pressed=true] {
+  box-shadow: none;
+}
+#workspace {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+#workspace label {
+  display: grid;
+  gap: 3px;
+  font-size: 14px;
+  color: var(--muted);
+}
+#workspace :is(input,select),
+textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  font-size: 16px;
+  color: var(--ink);
+}
+textarea {
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  font: inherit;
+  resize: vertical;
+}
+form {
+  display: grid;
+  gap: 12px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+#bar {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--blue);
+}
+#status {
+  color: var(--blue);
+  font-weight: 600;
+}
+#summaryLine {
+  margin-top: 5px;
+}
+#future {
+  margin: 16px 0;
+}
+#compare {
+  padding-top: 10px;
+  border-top: 1px solid var(--edge);
+}
+#road a {
+  color: var(--blue);
+}
+#road small {
+  display: block;
+}
+#filter {
+  max-width: 145px;
+}
+#road button[hidden],
+#road [hidden] {
+  display: none;
+}
+@media(max-width:820px) {
+  #terms {
+    grid-template-columns: repeat(4,1fr);
+  }
+  #workspace {
+    grid-template-columns: 1fr;
+  }
+  #road .pair {
+    gap: 6px;
+  }
+  #terms button {
+    font-size: 14px;
+  }
+}
+@media print {
+  #report {
+    overflow-wrap: anywhere;
+  }
+}
 </style>
 <main>
-<div class=row id=pageTitle><h1 id=screenTitle tabindex=-1>오늘</h1><div id=pageActions></div><div class=row id=termPicker hidden><b>내 학기</b><div id=season aria-label="지금 다니는 학기"><button>1학년 1학기</button><button>1학년 2학기</button></div></div></div>
+<div class=row id=pageTitle><h1 id=screenTitle tabindex=-1>홈</h1><div id=pageActions></div><div class=row id=termPicker hidden><b>내 학기</b><div id=season aria-label="지금 다니는 학기"><button>1학년 1학기</button><button>1학년 2학기</button></div></div></div>
 @@OUTREACH@@<div id=reachTop></div>@@START@@
 <div id=advanced hidden><div id=road>
 <style>
-:root{--ink:#112f48;--green:#08665b;--ice:#e2f3ef;--line:#ccdbe2;--paper:#fff}
-body{font-family:"Apple SD Gothic Neo",system-ui,sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-#campus{margin:12px 0 20px;border-block:1px solid var(--line);background:white}
-#barNav{display:flex;flex-wrap:wrap;background:var(--ink);padding:0 10px}
-#barNav a{padding:14px 17px;color:#e0ecf2;border:0;border-radius:0;border-bottom:4px solid transparent;background:transparent}
-#barNav a:is(:hover,[aria-current=page]){border-color:#77dfc9;background:#21455c;color:white}
-#campus [data-view]{padding:20px}
-#campus label,#assignment label{display:grid;gap:4px;min-width:0;font-size:14px;font-weight:600}
-#campus :is(select,input),#assignment select{min-width:0;width:100%;font-size:16px;background:white;font-weight:400}
-.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px;margin:10px 0}
-#campus h2{margin:0 0 6px}#campus h3{margin:14px 0 6px;font-size:17px}
-#campus p{max-width:78ch;font-size:15px}
-#campus small{font-size:14px}#campus summary{cursor:pointer;font-weight:600;padding:9px 0}
-#campus details{border-top:1px solid var(--line);margin:6px 0}
-#campus pre,#reader pre{white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere;font-size:15px;line-height:1.7;font-family:inherit;margin:8px 0}
-#campus .result{border-top:1px solid var(--line);padding:12px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.result>div:first-child{flex:1 1 270px;min-width:0}.result button,.minibtn{font-size:14px;padding:8px 11px}
-#campus .result b{display:block;font-size:17px}
-#campus .strip{padding:10px 13px;background:var(--ice);color:#07554c;margin:12px 0}
-#campus .columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:12px 0}
-#campus .columns>div{padding:12px;border-top:3px solid var(--green);background:#f4f8f9}
-#campus .label{border:0;border-bottom:1px solid;color:#126651;padding:0;background:none;border-radius:0;margin:5px 14px 5px 0;font-size:14px}
-#campus .label:hover{text-decoration:underline}
-#campus .meter{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:10px;border-top:1px solid var(--line);padding:9px 0;align-items:center;font-size:15px}
-#campus progress{accent-color:var(--green);width:100%;max-width:190px}
-#reader{color:var(--ink);width:min(93vw,780px);max-height:82vh;overscroll-behavior:contain;border:0;border-radius:14px;padding:0 22px 22px}
-#reader::backdrop{background:#10263891}#reader .row{position:sticky;top:0;background:white;padding:12px 0}
-#reader a{color:var(--green)}
-#road :is(button,input,select,textarea,summary,a):focus-visible{outline:3px solid #ce7200;outline-offset:2px}
-button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
-.skip{position:fixed;top:-100px;background:white;padding:10px;z-index:4}.skip:focus{top:4px}
-@media(max-width:700px){#campus .columns{grid-template-columns:minmax(0,1fr);gap:10px}#barNav{padding:0}#barNav a{flex:1 1 30%;font-size:14px;padding:10px 3px}#campus [data-view]{padding:13px}.fields{grid-template-columns:minmax(0,1fr)}#campus .meter{grid-template-columns:1fr 1fr}#campus .meter progress{grid-column:1/-1;max-width:none}}
+:root {
+  --ink: var(--ink);
+  --green: var(--blue);
+  --ice: var(--ice);
+  --line: var(--edge);
+  --paper: #fff;
+}
+#campus label,
+#assignment label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+#campus :is(select,input),
+#assignment select {
+  min-width: 0;
+  width: 100%;
+  font-size: 16px;
+  background: white;
+  font-weight: 400;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(190px,100%),1fr));
+  gap: 12px;
+  margin: 10px 0;
+}
+#campus h2 {
+  margin: 0 0 6px;
+}
+#campus h3 {
+  margin: 14px 0 6px;
+  font-size: 16px;
+}
+#campus p {
+  max-width: 78ch;
+  font-size: 16px;
+}
+#campus small {
+  font-size: 14px;
+}
+#campus summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 9px 0;
+}
+#campus details {
+  border-top: 1px solid var(--line);
+  margin: 6px 0;
+}
+#campus pre,
+#reader pre {
+  white-space: pre-wrap;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+  line-height: 1.7;
+  font-family: inherit;
+  margin: 8px 0;
+}
+#campus .result {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.result>div:first-child {
+  flex: 1 1 270px;
+  min-width: 0;
+}
+.result button,
+.minibtn {
+  font-size: 14px;
+  padding: 8px 11px;
+}
+#campus .result b {
+  display: block;
+  font-size: 16px;
+}
+#campus .strip {
+  padding: 10px 13px;
+  background: var(--ice);
+  color: var(--ink);
+  margin: 12px 0;
+}
+#campus .columns {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 22px;
+  margin: 12px 0;
+}
+#campus .columns>div {
+  padding: 12px;
+  border-top: 3px solid var(--green);
+  background: var(--paper);
+}
+#campus .label {
+  border: 0;
+  border-bottom: 1px solid;
+  color: var(--blue);
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  margin: 5px 14px 5px 0;
+  font-size: 14px;
+}
+#campus .label:hover {
+  text-decoration: underline;
+}
+#campus .meter {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding: 9px 0;
+  align-items: center;
+  font-size: 16px;
+}
+#campus progress {
+  accent-color: var(--green);
+  width: 100%;
+  max-width: 190px;
+}
+#reader {
+  color: var(--ink);
+  width: min(93vw,780px);
+  max-height: 82vh;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 14px;
+  padding: 0 22px 22px;
+}
+#reader::backdrop {
+  background: #10263891;
+}
+#reader .row {
+  position: sticky;
+  top: 0;
+  background: white;
+  padding: 12px 0;
+}
+#reader a {
+  color: var(--green);
+}
+#road :is(button,input,select,textarea,summary,a):focus-visible {
+  outline: 3px solid var(--warn);
+  outline-offset: 2px;
+}
+button,
+a,
+summary {
+  touch-action: manipulation;
+}
+#road [id] {
+  scroll-margin-top: 16px;
+}
+.skip {
+  position: fixed;
+  top: -100px;
+  background: white;
+  padding: 10px;
+  z-index: 4;
+}
+.skip:focus {
+  top: 4px;
+}
+@media(max-width:700px) {
+  #campus .columns {
+    grid-template-columns: minmax(0,1fr);
+    gap: 10px;
+  }
+  .fields {
+    grid-template-columns: minmax(0,1fr);
+  }
+  #campus .meter {
+    grid-template-columns: 1fr 1fr;
+  }
+  #campus .meter progress {
+    grid-column: 1/-1;
+    max-width: none;
+  }
+}
 </style>
 <div id=campus>
 
 <div data-view="계획" id=overview><div class=row><div><b id=pairTitle></b><small id=counts></small></div><div class=actions><button id=planIntro>1분 체험</button><button class=primary id=advisorStart>계획 추천받기</button> <button id=choose>전공 선택하기</button><button id=changeTrack hidden>이수 중인 트랙 변경 검토</button></div><div id=ruleAlert role=status></div></div></div>
 <div data-view="교과목" hidden>
 <p class=sourceNote>계획에 담은 뒤 실제 개설과 수강신청은 학교에서 확인하세요.</p>
-<div class=fields><label>과목명 · 과목코드<input id=cq name=cq type=search autocomplete="off" placeholder="예) 데이터마이닝, 교양필수…"></label><label>담을 학기<select id=cterm name=cterm></select></label></div><details id=courseFilters><summary id=filterLabel>필터</summary><div class=fields><label>전공별 보기<select id=cmajor name=cmajor></select></label><label>자료 종류<select id=ctype name=ctype><option>전체 자료</option><option>가이드 필수·기초</option><option>교수진 교과 예시</option><option>캡스톤 분반</option><option>연계전공</option><option>교양필수</option><option>융합교육과정</option><option>Micro Degree</option><option>편람·학부 교육과정</option></select></label><label>개설·권장 학기<select id=offered name=offered><option>전체 학기</option><option>1학기</option><option>2학기</option><option>학기 미표기</option></select></label><label>권장 시기<select id=targetOnly name=targetOnly><option>모든 학년</option><option>담을 학기와 일치</option></select></label></div><button id=clearQuery>전체 보기</button></details>
+<div class=fields><label>과목명이나 과목코드<input id=cq name=cq type=search autocomplete="off" placeholder="예) 데이터마이닝, 교양필수…"></label><label>담을 학기<select id=cterm name=cterm></select></label></div><details id=courseFilters><summary id=filterLabel>필터</summary><div class=fields><label>전공별 보기<select id=cmajor name=cmajor></select></label><label>자료 종류<select id=ctype name=ctype><option>전체 자료</option><option>가이드 필수·기초</option><option>교수진 교과 예시</option><option>캡스톤 분반</option><option>연계전공</option><option>교양필수</option><option>융합교육과정</option><option>Micro Degree</option><option>편람·학부 교육과정</option></select></label><label>개설·권장 학기<select id=offered name=offered><option>전체 학기</option><option>1학기</option><option>2학기</option><option>학기 미표기</option></select></label><label>권장 시기<select id=targetOnly name=targetOnly><option>모든 학년</option><option>담을 학기와 일치</option></select></label></div><button id=clearQuery>전체 보기</button></details>
 <div id=courseIdeas class=actions></div><div class=row><span id=found role=status></span></div><div id=matches></div><button id=more>다음 15개 보기</button>
 </div>
 <div data-view="전공 비교" hidden>
@@ -67,11 +454,11 @@ button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
 </div>
 <div data-view="근거 자료" hidden>
 <p class=sourceNote>2026. 12. 21. 수집 기준 · 최신 규정은 학교 원문을 확인하세요.</p>
-<div class=fields><label>문서 제목 · 본문<input id=rq name=rq type=search placeholder="예) 트랙 선택, 장학금, 졸업…" autocomplete="off"></label><label>자료 선택<select id=refChoice name=refChoice></select></label></div><div class=actions id=refTopics></div><div id=refsList></div><small class=archiveLink><a href="../HSP-Library/index.html">작업 폴더의 전체 자료실</a> ↗</small>
+<div class=fields><label>제목이나 본문<input id=rq name=rq type=search placeholder="예) 트랙 선택, 장학금, 졸업…" autocomplete="off"></label><label>자료 선택<select id=refChoice name=refChoice></select></label></div><div class=actions id=refTopics></div><div id=refsList></div><small class=archiveLink><a href="../HSP-Library/index.html">작업 폴더의 전체 자료실</a></small>
 </div>
 @@UI@@
 </div>
-<dialog id=reader aria-label="학교 자료"><div class=row><a id=original target=_blank rel=noopener hidden>원본 PDF 열기 ↗</a><a id=official target=_blank rel=noopener>학교 원문 ↗</a><button id=closeDoc>닫기</button></div><h2 id=docTitle></h2><pre id=docText></pre></dialog>
+<dialog id=reader aria-label="학교 자료"><div class=row><a id=original target=_blank rel=noopener hidden>원본 PDF 열기</a><a id=official target=_blank rel=noopener>학교 원문</a><button id=closeDoc>닫기</button></div><h2 id=docTitle></h2><pre id=docText></pre></dialog>
 <div id=plannerBody><section class=common><div class=row><b id=track></b><span id=summaryLine></span></div><progress id=bar aria-label="전체 활동 완료율" max=1 value=0></progress></section>
 <small id=termKey hidden>학기별 활동 수 · 진한 파랑은 완료</small><div id=terms aria-label="학기 선택"></div><button id=laterYears class=label aria-expanded=false>3·4학년 보기</button>
 <div id=workspace><section><div class=row><h2 id=semester tabindex=-1></h2><small id=termCredits></small><select id=filter name=filter aria-label="활동 유형 필터"><option>전체 유형</option></select></div>
@@ -84,7 +471,7 @@ button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
 <div class=row><button class=primary id=commit>활동 추가</button><button type=button id=cancel hidden>수정 취소</button></div>
 </form></section></div>
 <details id=visionMore><summary>졸업 후 5년 계획</summary><section id=future><label for=vision><b>졸업 후 5년 계획</b></label><textarea id=vision name=vision rows=3 maxlength=2000 placeholder="첫 직무, 배우고 싶은 기술, 5년 뒤 도전할 일을 적어 보세요."></textarea><small>현재 브라우저에만 저장됩니다. 다른 기기에서는 백업 파일을 불러오세요. 학번·연락처 등 개인정보는 입력하지 마세요.</small></section>
-</details></div></div><details id=demoMore><summary>예시로 살펴보기 · 두 전공의 시간표 비교</summary><div id=compare>
+</details></div></div><details id=demoMore><summary>두 전공의 시간표 비교 예시</summary><p class=demoNote><small>비교 예시의 시간·분반·포인트·학생 이력은 시연용 가정입니다. 과목명은 2026 트랙가이드북 PDF 106·108·112쪽을 참고했습니다. 실제 개설 및 졸업 인정 여부는 별도 확인이 필요합니다. 비교 예시 점수와 직접 기록한 활동 합계는 별도입니다.</small></p><div id=compare>
 <div class=row><h1>가상 예시 · 웹공학과 함께 선택할 전공</h1><button id=reset>비교 예시 초기화</button></div>
 <p>두 계획의 공통 과목은 유지하고, 달라지는 활동만 비교해 보세요.</p>
 <section class=row><label>관심 분야<select id=goal name=goal><option>서비스 데이터 분석</option><option>모바일 앱 개발</option></select></label><label>이번 학기 취득 점수<input type=number id=points name=points min=0 max=200 step=1 value=180></label><button id=change aria-pressed=false>수업시간 변경 재현</button></section>
@@ -92,7 +479,9 @@ button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
 <div id=cards class=grid></div>
 <div aria-live=polite id=feedback></div>
 <section><div class=row><h2 id=rep></h2><button id=print class=primary>상담표 인쇄 · PDF 저장</button></div><div id=summary></div></section>
-</div><footer>비교 예시의 시간·분반·포인트·학생 이력은 시연용 가정입니다. 과목명은 2026 트랙가이드북 PDF 106·108·112쪽을 참고했습니다. 실제 개설 및 졸업 인정 여부는 별도 확인이 필요합니다. 비교 예시 점수와 직접 기록한 활동 합계는 별도입니다.<br><a href="https://www.hansung.ac.kr/hansung/6213/subview.do">전공트랙제도</a>　<a href="https://www.hansung.ac.kr/hansung/6220/subview.do">비교과 포인트 기준</a>　<a href="https://www.hansung.ac.kr/bbs/hansung/2165/223155/artclView.do">트랙가이드</a></footer></details></div></main><style>@@CSS@@</style><div id=report></div>
+</div></details></div></main><footer id=siteFoot><div class=bar><div><b>내다부기</b><p>한성대 신입생을 위한 학기 계획 도구</p></div>
+<nav aria-label="학교 바로가기"><b>학교 바로가기</b><a href="https://www.hansung.ac.kr/" target="_blank" rel=noopener>한성대학교 홈페이지</a><a href="https://info.hansung.ac.kr/jsp_21/student/kyomu/siganpyo_aui.jsp?viewMode=oc" target="_blank" rel=noopener>수업 시간표</a><a href="https://www.hansung.ac.kr/hansung/6213/subview.do" target="_blank" rel=noopener>전공트랙제도</a><a href="https://www.hansung.ac.kr/hansung/6220/subview.do" target="_blank" rel=noopener>비교과 포인트</a><a href="https://www.hansung.ac.kr/bbs/hansung/2165/223155/artclView.do" target="_blank" rel=noopener>트랙가이드북</a></nav>
+<div><b>이용 안내</b><p>학교 공식 서비스가 아니에요. 수강신청과 졸업 판정은 학교에서 확인하세요.</p><p>기록은 서버로 보내지 않고 이 브라우저에만 저장해요.</p><a href="https://github.com/Hansung-E-Advisior/naedabugi-app" target="_blank" rel=noopener>소스 보기 (GitHub)</a></div></div></footer><style>@@CSS@@</style><div id=report></div>
 <dialog id=practiceDialog aria-labelledby=practiceTitle><div class=row><strong>1분 체험 · 일상에서 시작하기</strong><button id=practiceClose>오늘은 여기까지</button></div><h2 id=practiceTitle tabindex=-1></h2><div id=practiceBody></div></dialog>
 <script>
 const $=s=>document.getElementById(s),names=['빅데이터','모바일소프트웨어'],courses=['빅데이터기초','안드로이드프로그래밍'],reasons=['데이터로 서비스 이용 패턴을 분석하는 연습','휴대폰에서 직접 작동하는 앱을 만드는 연습'];

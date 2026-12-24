@@ -24,7 +24,7 @@ const { pathToFileURL } = require("node:url");
       assert(await group.evaluate((e) => e.open));
     };
     assert.equal(await p.locator("#experience .answer:visible").count(), 2);
-    assert(await p.isVisible("#season"));
+    assert(await p.isVisible("#startBar"));
     await toggle(".sceneHint");
     assert(await p.isVisible(".sceneHint p"));
     await nav(5);

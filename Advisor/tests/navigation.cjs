@@ -28,9 +28,9 @@ const { chromium } = require("playwright-core"),
     await check("today");
     await p.locator("#experience .answer").first().click();
     await p.locator("#experience .answer").first().click();
-    await p.getByText("이 전공으로 계획 미리 보기 →").click();
-    await check("explore");
-    assert.equal(await p.inputValue("#majorA"), "시각디자인트랙");
+    await p.getByText("이 전공으로 계획 미리 보기").click();
+    await check("majors");
+    assert.equal(await p.inputValue("#first"), "시각디자인트랙");
     assert.equal(await p.evaluate(() => prof().first), "");
     await click("generate");
     await p.check("#saveMajor");
@@ -58,7 +58,7 @@ const { chromium } = require("playwright-core"),
     assert.equal(await p.inputValue("#cq"), "웹 프로그래밍");
     await nav("학교 자료");
     await check("library");
-    await nav("오늘");
+    await nav("홈");
     await check("today");
     await nav("학기 계획");
     await click("addItem");

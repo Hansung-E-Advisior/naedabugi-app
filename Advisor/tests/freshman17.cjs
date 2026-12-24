@@ -54,12 +54,12 @@ const { chromium } = require("playwright-core"),
   };
   const hit = (name) => p.getByText(name, { exact: true }).first().click();
   const yes = () => p.once("dialog", (d) => d.accept());
-  const edit = () =>
-    p
-      .locator("#activities button")
-      .filter({ hasText: "수정 · 이동" })
-      .first()
-      .click();
+  const edit = async () => {
+    const card = p.locator("#activities .activity").first();
+    if (!(await card.locator(".activityMore").evaluate((e) => e.open)))
+      await card.locator("summary").click();
+    await card.locator(".editActivity").click();
+  };
   const query = (s) => fill("rq", s);
   try {
     const setup = async () => {
@@ -97,6 +97,7 @@ const { chromium } = require("playwright-core"),
     await init();
     await nav(5);
     await rank("웹 개발자");
+    await p.locator("#ranks .checkEligibility").first().click();
     await c("generate");
     await c("saveFirst");
     await c("addItem");
@@ -118,7 +119,7 @@ const { chromium } = require("playwright-core"),
     await sel("CTE0002", "B0 이상");
     p = a;
     await saveGrade();
-    await c("fastPreview");
+    await c("generate");
     await c("saveFirst");
     p = b;
     await c("trackCommit");
@@ -154,10 +155,12 @@ const { chromium } = require("playwright-core"),
     await init();
     await nav(5);
     await rank("웹 개발자는 싫어요");
-    assert.equal(await val("majorA"), "");
-    assert(await p.isDisabled("#generate"));
+    assert.equal(await p.locator("#ranks > div").count(), 0);
     await rank("웹 개발자");
-    assert.equal(await val("majorA"), "웹공학트랙");
+    assert.equal(
+      await p.locator("#ranks > div").first().getAttribute("data-name"),
+      "웹공학트랙",
+    );
     console.log("04–05 OK");
     await init();
     await c("experience .answer");
@@ -170,7 +173,7 @@ const { chromium } = require("playwright-core"),
     await init();
     await c("experience .answer");
     await c("experience .answer");
-    await hit("이 전공으로 계획 미리 보기 →");
+    await hit("이 전공으로 계획 미리 보기");
     await has("saveFirst", /1학년 1학기에 \d+건 담기/);
     await has("preview", /사고와 표현/);
     await init();
@@ -180,7 +183,7 @@ const { chromium } = require("playwright-core"),
     await nav(5);
     await rank("그림");
     await has("rankNote", /제2트랙 후보/);
-    await has("generate", /웹공학트랙/);
+    await has("rankNote", /웹공학트랙/);
     await inside("rankNote", "조합 확인 ·");
     assert.equal(await val("first"), "웹공학트랙");
     console.log("06–08 OK");

@@ -136,7 +136,7 @@ function startGuide(scenes) {
     )
       button.textContent = "✓ 마친 활동이에요";
     if (exists) {
-      const link = action(p, terms[state.term] + "에서 보기 →", () =>
+      const link = action(p, terms[state.term] + "에서 보기", () =>
         window.seeActivity(exists),
       );
       link.dataset.savedIndex = plan.rows.indexOf(exists);
@@ -258,7 +258,7 @@ function startGuide(scenes) {
     );
     action(
       tip,
-      term ? "팀상담 안내 보기 ↗" : "지도교수 상담 안내 보기 ↗",
+      term ? "팀상담 안내 보기" : "지도교수 상담 안내 보기",
       () => readDoc(252, term ? 24 : 23),
     );
     const details = el(tip, "details", "");
@@ -269,7 +269,7 @@ function startGuide(scenes) {
       "자율전공설계지원센터 · 02-760-4287\n2026 트랙가이드북 기준",
       "memoText",
     );
-    action(details, "전공설계 상담 신청 방법 ↗", () => readDoc(252, 24));
+    action(details, "전공설계 상담 신청 방법", () => readDoc(252, 24));
     journey.replaceChildren();
     el(
       journey,
@@ -298,24 +298,16 @@ function startGuide(scenes) {
       home.dataset.hasRecords = String(hasRecords);
     }
     $("nextWeek").hidden = !n;
-    // Asked once. A saved profile means the year is already known.
-    $("askYear").hidden = !!plan.profile;
-    [...$("askYear").querySelectorAll("button")].forEach((b) => {
-      b.onclick = () => {
-        const year = b.textContent.match(/20\d\d/)?.[0];
-        if (!year) {
-          $("barNav").querySelector('[data-screen-index="3"]').click();
-          $("year").focus();
-          return;
-        }
-        $("year").value = year;
-        update();
-        draw();
-        $("miniStatus").textContent =
-          year + "학번으로 맞췄어요. 졸업 점검에서 바꿀 수 있어요.";
-        stage.focus({ preventScroll: true });
-      };
-    });
+    // The start bar is for students with nothing saved yet.
+    const fresh = !plan.rows.length && !plan.profile?.first;
+    document.body.classList.toggle("fresh", fresh);
+    $("welcome").hidden = !fresh;
+    $("startYear").value = prof().year;
+    $("startUnit").value = plan.trackContext?.entryUnit || "";
+    const termList = $("startTerm");
+    while (termList.options.length > 2) termList.remove(2);
+    if (state.term > 1) termList.add(new Option(terms[state.term]));
+    termList.selectedIndex = Math.min(state.term, 2);
     $("season").parentElement.querySelector("b").textContent =
       state.term > 1 ? terms[state.term] + " · 신입생 학기로 변경" : "내 학기";
     [...$("season").children].forEach((b, j) => {
@@ -439,7 +431,7 @@ function startGuide(scenes) {
           draw();
         });
       else
-        action(row, "둘 다 모르겠어요 · 다른 상황 보기 →", () => {
+        action(row, "둘 다 모르겠어요 · 다른 상황 보기", () => {
           if (!state.skipped.includes(i)) state.skipped.push(i);
           persist();
           if (exploredAll()) {
@@ -539,12 +531,12 @@ function startGuide(scenes) {
       openCourse.id = "openExperienceCourse";
       action(
         related,
-        "이 전공으로 계획 미리 보기 →",
+        "이 전공으로 계획 미리 보기",
         () => window.tryMajor(name, true, course[0]),
         "outline",
       );
 
-      action(related, "학교 가이드북에서 살펴보기 ↗", () =>
+      action(related, "학교 가이드북에서 살펴보기", () =>
         readDoc(252, track[2] + 1),
       );
     } else {
@@ -594,7 +586,7 @@ function startGuide(scenes) {
         );
         if (likes.length)
           for (const [key, v] of likes)
-            action(stage, scenes[key].choices[v.pick][2] + " 다시 보기 →", () =>
+            action(stage, scenes[key].choices[v.pick][2] + " 다시 보기", () =>
               jump(+key),
             );
         else {
@@ -631,12 +623,12 @@ function startGuide(scenes) {
           topic +
           "을 생각해 봤는데, 저한테 맞는지 모르겠어요. 직접 경험하려면 어디에서 시작할까요?”",
       );
-      action(talk, "전공설계 상담 방법 보기 ↗", () => readDoc(252, 24));
+      action(talk, "전공설계 상담 방법 보기", () => readDoc(252, 24));
     }
     const nav = el(stage, "div", "", "row");
     action(
       nav,
-      n < count ? "다른 체험 해보기 →" : "체험 다시 둘러보기",
+      n < count ? "다른 체험 해보기" : "체험 다시 둘러보기",
       next,
       d.like ? "primary" : "link",
     );
@@ -661,6 +653,37 @@ function startGuide(scenes) {
     e.preventDefault();
     view(true);
   };
+  window.fillStart = () => {
+    for (const [id, from] of [
+      ["startYear", "year"],
+      ["startUnit", "entryUnit"],
+    ])
+      $(id).replaceChildren(
+        ...[...$(from).options].map((o) => o.cloneNode(true)),
+      );
+    if (!home.hidden) draw();
+  };
+  $("startYear").onchange = () => {
+    $("year").value = $("startYear").value;
+    update();
+  };
+  $("startTerm").onchange = () =>
+    $("season").children[$("startTerm").selectedIndex]?.click();
+  $("startUnit").onchange = () => {
+    plan.trackContext = {
+      ...plan.trackContext,
+      entryUnit: $("startUnit").value,
+    };
+    save();
+  };
+  $("startBar").onsubmit = (e) => {
+    e.preventDefault();
+    lab.start($("startUnit").value);
+  };
+  document.querySelector(".welcomeArt").append(
+    $("art").content.querySelector(".dayCampus").cloneNode(true),
+  );
+  document.querySelector(".brand").onclick = (e) => $("toStart").onclick(e);
   $("planShortcut").onclick = () => {
     if (!plan.rows.length && editing < 0) {
       plan.term = state.term;

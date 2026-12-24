@@ -1,19 +1,6 @@
-:root {
-  --nav: 224px;
-  --ink: #18334a;
-  --line: #d9e3e6;
-  --green: #086858;
-  --ice: #e9f6f1;
-}
 [hidden] {
   display: none !important;
 }
-body {
-  background: #f5f7f8;
-  color: var(--ink);
-  letter-spacing: -0.02em;
-}
-body,
 button,
 input,
 select,
@@ -21,8 +8,7 @@ textarea {
   font-family: "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
 }
 button {
-  transition:
-    background-color 0.12s,
+  transition: background-color 0.12s,
     border-color 0.12s;
 }
 button:disabled {
@@ -34,135 +20,11 @@ select:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 summary:focus-visible {
-  outline: 3px solid #df9328;
+  outline: 3px solid var(--sun);
   outline-offset: 2px;
 }
-#sidebar {
-  position: fixed;
-  inset: 0 auto 0 0;
-  width: var(--nav);
-  background: #102f45;
-  color: #e5f1f0;
-  display: flex;
-  flex-direction: column;
-  overflow: auto;
-  padding: 0 16px;
-  z-index: 3;
-}
-#sidebar > div {
-  width: 100%;
-  margin: 0;
-  padding: 0;
-}
-#sidebar .brand {
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  gap: 11px;
-  padding: 34px 6px 38px;
-}
-.brand b {
-  color: white;
-  letter-spacing: -0.04em;
-  line-height: 1.16;
-}
-.brand small {
-  font-size: 13px;
-  color: #95dbcd;
-  display: block;
-  margin-top: 5px;
-  letter-spacing: 0.04em;
-}
-#siteNav,
-#sidebar #barNav {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 5px;
-  padding: 0;
-  background: transparent;
-  flex-wrap: nowrap;
-}
-#sidebar #siteNav a {
-  text-decoration: none;
-  letter-spacing: normal;
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  text-align: left;
-  font-weight: 500;
-  font-size: 16px;
-  padding: 12px 15px;
-  border: 0;
-  border-radius: 9px;
-  background: none;
-  color: #d0e2eb;
-  flex: none;
-}
-#sidebar #siteNav a:hover {
-  background: #214255;
-  color: white;
-}
-#sidebar #siteNav [aria-current="page"] {
-  background: #c2f2df;
-  color: #103f3a;
-  font-weight: 750;
-}
-#sidebar #siteNav a {
-  transition: none;
-}
-#sidebar #fileTools {
-  margin-top: auto;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  padding: 28px 2px 23px;
-}
-#fileTools small,
 #planPrint {
   grid-column: 1/-1;
-}
-#fileTools small {
-  color: #c5d9df;
-  font-size: 13px;
-  padding: 6px 0;
-}
-#fileTools button {
-  border: 1px solid #476072;
-  background: none;
-  color: #ecf5f8;
-  padding: 7px 4px;
-  font-size: 14px;
-  font-weight: 500;
-}
-#fileTools button:hover {
-  background: #25495f;
-}
-main {
-  width: auto;
-  max-width: 1340px;
-  margin: 0 0 0 var(--nav);
-  padding: 34px clamp(22px, 4vw, 68px) 80px;
-}
-#pageTitle {
-  margin: 0 0 22px;
-}
-#screenTitle {
-  margin: 0;
-  font-size: 30px;
-  line-height: 1.35;
-  letter-spacing: -1.3px;
-  outline: 0;
-}
-#pageActions small {
-  font-weight: 600;
-  font-size: 15px;
-}
-#pageActions button {
-  color: #086858;
-  background: transparent;
-  border: 0;
-  font-size: 15px;
 }
 #reachTop {
   display: none;
@@ -172,17 +34,8 @@ main #startHome {
   margin: 0;
   padding: 0;
 }
-#homeGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(306px, 1fr);
-  gap: 22px;
-  align-items: start;
-}
 #homeGrid .layout {
   margin: 0;
-}
-#homeGrid #experience {
-  padding: clamp(21px, 2.35vw, 36px);
 }
 #homeGrid .sceneCover {
   position: relative;
@@ -190,13 +43,13 @@ main #startHome {
   margin: 15px 0 0;
   padding: 22px 23px 74px;
   overflow: hidden;
-  background: #e7f5ef;
+  background: var(--ice);
   border-radius: 14px 14px 0 0;
 }
 #homeGrid .sceneCover h2 {
   max-width: 82%;
-  font-size: clamp(22px, 2.1vw, 30px);
-  letter-spacing: -0.045em;
+  font-size: 22px;
+  letter-spacing: -0.02em;
   line-height: 1.3;
   margin: 0;
 }
@@ -209,9 +62,9 @@ main #startHome {
   z-index: -1;
 }
 #homeGrid .sceneCover + .sample {
-  background: #e7f5ef;
+  background: var(--ice);
   margin: 0 0 22px;
-  border-top: 1px solid #c9e8df;
+  border-top: 1px solid var(--edge);
   border-radius: 0 0 14px 14px;
   font-size: 16px;
   padding: 13px 23px;
@@ -224,74 +77,29 @@ main #startHome {
 #experience .row:last-child {
   margin-top: 17px;
 }
-#homeGrid #homeRight {
-  display: grid;
-  gap: 14px;
-}
-#homeRight > .row {
-  padding: 0 3px;
-}
-#homeRight #reach .lead {
-  display: block;
-  background: #163e51;
-  padding: 22px;
-}
-#homeRight #reach .lead h2 {
-  font-size: 21px;
-  margin: 9px 0;
-}
-#homeRight #reach .lead button {
-  margin-top: 14px;
-}
 #homeRight #reach .tools {
   gap: 3px 9px;
   justify-content: space-between;
 }
 #homeRight #reach .tools button {
-  font-size: 13px;
+  font-size: 14px;
 }
-#homeRight #reachOptions,
-#homeRight #weekMore {
+#homeRight #reachOptions {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 14px;
   background: white;
   padding: 9px 16px;
-}
-#homeRight #schoolSteps {
-  border: none;
-  padding: 6px 0;
-}
-#homeRight #weekMore summary {
-  font-size: 15px;
-}
-#homeLinks {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-#homeLinks button {
-  padding: 11px 5px;
-  font-size: 14px;
 }
 #homeLeft #nextWeek {
   margin: 16px 0;
 }
-#road #campus {
-  margin: 0;
-  border-radius: 16px;
-  border: 1px solid var(--line);
-  overflow: clip;
-}
-#campus [data-view] {
-  padding: clamp(19px, 2.3vw, 32px);
-}
 #campus [data-view] > h2,
 #campus [data-view] > .row h2 {
-  font-size: 23px;
-  letter-spacing: -0.04em;
+  font-size: 22px;
+  letter-spacing: -0.02em;
 }
 #campus [data-view] > p {
-  color: #486175;
+  color: var(--muted);
   margin-bottom: 20px;
 }
 #campus .fields {
@@ -304,11 +112,11 @@ main #startHome {
 #entry input {
   min-height: 43px;
   padding: 9px 10px;
-  border-color: #b9ccd4;
+  border-color: var(--edge);
 }
 #campus .fields label,
 #campus .advgrid label {
-  color: #3f586a;
+  color: var(--muted);
 }
 #campus .result {
   padding: 15px 0;
@@ -318,18 +126,18 @@ main #startHome {
   margin-top: 3px;
 }
 #matches .result > button:last-child {
-  color: #006450;
-  background: #f0faf6;
-  border-color: #a9d4c7;
+  color: var(--ink);
+  background: var(--ice);
+  border-color: var(--edge);
 }
 #matches .result > button:last-child:hover {
-  background: #c2f2df;
+  background: var(--ice);
 }
 #campus #gradNext,
 #fromGuide:not(:empty) {
-  background: #eff6f5;
+  background: var(--ice);
   padding: 13px 16px;
-  border-radius: 10px;
+  border-radius: 8px;
   margin: 14px 0;
 }
 #fromGuide button {
@@ -350,20 +158,8 @@ main #startHome {
 #campus #bookPanel {
   margin: 13px 0;
 }
-#campus #overview {
-  padding: 19px 23px;
-}
 #overview #counts {
   margin-top: 4px;
-}
-#campus #overview #pairTitle {
-  font-size: 18px;
-}
-#plannerBody > .common {
-  padding: 15px 21px;
-  margin: 15px 0;
-  color: #16493f;
-  background: #e2f2ed;
 }
 #plannerBody #terms button {
   padding: 11px 2px;
@@ -381,30 +177,6 @@ main #startHome {
 #workspace #addButtons {
   margin: 13px 0 19px;
 }
-#workspace #activities > p {
-  background: #f1f6f8;
-  border-radius: 10px;
-  padding: 22px;
-  color: #435d71;
-}
-#workspace .activity .row {
-  justify-content: flex-start;
-}
-#workspace .activity .row button:last-child {
-  margin-left: auto;
-  color: #944332;
-  border: 0;
-}
-#workspace .activity b {
-  margin: 5px 0;
-}
-#workspace .activity p {
-  font-size: 15px;
-  color: #446075;
-}
-#workspace #edit {
-  border-top: 3px solid var(--green);
-}
 #future {
   margin: 0;
   padding: 0;
@@ -416,7 +188,7 @@ main #startHome {
 #visionMore,
 #demoMore {
   padding: 16px 20px;
-  border-radius: 12px;
+  border-radius: 14px;
   border: 1px solid var(--line);
   background: white;
   margin-top: 16px;
@@ -434,38 +206,12 @@ main #startHome {
 #reader {
   max-width: min(850px, 94vw);
 }
-@media (min-width: 1600px) {
-  main {
-    margin-inline: auto;
-    padding-left: calc(var(--nav) + 20px);
-    max-width: 1530px;
-  }
-}
 @media (max-width: 1150px) {
-  :root {
-    --nav: 186px;
-  }
-  #sidebar {
-    padding-inline: 10px;
-  }
-  #sidebar .brand b {
-    font-size: 19px;
-  }
-  main {
-    padding: 24px;
-  }
-  #homeGrid {
-    gap: 15px;
-    grid-template-columns: minmax(0, 1.5fr) minmax(282px, 1fr);
-  }
   #plannerBody #terms {
     grid-template-columns: repeat(4, 1fr);
   }
 }
 @media (max-width: 940px) {
-  #homeGrid {
-    grid-template-columns: 1fr;
-  }
   #workspace.writing {
     grid-template-columns: 1fr;
   }
@@ -477,79 +223,19 @@ main #startHome {
   }
 }
 @media (max-width: 740px) {
-  #sidebar {
-    position: static;
-    width: 100%;
-    padding: 12px;
-    display: block;
-  }
-  #sidebar .brand {
-    padding: 0 0 12px;
-  }
-  #sidebar #siteNav {
-    display: flex;
-    flex-flow: row wrap;
-  }
-  #sidebar #barNav {
-    display: contents;
-  }
-  #sidebar #siteNav a {
-    font-size: 14px;
-    padding: 6px;
-    order: 0;
-    gap: 5px;
-  }
-  #sidebar #siteNav svg {
-    width: 16px;
-  }
-  #sidebar #fileTools {
-    display: flex;
-    flex-wrap: wrap;
-    padding: 10px 0 0;
-  }
-  #fileTools small:first-child {
-    display: none;
-  }
-  #fileTools button {
-    padding: 4px 7px;
-    font-size: 12px;
-  }
-  main {
-    margin: 0;
-    padding: 14px;
-  }
-  #screenTitle {
-    font-size: 23px;
-  }
-  #pageTitle {
-    margin-bottom: 12px;
-  }
   #homeGrid .sceneCover h2 {
     max-width: 100%;
-  }
-  #homeGrid #experience {
-    padding: 14px;
   }
   #plannerBody #terms {
     grid-template-columns: repeat(2, 1fr);
   }
-  #homeRight #reach .lead {
-    padding: 15px;
-  }
 }
-@media print {
-  #sidebar,
-  main {
-    display: none;
-  }
-}
-
 #campus #courseShelf {
-  background: #eff6f5;
+  background: var(--ice);
   padding: 10px 14px;
   margin-block: 16px;
   gap: 12px;
-  border-radius: 10px;
+  border-radius: 8px;
   justify-content: flex-start;
 }
 #campus #courseShelf label {
@@ -561,7 +247,7 @@ main #startHome {
 #campus #courseShelf #found {
   flex: 1 1 190px;
   font-size: 14px;
-  color: #285463;
+  color: var(--blue);
 }
 #campus .result > .label {
   margin-inline-end: 5px;
@@ -569,19 +255,16 @@ main #startHome {
 #campus #ruleAlert:empty {
   display: none;
 }
-#campus #overview .row > div:first-child {
-  flex: 1 1 290px;
-}
 #campus #planMaker > h3,
 #campus #planMaker > .row h3 {
-  font-size: 21px;
+  font-size: 22px;
   margin-top: 8px;
 }
 #campus #preview .stage {
   padding: 18px 0;
 }
 #campus #preview .stage:nth-child(even) {
-  background: #f8fbfa;
+  background: var(--paper);
 }
 #campus #preview .stage {
   padding-inline: 14px;
@@ -593,7 +276,7 @@ main #startHome {
   margin-inline-start: 0;
 }
 #campus #preview label.opt:has(input:not(:checked)) {
-  color: #607180;
+  color: var(--muted);
 }
 #campus #preview .stage .opt:has(input:not(:checked)) span {
   text-decoration: line-through;
@@ -615,17 +298,16 @@ main #startHome {
   padding-bottom: 96px;
 }
 #homeGrid #experience > .row > .eyebrow {
-  font-size: 15px;
+  font-size: 16px;
 }
 #startHome .whyAsk {
-  font-size: 15px;
+  font-size: 16px;
   margin: 14px 0 8px;
 }
 #homeGrid #experience .sceneCover + .sample {
   margin-bottom: 10px;
 }
 #experience .nextActions,
-.receipt,
 #courseIdeas,
 .brief {
   display: flex;
@@ -637,8 +319,8 @@ main #startHome {
   margin: 12px 0 18px;
 }
 #experience .nextActions .outline {
-  color: #075f52;
-  border-color: #97cbbb;
+  color: var(--blue);
+  border-color: var(--edge);
 }
 #experience .nextActions .link {
   margin: 0 6px;
@@ -651,7 +333,7 @@ main #startHome {
 }
 #experience .finishTip {
   padding: 12px;
-  background: #f2f6f8;
+  background: var(--paper);
 }
 #experience .finishTip b {
   display: block;
@@ -663,28 +345,13 @@ main #startHome {
   padding: 6px 11px;
   color: var(--green);
   font-size: 14px;
-  border-radius: 16px;
+  border-radius: 14px;
 }
 #matches .result > button:disabled {
-  color: #365469;
-  background: #f1f4f6;
-  border-color: #e1e7eb;
+  color: var(--muted);
+  background: var(--ice);
+  border-color: var(--line);
   opacity: 1;
-}
-#campus #preview .draftIntro,
-.receipt {
-  background: #e5f6ef;
-  padding: 15px 18px;
-  border-radius: 12px;
-  color: #16493f;
-  margin: 10px 0;
-}
-#campus #preview .draftIntro p {
-  margin: 3px 0;
-}
-#campus .receipt {
-  justify-content: space-between;
-  margin: 14px 0 0;
 }
 #campus #preview .draftTitle h3 {
   font-size: 22px;
@@ -697,53 +364,22 @@ main #startHome {
   scroll-margin-top: 22px;
 }
 #preview .stage .opt:has(input:checked) {
-  border-left: 3px solid #c2eadf;
   padding-left: 10px;
 }
 #campus #preview .opt {
   padding-left: 13px;
 }
-#preview .opt span {
-  line-height: 1.7;
-}
-#workspace .activity {
-  position: relative;
-}
-#workspace .activity > small {
-  padding-right: 112px;
-}
-#workspace .activity .markDone {
-  position: absolute;
-  top: 12px;
-  right: 0;
-  color: var(--green);
-}
 #gradNext.newbie ~ #progressList progress {
   opacity: 0.5;
 }
 #gradNext.newbie ~ #progressList .meter small {
-  color: #456276;
+  color: var(--muted);
 }
-#journeyTracks {
-  background: #fff;
-  padding: 19px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-}
-#journeyTracks p {
-  font-size: 15px;
-  margin: 7px 0;
-}
-#journeyTracks small {
-  display: block;
-  margin-bottom: 12px;
-}
-#journeyTracks button,
 #trackSuggestions button {
   color: var(--green);
 }
 #trackSettings {
-  background: #f1f6f6;
+  background: var(--ice);
   padding: 12px 18px;
   border-radius: 14px;
 }
@@ -757,13 +393,13 @@ main #startHome {
 }
 #trackSettings p {
   margin: 6px 0;
-  color: #466478;
+  color: var(--muted);
 }
 #trackPick {
   padding-top: 12px;
 }
 #trackPick h3 {
-  font-size: 20px;
+  font-size: 18px;
 }
 #pairSuggestions button,
 #trackSources a,
@@ -784,17 +420,17 @@ main #startHome {
 }
 .ruleBad,
 .ruleInfo {
-  background: #eaf6f1;
+  background: var(--ice);
   padding: 14px 18px;
-  color: #145c51;
-  font-size: 15px;
+  color: var(--blue);
+  font-size: 16px;
   line-height: 1.65;
-  border-radius: 10px;
+  border-radius: 8px;
   margin: 14px 0;
 }
 .ruleBad {
-  background: #fff0dc;
-  color: #82410c;
+  background: var(--warn-bg);
+  color: var(--warn);
 }
 .ruleBad button,
 .ruleInfo button {
@@ -820,9 +456,9 @@ main #startHome {
   gap: 14px;
 }
 .pinGrid > div {
-  background: #eff6f5;
+  background: var(--ice);
   padding: 16px;
-  border-radius: 12px;
+  border-radius: 14px;
 }
 .pinGrid small {
   display: block;
@@ -870,7 +506,7 @@ main #startHome {
 }
 #campus #extraTitle {
   font-size: 14px;
-  color: #086357;
+  color: var(--blue);
 }
 #trackOffers,
 #trackCareer,
@@ -916,12 +552,11 @@ main #startHome {
 }
 #campus #pairMsg {
   font-size: 14px;
-  color: #456174;
+  color: var(--muted);
 }
 #campus #preview .stage .opt small {
   line-height: 1.6;
 }
-
 #campus #preview:not(:empty) {
   padding-top: 18px;
   scroll-margin-top: 0;
@@ -940,15 +575,9 @@ main #startHome {
     display: none !important;
   }
 }
-#recordTools {
-  margin-top: auto;
-  padding: 12px;
-  font-size: 14px;
-}
-#recordTools summary,
 #laterTerms summary {
   cursor: pointer;
-  font-weight: 650;
+  font-weight: 600;
 }
 #resumePlan:not([hidden]) {
   display: flex;
@@ -957,42 +586,31 @@ main #startHome {
   flex-wrap: wrap;
   gap: 10px;
   padding: 14px 18px;
-  background: #e0f3eb;
-  border-radius: 16px;
+  background: var(--ice);
+  border-radius: 14px;
   margin-bottom: 16px;
 }
 #laterTerms {
   margin: 16px 0;
   padding: 16px;
-  background: #f3f7fa;
+  background: var(--ice);
   border-radius: 14px;
 }
 .altStart {
   display: block;
   margin-top: 16px;
-  color: #465d70;
+  color: var(--muted);
   font-size: 14px;
 }
 #campus #draftStatus {
   display: block;
   margin-bottom: 12px;
-  color: #895307;
-}
-#homeNotices {
-  margin: 16px 0;
-}
-#homeNotices summary {
-  cursor: pointer;
-  font-weight: 600;
-  color: #39556b;
-}
-#homeNotices[open] summary {
-  margin-bottom: 10px;
+  color: var(--warn);
 }
 #matches .result strong {
   display: block;
-  color: #0d695b;
-  font-size: 13px;
+  color: var(--blue);
+  font-size: 14px;
 }
 #matches .result a {
   font-size: 14px;
@@ -1011,21 +629,13 @@ main #startHome {
 #homeGrid #experience .answer,
 #experience .nextActions button,
 #campus .result button,
-#pageActions button,
 #resumePlan button {
   min-height: 44px;
 }
-#pageActions {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  flex-wrap: wrap;
-}
 #campus .courseFeedback {
-  background: #e5f5ee;
-  color: #123c36;
+  background: var(--ice);
+  color: var(--ink);
   margin-top: 12px;
-  border-left: 4px solid #107866;
   padding: 14px 16px;
   border-radius: 8px;
 }
@@ -1033,29 +643,24 @@ main #startHome {
   margin: 10px 8px 0 0;
 }
 #campus .courseFeedback button:first-of-type {
-  background: #075f54;
+  background: var(--blue);
   color: white;
 }
-#activities .activity:focus,
 #courseShelf:focus,
 .courseFeedback:focus {
-  outline: 3px solid #047568;
+  outline: 3px solid var(--blue);
   outline-offset: 3px;
   scroll-margin: 14px;
 }
-#activities .activity:focus {
-  background: #e7f7f0;
-}
 #campus :is(button, summary, input, select, textarea, a):focus-visible,
 #startHome :is(button, summary, textarea, a):focus-visible {
-  outline: 3px solid #00665a;
+  outline: 3px solid var(--blue);
   outline-offset: 3px;
   box-shadow: 0 0 0 3px white;
 }
-#sidebar :focus-visible,
 #reachMain :focus-visible {
   outline: 3px solid white;
-  box-shadow: 0 0 0 3px #003937;
+  box-shadow: 0 0 0 3px var(--ink);
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -1067,19 +672,19 @@ main #startHome {
   }
 }
 #campus .courseFeedback.needsCheck {
-  background: #fff3dc;
-  color: #703c06;
-  border-color: #a75609;
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-color: var(--warn);
 }
 #homeGrid #experience .rail i {
   min-width: 0;
 }
 #homeGrid #experience .answer:hover {
-  border-color: #0d7563;
-  background: #edf9f5;
+  border-color: var(--blue);
+  background: var(--ice);
 }
 #homeGrid #experience .answer:active {
-  background: #d5f2e7;
+  background: var(--ice);
 }
 #startHome .counselAdvice,
 #startHome .skipAlternative,
@@ -1087,7 +692,7 @@ main #startHome {
   padding: 15px 18px;
   margin: 14px 0;
   background: var(--ice);
-  border-radius: 12px;
+  border-radius: 14px;
   color: var(--ink);
 }
 #resumePlan > div {
@@ -1120,14 +725,13 @@ main #startHome {
 }
 #amountHelp:not(:empty) {
   display: block;
-  color: #86420b;
-  font-weight: 640;
+  color: var(--warn);
+  font-weight: 600;
 }
 #matches .sameSource button,
 #resumePlan button {
   margin: 5px 7px 0 0;
 }
-
 #refsList .refQuestions,
 #refsList .refLinks {
   display: grid;
@@ -1144,9 +748,9 @@ main #startHome {
   padding: 12px 16px;
 }
 #refsList .refQuestions button {
-  background: #eef4ff;
-  color: #1f49a5;
-  font-weight: 700;
+  background: var(--ice);
+  color: var(--deep);
+  font-weight: 600;
 }
 #refsList .label {
   display: inline-block;
@@ -1159,7 +763,6 @@ main #startHome {
 #refsList .strip button {
   margin: 4px;
 }
-
 #experience .skipAlternative {
   display: flex;
   flex-wrap: wrap;
@@ -1171,7 +774,7 @@ main #startHome {
   margin: 0;
 }
 #ranks > div:focus-visible {
-  outline: 3px solid #2451cb;
+  outline: 3px solid var(--blue);
   outline-offset: 3px;
 }
 #ranks > div {
@@ -1182,7 +785,7 @@ main #startHome {
 }
 #courseIdeas summary {
   cursor: pointer;
-  color: #2348a3;
+  color: var(--deep);
   font-weight: 600;
 }
 #courseIdeas .refLinks {

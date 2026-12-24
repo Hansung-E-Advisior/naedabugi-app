@@ -26,6 +26,7 @@ const { chromium } = require("playwright-core"),
   await p.click("#rankNow");
   assert.equal(await p.locator("#ranks .rankCourses").count(), 3);
   assert.match(await p.innerText("#ranks .rankReasons summary"), /일치 점수/);
+  await p.locator("#ranks .checkEligibility").first().click();
   await p.click("#generate");
   await p.click("#saveFirst");
 
@@ -37,12 +38,10 @@ const { chromium } = require("playwright-core"),
   );
   assert.equal(new Set(tops).size, 1);
   for (const row of await p.locator("#activities .activity").all()) {
-    assert((await row.boundingBox()).height < 120);
-    const [text, actions] = await row.evaluate((e) => [
-      e.querySelector("p").getBoundingClientRect(),
-      e.querySelector(".row").getBoundingClientRect(),
-    ].map((r) => ({ left: r.left, right: r.right })));
-    assert(text.left < actions.left);
+    // Closed cards show the name, type and credits with one control.
+    assert((await row.boundingBox()).height < 100);
+    assert.equal(await row.locator("button:visible").count(), 1);
+    assert(!(await row.innerText()).includes(" · "));
   }
 
   // Four or more search results fit the first view.
@@ -72,12 +71,12 @@ const { chromium } = require("playwright-core"),
   const list = await p.locator("#resumePlan").boundingBox(),
     quiz = await p.locator("#experience").boundingBox();
   assert(list.y < quiz.y);
-  await p.locator(".todoTick").first().click();
+  await p.locator("#resumePlan .todoTick").first().click();
   assert.equal((await rows()).filter((s) => s === "완료").length, 1);
   assert.match(await p.innerText("#resumePlan b"), /1\/\d+ 완료/);
   await p.reload();
   assert.equal((await rows()).filter((s) => s === "완료").length, 1);
-  await p.locator('.todoTick[aria-pressed="true"]').click();
+  await p.locator('#resumePlan .todoTick[aria-pressed="true"]').click();
   assert.equal((await rows()).filter((s) => s === "완료").length, 0);
 
   // Finishing the semester keeps its own count and names the next plan apart.
@@ -89,7 +88,7 @@ const { chromium } = require("playwright-core"),
   for (let i = 0; i < count; i++)
     await p.locator('.todoTick[aria-pressed="false"]').first().click();
   const done = await p.innerText("#resumePlan");
-  assert.match(done, /1학년 1학기 · (\d+)\/\1 완료/);
+  assert.match(done, /\(1학년 1학기\) (\d+)\/\1 완료/);
   assert.match(done, /다음 계획 · 1학년 2학기 · 다음 학기 과목/);
 
   // Every visible control is at least 24px high and avoids registrar jargon.

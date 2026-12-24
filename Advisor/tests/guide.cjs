@@ -1,3 +1,4 @@
+const season = require("./season.cjs");
 const { chromium } = require("playwright-core"),
   assert = require("node:assert/strict"),
   { pathToFileURL } = require("url");
@@ -30,7 +31,7 @@ const { chromium } = require("playwright-core"),
     await p.getByText("학교 가이드북에서 살펴보기").click();
     assert(await p.isVisible("#reader"));
     await p.keyboard.press("Escape");
-    await click("#season button:last-child");
+    await season(p, 1);
     assert.equal(await p.inputValue("#firstNote"), "");
     await p.click("#weekMore summary");
     await click("#schoolSteps .primary");

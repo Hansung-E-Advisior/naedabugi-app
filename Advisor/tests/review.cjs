@@ -1,3 +1,5 @@
+const pick = require("./pick.cjs");
+const season = require("./season.cjs");
 const { chromium } = require("playwright-core"),
   assert = require("node:assert/strict"),
   { pathToFileURL } = require("node:url");
@@ -31,6 +33,11 @@ const { chromium } = require("playwright-core"),
     fill = (id, t) => p.fill("#" + id, t),
     val = (id) => p.inputValue("#" + id),
     has = async (id, re) => assert.match(await p.innerText("#" + id), re),
+    openCard = () =>
+      p.locator("#activities .activity").first().evaluate((e) => {
+        if (!e.querySelector(".activityMore").open)
+          e.querySelector("summary").click();
+      }),
     n = async () => p.locator("#activities .activity").count();
   const add = async (name, term = 0, state = "계획") => {
     await c("addItem");
@@ -66,18 +73,12 @@ const { chromium } = require("playwright-core"),
       assert.equal(await n(), 2);
     }
     p = second;
-    await p
-      .locator("#activities button")
-      .filter({ hasText: "수정 · 이동" })
-      .first()
-      .click();
+    await openCard();
+    await c("activities .editActivity");
     await fill("memo", "두 번째 탭 변경");
     p = first;
-    await p
-      .locator("#activities button")
-      .filter({ hasText: "수정 · 이동" })
-      .first()
-      .click();
+    await openCard();
+    await c("activities .editActivity");
     await fill("memo", "첫 번째 탭 변경");
     await c("commit");
     p = second;
@@ -93,11 +94,13 @@ const { chromium } = require("playwright-core"),
     await fill("task", "작성 중");
     await fill("memo", "보존");
     p.once("dialog", (d) => d.accept());
+    await openCard();
     await p.getByText("삭제", { exact: true }).first().click();
     assert.equal(await val("task"), "작성 중");
     assert.equal(await val("memo"), "보존");
     p.once("dialog", (d) => d.accept());
     const download = p.waitForEvent("download");
+    await c("recordTools summary");
     await c("backup");
     await download;
     await has("status", /작성 중 1건 제외/);
@@ -107,10 +110,14 @@ const { chromium } = require("playwright-core"),
     assert.equal(await val("task"), "작성 중");
     await c("cancel");
     await c("activities .markDone");
-    await p.getByText("수정 · 이동", { exact: true }).click();
+    await openCard();
+    await c("activities .editActivity");
     await fill("memo", "새 메모");
     await c("commit");
-    await has("activities", /완료 취소/);
+    assert.equal(
+      await p.getAttribute("#activities .markDone", "aria-pressed"),
+      "true",
+    );
     await c("addItem");
     await fill("task", "학점 확인");
     await sel("state", "인정");
@@ -138,7 +145,7 @@ const { chromium } = require("playwright-core"),
     assert.equal(await val("CTE0001"), "B0 미만");
     assert.equal(await val("entryUnit"), "컴퓨터공학부");
     assert(await p.isDisabled("#trackCommit"));
-    await c("pairToPlan");
+    await c("generate");
     await c("saveFirst");
     await c("toStart");
     await has("resumePlan", /준비용.*컴퓨터프로그래밍/);
@@ -163,14 +170,19 @@ const { chromium } = require("playwright-core"),
     await init();
     await nav(5);
     await rank("개발자");
-    assert.equal(await val("majorA"), "");
+    const best = () =>
+      p.$$eval("#ranks > div", (all) => all[0]?.dataset.name || "");
+    assert(await best());
     await rank("웹 개발자");
-    assert.equal(await val("majorA"), "웹공학트랙");
+    assert.equal(await best(), "웹공학트랙");
     await rank("없는직무입니다");
-    assert.equal(await val("majorA"), "");
+    assert.equal(await best(), "");
     await rank("인공지능");
-    assert.equal(await val("majorA"), "");
-    await sel("majorA", "SW융합학과");
+    assert(await best());
+    // Searching never chooses a major.
+    await nav(2);
+    assert.equal(await val("first"), "");
+    await pick(p, "SW융합학과");
     await c("generate");
     assert.equal(await p.locator("#saveMajor").count(), 0);
     await c("saveFirst");
@@ -180,7 +192,7 @@ const { chromium } = require("playwright-core"),
     await rank("웹 개발자");
     await p
       .locator("#ranks button")
-      .filter({ hasText: "소속 입력" })
+      .filter({ hasText: "이 전공으로 트랙 짜기" })
       .first()
       .click();
     await sel("entryUnit", "컴퓨터공학부");
@@ -188,6 +200,7 @@ const { chromium } = require("playwright-core"),
     await init();
     await nav(5);
     await rank("웹 개발자");
+    await p.locator("#ranks .checkEligibility").first().click();
     await c("generate");
     if (!(await p.$eval("#laterTerms", (e) => e.open))) await p.click("#laterTerms summary");
     await c("allTerms");
@@ -234,7 +247,8 @@ const { chromium } = require("playwright-core"),
     );
     assert(!/동일 과목 확인 필요/.test(await p.innerText("#matches")));
     await c('matches .courseFeedback button:has-text("계획에서 보기")');
-    await p.getByText("수정 · 이동", { exact: true }).click();
+    await openCard();
+    await c("activities .editActivity");
     await sel("term", { index: 2 });
     await c("commit");
     await has("activities", /현재 배치 · 2027-1/);
@@ -243,7 +257,7 @@ const { chromium } = require("playwright-core"),
     await nav(0);
     await has("activities", /현재 배치 · 2028-1/);
     await c("toStart");
-    await c("season button:last-child");
+    await season(p, 1);
     await nav(0);
     await c("laterYears");
     await p.locator("#terms button").nth(4).click();
@@ -276,7 +290,7 @@ const { chromium } = require("playwright-core"),
     await c("extraTitle");
     await sel("labYear", "2027");
     await c("trackOffers button");
-    await c("fastPreview");
+    await c("generate");
     await c("saveFirst");
     await has("ruleAlert summary", /2027년 모의 계획/);
     assert.equal(await p.locator("#ruleAlert summary").count(), 1);

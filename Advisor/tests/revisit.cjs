@@ -1,3 +1,4 @@
+const season = require("./season.cjs");
 const { chromium } = require("playwright-core"),
   assert = require("node:assert/strict"),
   { pathToFileURL } = require("node:url");
@@ -54,17 +55,17 @@ const { chromium } = require("playwright-core"),
   };
   const hit = (name) => p.getByText(name, { exact: true }).first().click();
   const yes = () => p.once("dialog", (d) => d.accept());
-  const edit = () =>
-    p
-      .locator("#activities button")
-      .filter({ hasText: "수정 · 이동" })
-      .first()
-      .click();
+  const edit = async () => {
+    const card = p.locator("#activities .activity").first();
+    if (!(await card.locator(".activityMore").evaluate((e) => e.open)))
+      await card.locator("summary").click();
+    await card.locator(".editActivity").click();
+  };
   const query = (s) => fill("rq", s);
   try {
     await init();
     await saveGrade();
-    await c("fastPreview");
+    await c("generate");
     await c("saveFirst");
     await c("toStart");
     await p.reload();
@@ -138,7 +139,7 @@ const { chromium } = require("playwright-core"),
     await nav(0);
     await add("지난 수업");
     await c("toStart");
-    await c("season button:last-child");
+    await season(p, 1);
     await has("resumePlan", /지난 학기 미완료/);
     await nav(0);
     await add("교환학생", 2);

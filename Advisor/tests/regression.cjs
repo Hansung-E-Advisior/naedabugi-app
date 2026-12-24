@@ -19,14 +19,16 @@ const { chromium } = require("playwright-core"),
     assert.equal(await p.locator("#ranks>div").count(), 0);
     await p.fill("#job", "웹 개발자");
     await click("rankNow");
-    assert.equal(await p.inputValue("#majorA"), "웹공학트랙");
+    await p.locator("#ranks .checkEligibility").first().click();
+    assert.equal(await p.inputValue("#first"), "웹공학트랙");
     await p.evaluate(() => document.getElementById("campus").scrollIntoView());
     await p.screenshot({ path: "Advisor/tests/desktop.png" });
-    await sel("majorB", "빅데이터트랙");
+    await sel("second", "빅데이터트랙");
     await click("generate");
     if (!(await p.$eval("#laterTerms", (e) => e.open))) await p.click("#laterTerms summary");
     await click("allTerms");
     await p.check("#includeVision");
+    await p.locator("#preview .stage .why summary").first().click();
     await p.locator("#preview .stage .label").first().click();
     await p.keyboard.press("Escape");
     await p.locator("#preview .stage input").first().uncheck();
@@ -40,12 +42,12 @@ const { chromium } = require("playwright-core"),
     await p.reload();
     await click("advisorStart");
     assert.equal(await p.inputValue("#job"), "웹 개발자");
+    await p.click('#barNav [data-screen-index="2"]');
     await click("generate");
     assert.equal(await p.locator("#preview .stage input").count(), 1);
     await p.check("#saveMajor");
     await click("saveFirst");
     await click("advisorStart");
-    await click("generate");
     assert.equal(await p.locator("#preview .stage input").count(), 0);
     await p.evaluate(() => {
       plan.rows = [
@@ -60,10 +62,12 @@ const { chromium } = require("playwright-core"),
       save();
     });
     await p.reload();
+    await p.click('#barNav [data-screen-index="5"]');
     assert(await p.isVisible("#advisor"));
     await p.fill("#job", "");
     await click("rankNow");
     assert.equal(await p.innerText("#ranks b:first-of-type"), "웹공학트랙");
+    await p.click('#barNav [data-screen-index="2"]');
     await p.selectOption("#begin", { index: 4 });
     await click("generate");
     await p.check("#saveMajor");
@@ -80,11 +84,11 @@ const { chromium } = require("playwright-core"),
     let failures = await p.evaluate(() => {
       let fail = [];
       const base = JSON.stringify(plan);
-      for (const o of [...$("majorA").options].slice(1)) {
+      for (const o of [...$("first").options].filter((x) => findTrack(x.value)?.[2])) {
         loadPlan(JSON.parse(base));
-        go(5);
-        $("majorA").value = o.value;
-        $("majorA").onchange();
+        go(2);
+        $("first").value = o.value;
+        $("first").onchange();
         $("generate").click();
         if ($("saveMajor")?.disabled) {
           if (

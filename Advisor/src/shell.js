@@ -22,7 +22,7 @@
     e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
   const controls = [...$("barNav").children, $("toStart")];
   controls.forEach((b, i) => {
-    b.textContent = pages[i] || "오늘";
+    b.textContent = pages[i] || "홈";
     b.insertAdjacentHTML(
       "afterbegin",
       '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
@@ -37,7 +37,7 @@
       };
   });
   // Match DOM and keyboard navigation to the visual order.
-  [2, 5, 1, 0, 3, 4].forEach((i) => {
+  [5, 2, 1, 0, 3, 4].forEach((i) => {
     $("barNav").append(controls[i]);
     controls[i].dataset.screenIndex = i;
   });
@@ -115,7 +115,7 @@
     const home = i === -1;
     $("plannerBody").hidden = i !== 0;
     $("demoMore").hidden = i !== 2;
-    $("screenTitle").textContent = home ? "오늘의 한 걸음" : pages[i];
+    $("screenTitle").textContent = home ? "이번 학기" : pages[i];
     document.title = $("screenTitle").textContent + " | 내다부기";
     $("termPicker").hidden = !home;
     $("pageActions").replaceChildren();
@@ -128,8 +128,6 @@
       }).format(new Date());
       el($("pageActions"), "small", stamp);
     } else {
-      if (plan.rows.length)
-        btn($("pageActions"), "오늘로 돌아가기", () => navigate(-1));
     }
     controls.forEach((b, n) => {
       const active = n === (home ? 6 : i);
@@ -137,11 +135,16 @@
       else b.removeAttribute("aria-current");
     });
     document.body.dataset.screen = routes[home ? 6 : i];
-    if (!home && (plan.rows.length || prof().first || dirtyEntry))
-      // On a phone the open menu would cover a third of the screen.
-      $("recordTools").open = matchMedia("(min-width: 941px)").matches;
+    $("recordTools").open = false;
+    const tab = controls[home ? 6 : i];
+    // Keep the current page in view on the scrolling phone menu.
+    const strip = $("siteNav");
+    strip.scrollLeft = tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
     if (home) lab.overview();
-    if (i === 2) lab.reset();
+    if (i === 2) {
+      lab.reset();
+      window.openPlanDesk();
+    }
     if (i === 5) guideMatches();
     $("planIntro").hidden = !!plan.rows.length || !!prof().first;
     if (i === 0 && editing >= 0) $("edit").hidden = false;
@@ -158,7 +161,10 @@
     }
     window.scrollTo(0, i === 5 ? window.advisorScroll || 0 : 0);
     window.advisorScroll = 0;
-    if (was !== -2) $("screenTitle").focus({ preventScroll: true });
+    if (was !== -2)
+      $(home && document.body.classList.contains("fresh") ? "welcomeTitle" : "screenTitle").focus({
+        preventScroll: true,
+      });
   }
   function sync() {
     const review = creditReview(plan.rows),
@@ -195,13 +201,13 @@
       ([i, v]) => v?.like === 0 && experienceData[i]?.choices?.[v.pick],
     );
     if (!matches.length) {
-      btn(box, "모르겠다면 1분 체험 →", () => navigate(-1)).className = "label";
+      btn(box, "모르겠다면 1분 체험", () => navigate(-1)).className = "label";
       return;
     }
     el(box, "small", "다시 해보고 싶은 활동에서 이어지는 전공");
     for (const [i, v] of matches) {
       const [, major, topic] = experienceData[i].choices[v.pick];
-      btn(box, topic + "  →  " + major, () => window.tryMajor(major));
+      btn(box, topic + " (" + major + ")", () => window.tryMajor(major));
     }
   }
   window.seeTerm = (i) => {
@@ -259,6 +265,7 @@
       '[data-row-index="' + plan.rows.indexOf(row) + '"]',
     );
     if (block) {
+      block.querySelector(".activityMore").open = true;
       block.focus({ preventScroll: true });
       block.scrollIntoView({ block: "center" });
     }
@@ -294,20 +301,10 @@
   };
   window.tryMajor = (name, fromScene = false, course = "") => {
     window.sceneLink = { name, course };
-    lab.clear();
-    if (visible !== 5) navigate(5);
-    $("majorA").value = name;
-    if (fromScene) {
-      $("majorB").value = "";
-      $("begin").selectedIndex = currentTerm();
-    }
-    $("majorA").onchange();
-    if (fromScene) {
-      $("generate").click();
-      return;
-    }
-    $("planMaker").scrollIntoView({ block: "start" });
-    $("majorA").focus({ preventScroll: true });
+    lab.review(name, "", true);
+    if (!fromScene) return;
+    $("begin").selectedIndex = currentTerm();
+    $("generate").click();
   };
   // Restore only the immediately preceding draft. Never discard later edits.
   const receipt = el($("plannerBody"), "div", "", "receipt");
@@ -403,6 +400,18 @@
       receipt.hidden = true;
     }
   };
+  // The menu closes like any other site menu: outside click or Escape.
+  document.addEventListener("click", (e) => {
+    if (!$("recordTools").contains(e.target)) $("recordTools").open = false;
+  });
+  $("recordTools").addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !$("recordTools").open) return;
+    $("recordTools").open = false;
+    $("recordTools").querySelector("summary").focus();
+  });
+  $("fileTools").addEventListener("click", (e) => {
+    if (e.target.tagName === "BUTTON") $("recordTools").open = false;
+  });
   window.showScreen = show;
   window.refreshShell = sync;
   window.addEventListener("popstate", (e) => {
@@ -456,11 +465,6 @@
   $("cancel").addEventListener("click", sync);
   $("activities").addEventListener("click", sync);
   $("demoMore").append($("useDemo"), $("hint"));
-  $("bookPanel").before(
-    $("planMaker").querySelector(":scope > .row"),
-    $("planMaker").querySelector(".advgrid"),
-    $("pairHint"),
-  );
   const destination = $("cterm").parentElement;
   const resultRow = $("found").parentElement;
   resultRow.id = "courseShelf";
@@ -475,6 +479,7 @@
     target.focus();
     target.scrollIntoView({ block: "start" });
   };
+  window.fillStart();
   const initial = readRoute();
   if (initial.known) {
     historyMove = true;

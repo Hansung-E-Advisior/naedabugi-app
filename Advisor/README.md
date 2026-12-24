@@ -18,7 +18,8 @@
 | src/start.html, src/start.js, data/experiences.json | 신입생 첫 화면, 학기별 지원 활동, 상황별 선택지와 관련 전공 |
 | src/outreach.js, src/outreach.html, data/outreach.json | 우선순위, 다음 날 체험 확인, 월별 안내, 일정 파일 |
 | src/desktop.css, desktop-campus.svg | 너비 941px부터 적용되는 데스크톱 화면과 캠퍼스 삽화 |
-| src/shell.html, shell.css, shell.js, campus.svg | 공통 메뉴, 화면 전환, 뒤로 가기, 오늘 화면의 삽화 |
+| src/shell.html, shell.css, shell.js, campus.svg | 공통 메뉴, 화면 전환, 뒤로 가기, 홈 화면의 삽화 |
+| src/site.css | 공통 색·글자 값, 상단 메뉴, 첫 화면, 과목 카드, 하단 안내 |
 | src/book.js | 편람 검증, 연도별 편성, 선수 의존성, 학기 배치 |
 | src/logic.js | 전공 순위, 목표별 활동, 생성 미리보기와 반영 |
 | src/academic.js | 수동 과목 검색, 학사 자료, 졸업 점검 |
@@ -42,6 +43,7 @@ node Advisor/tests/freshman19.cjs
 node Advisor/tests/reference.cjs
 node Advisor/tests/guidelines.cjs
 node Advisor/tests/newcomer.cjs
+node Advisor/tests/site.cjs
 ```
 
 연속 8학기를 가정합니다. 선수로 계획·신청 상태도 허용하는 것은 장기 계획용입니다. 실제 이수 판정, 폐강 확인, 복학 시 비연속 학기 관리와 강의 시간 충돌 검사는 지원하지 않습니다.

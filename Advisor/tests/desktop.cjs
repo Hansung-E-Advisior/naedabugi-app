@@ -45,6 +45,7 @@ const { chromium } = require("playwright-core"),
     await p.fill("#job", "웹 개발자");
     await p.click("#rankNow");
     await check("rank");
+    await p.locator("#ranks .checkEligibility").first().click();
     await p.click("#generate");
     await check("draft");
     await p.click("#saveFirst");

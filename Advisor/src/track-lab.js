@@ -13,13 +13,12 @@ function createTrackLab(R) {
       "fallbackTrack",
     ];
   let last = null,
-    pins = [],
-    candidate = null;
+    pins = [];
   window.trackHomeTerm = (j) => {
     $("standing").value = String(j + 1);
+    $("begin").selectedIndex = j;
   };
   window.trackResetAfterUpdate = (previous) => {
-    candidate = null;
     if (last !== plan) return;
     for (const key of ["year", "admit", "route", "first", "second"]) {
       const control = $(
@@ -33,7 +32,14 @@ function createTrackLab(R) {
       )
         control.value = prof()[key] || "";
     }
+    if (previous.year !== prof().year) $("baseYear").value = prof().year;
     paint();
+  };
+  // The plan starts from the conditions shown on this screen.
+  const planFrom = () => {
+    $("baseYear").value = $("labYear").value;
+    if ($("standing").value)
+      $("begin").selectedIndex = Number($("standing").value) - 1;
   };
   const txt = (parent, text) => el(parent, "p", text);
   const fill = (id, list) => list.forEach((item) => opt(id, item));
@@ -69,7 +75,6 @@ function createTrackLab(R) {
   }
   let requested = "";
   $("globalEligible").onchange = () => {
-    candidate = null;
     paint();
   };
   const draft = () => ({
@@ -155,7 +160,6 @@ function createTrackLab(R) {
   function showExamples() {
     browse = true;
     a.value = b.value = "";
-    candidate = null;
     paint();
     jumpTo("trackOffers");
   }
@@ -166,9 +170,6 @@ function createTrackLab(R) {
     showExamples();
   };
   $("backOffers").onclick = showExamples;
-  $("fastPreview").onclick = () => $("pairToPlan").click();
-  $("seeConditions").onclick = () => jumpTo("conditionTitle");
-  $("seeCareer").onclick = () => jumpTo("trackCareer");
   function recommend(box, v, c, scores) {
     box.replaceChildren();
     const unknown = !scores && !c.entryUnit;
@@ -198,10 +199,10 @@ function createTrackLab(R) {
       box,
       "small",
       unknown
-        ? "소속 확인 전 · 가이드북 예시"
+        ? "가이드북에 있는 예시예요. 학부를 고르면 맞춰 보여드려요."
         : activity.size || scores
           ? "관심 활동을 반영한 예시"
-          : "가이드북 예시 · 적합도 순위 아님",
+          : "가이드북에 있는 예시예요. 순위가 아니에요.",
     );
     const grid = el(box, "div", "", "pinGrid");
     const pages = Math.ceil(pool.length / 3);
@@ -216,7 +217,7 @@ function createTrackLab(R) {
         "small",
         topic
           ? "내가 좋아한 활동 · " + topic
-          : "진로 예시 · " + (t.q.career || t.q.kind),
+          : "진로 예: " + (t.q.career || t.q.kind),
       );
       el(card, "b", t.x + " + " + t.y);
       const sample = [t.x, t.y]
@@ -225,7 +226,7 @@ function createTrackLab(R) {
       txt(
         card,
         sample.length
-          ? "수업 예시 · " + sample.join(", ")
+          ? "수업 예: " + sample.join(", ")
           : t.q.career || "두 전공의 교과 비교",
       );
       const extra = el(card, "details", "");
@@ -276,7 +277,6 @@ function createTrackLab(R) {
     }
     requested = "";
     $("globalEligible").checked = plan.trackContext?.globalEligible === true;
-    candidate = null;
     for (const k of keys) {
       const val = plan.trackContext?.[k];
       $(k).selectedIndex = 0;
@@ -288,6 +288,7 @@ function createTrackLab(R) {
     }
     for (const k of ["Year", "Admit", "Route"])
       $("lab" + k).value = prof()[k.toLowerCase()];
+    $("baseYear").value = $("labYear").value;
     a.value = prof().first;
     b.value = prof().second;
     if (!a.value && ownTrack($("entryUnit").value))
@@ -306,12 +307,12 @@ function createTrackLab(R) {
     const title = result.errors.length
       ? "조건을 다시 확인하세요"
       : result.notes.length
-        ? "조건부 탐색 · 추가 확인 필요"
+        ? "신청 전에 확인할 점"
         : "입력한 조건에서 제한 사항이 발견되지 않았어요";
     box.className = result.errors.length ? "ruleBad" : "ruleInfo";
     el(box, "b", title);
     for (const t of [...result.errors, ...result.notes, ...result.facts])
-      el(box, "div", "· " + t);
+      el(box, "div", t);
     if (result.errors.length) {
       txt(
         box,
@@ -372,7 +373,7 @@ function createTrackLab(R) {
     box.replaceChildren();
     if (!x) return;
     const info = pair(x, y);
-    el(box, "h3", info.kind + " · " + label(v));
+    el(box, "h3", y ? "함께 배우면" : "배우는 내용");
     if (info.kind === "전공 심화")
       el(
         box,
@@ -380,12 +381,12 @@ function createTrackLab(R) {
         "유사 분야를 연결하는 조합이에요. 한 학과에서 78학점을 이수하는 심화전공과 구분하세요.",
       );
     if (info.career) {
-      el(box, "b", "가이드북 연계 진로 · " + info.career);
+      el(box, "b", "함께 배우면 가는 길: " + info.career);
       refBtn(
         box,
         252,
         info.page,
-        (info.reverse ? "상대 트랙 " : "") + "추천표 ↗",
+        (info.reverse ? "상대 트랙 " : "") + "추천표",
       );
     } else if (y)
       txt(
@@ -401,17 +402,17 @@ function createTrackLab(R) {
         txt(panel, "개별 교육과정 확인");
         continue;
       }
-      if (d.skill) txt(panel, "역량 · " + d.skill);
-      if (d.courses.length) txt(panel, "수업 · " + d.courses.join(", "));
-      if (d.job) el(panel, "small", "진로 · " + d.job);
-      refBtn(panel, 252, d.page - 1, "전공 소개 ↗");
-      refBtn(panel, 252, d.page, "역량·교과 ↗");
+      if (d.skill) txt(panel, "역량: " + d.skill);
+      if (d.courses.length) txt(panel, "수업: " + d.courses.join(", "));
+      if (d.job) el(panel, "small", "진로: " + d.job);
+      refBtn(panel, 252, d.page - 1, "전공 소개");
+      refBtn(panel, 252, d.page, "역량·교과");
     }
     if (y) {
       const topics = [x, y].map((n) => evidence(n)?.courses[0] || n);
       txt(
         box,
-        "탐색 과제 제안 · 「" +
+        "해볼 만한 과제: 「" +
           topics[0] +
           "」과 「" +
           topics[1] +
@@ -426,14 +427,14 @@ function createTrackLab(R) {
     if (!v.first) return;
     const before = impact(prof()),
       after = impact(v);
-    el(box, "h3", "트랙별 학점 변화 · 인정 기록 기준");
+    el(box, "h3", "트랙별 학점 변화");
     txt(
       box,
       "선택한 전공에 속하는 학점 " +
         before.major +
         " → " +
         after.major +
-        "학점　 ·　일반선택 전환 예상 " +
+        "학점, 일반선택으로 바뀔 학점 " +
         after.converted +
         "학점",
     );
@@ -446,7 +447,7 @@ function createTrackLab(R) {
         part.credits +
           "학점" +
           (part.target
-            ? " / " + part.target + "학점 · " + part.left + "학점 남음"
+            ? " / " + part.target + "학점, " + part.left + "학점 남음"
             : " · 기준 개별 확인"),
       );
       if (part.areas.length)
@@ -497,7 +498,7 @@ function createTrackLab(R) {
     el(box, "small", "가이드북에서 연결한 제2트랙 · 눌러서 비교");
     for (const name of candidates) {
       const q = pair(v.first, name);
-      btn(box, name + " · " + (q.career || q.kind), () => {
+      btn(box, name + " (" + (q.career || q.kind) + ")", () => {
         b.value = name;
         paint();
       }).setAttribute("aria-pressed", name === v.second);
@@ -574,7 +575,6 @@ function createTrackLab(R) {
       if (check.errors.length || check.notes.length)
         el(col, "small", check.errors[0] || check.notes[0]);
       const restore = (previous) => {
-        candidate = null;
         const snapshot = t.snapshot || {};
         requested = "";
         if (previous)
@@ -601,6 +601,7 @@ function createTrackLab(R) {
         b.value = v.second;
         $("labRoute").value = v.route;
         $("trackExtra").open = true;
+        planFrom();
         paint();
         jumpTo("pickTitle");
       };
@@ -672,10 +673,12 @@ function createTrackLab(R) {
       el(words, "small", title);
       el(words, "b", name || placeholder);
     }
-    diagram.hidden = R.plus(c.entryUnit);
+    diagram.hidden = R.plus(c.entryUnit) || !!v.first;
     $("trackStatus").textContent = "";
-    $("trackSaved").hidden = !prof().first;
-    $("trackReset").hidden = !prof().first;
+    const moved =
+      !!prof().first &&
+      (v.first !== prof().first || v.second !== prof().second);
+    $("trackSaved").hidden = $("trackReset").hidden = !moved;
     $("extraTitle").textContent =
       "입학 조건 확인·변경　" +
       v.year +
@@ -702,21 +705,15 @@ function createTrackLab(R) {
     $("pickTitle").textContent = v.first ? label(v) : "직접 고르기";
     for (const id of [
       "backOffers",
-      "trackSteps",
-      "conditionTitle",
-      "trackActions",
-      "saveHint",
+      "planMaker",
+      "trackDetail",
     ])
       $(id).hidden = !v.first;
+    if (R.plus(c.entryUnit)) $("trackDetail").hidden = true;
     $("gradeHelp").hidden = !check.codes.length;
     $("gradeFields").hidden =
       !check.codes.length && !P.quota[v.second] && v.first !== P.special;
     $("morePairs").open = !!v.first && !v.second;
-    $("fastPreview").textContent =
-      (c.standing ? terms[Number(c.standing) - 1] : "학기") + " 계획 미리 보기";
-    $("seeConditions").textContent = check.errors.length
-      ? "선택 제한 확인"
-      : "선택 조건 확인";
     if (!v.first) recommend($("trackOffers"), v, c);
     else $("trackOffers").replaceChildren();
     if (R.plus(c.entryUnit)) {
@@ -728,10 +725,8 @@ function createTrackLab(R) {
         "미래플러스대학은 일반 트랙 선택 대상에서 제외돼요. 학과별 수업은 따로 계획할 수 있어요.",
       );
       btn(box, "내 학과 수업 계획 보기", () => {
-        go(5);
-        $("majorA").value = c.entryUnit;
-        $("majorB").value = "";
-        $("majorA").onchange();
+        a.value = c.entryUnit;
+        paint();
         $("generate").click();
       });
     }
@@ -772,10 +767,6 @@ function createTrackLab(R) {
     $("globalEligible").disabled = !c.entryUnit || !R.global(c.entryUnit);
     $("trackCommit").disabled = !!check.errors.length || !canConfirm(v, c);
     $("pinTrack").disabled = !(v.first && v.second);
-    $("pairToPlan").disabled =
-      !v.first ||
-      !all.includes(v.first) ||
-      (!!v.second && !all.includes(v.second));
     $("saveHint").textContent =
       v.first && check.errors.length
         ? "조건 미충족 · 조합 저장은 보류하고 준비 활동만 담을 수 있어요."
@@ -783,10 +774,6 @@ function createTrackLab(R) {
     if (!canConfirm(v, c))
       $("saveHint").textContent =
         "대상 제한 · 소속 학과와 외국인 학생 자격을 확인하기 전에는 관심 활동만 담을 수 있어요.";
-    $("pairToPlan").textContent =
-      v.first && check.errors.length
-        ? "준비 활동 미리 보기 →"
-        : "이 조합으로 학기 계획 미리 보기 →";
     compareMajors(v);
     if (v.first && check.notes.length && !c.shift)
       btn($("trackCheck"), "주간·야간 입력하기", () => {
@@ -794,9 +781,9 @@ function createTrackLab(R) {
         jumpTo("shift");
       });
     pinned();
+    window.syncPair?.(v, c);
   }
   window.syncTrackFields = (before, latest) => {
-    candidate = null;
     if (last !== plan) return;
     for (const k of keys) {
       if (before[k] === latest[k]) continue;
@@ -854,7 +841,6 @@ function createTrackLab(R) {
     "second",
   ]))
     $(k).onchange = () => {
-      candidate = null;
       const pendingGrade = failedGrades.has(k) && $(k).value !== "B0 이상";
       if (pendingGrade) {
         $(k).value = "B0 미만";
@@ -873,6 +859,7 @@ function createTrackLab(R) {
         ownTrack($(k).value)
       )
         a.value = $(k).value;
+      if (k === "labYear" || k === "standing") planFrom();
       if (k === "labRoute" && [2, 3, 4].includes($("labRoute").selectedIndex))
         b.value = "";
       keepEntry(k);
@@ -917,45 +904,26 @@ function createTrackLab(R) {
     pinned();
     $("trackPins").scrollIntoView({ block: "nearest" });
   };
-  $("pairToPlan").onclick = () => {
-    candidate = { v: draft(), c: ctx(), owner: plan };
-    go(5);
-    $("baseYear").value = candidate.v.year;
-    if (candidate.c.standing)
-      $("begin").selectedIndex = Number(candidate.c.standing) - 1;
-    else $("begin").selectedIndex = plan.explore?.term === 1 ? 1 : 0;
-    $("majorA").value = a.value;
-    $("majorB").value = b.value;
-    $("majorA").onchange();
-    $("generate").click();
-  };
   for (const [title, url] of [
     [P.version, P.notice],
     ["선택·변경 기준", P.change],
     ["전공 이수학점", P.credit],
   ]) {
-    const link = el($("trackSources"), "a", title + " ↗");
+    const link = el($("trackSources"), "a", title + "");
     link.href = url;
     link.target = "_blank";
     link.rel = "noopener";
   }
   refBtn($("trackSources"), 252, 167, "가이드북 선택·변경");
   function forAdvisor(first, second) {
-    const use =
-      candidate?.owner === plan &&
-      candidate.v.first === first &&
-      candidate.v.second === second;
-    const v = {
-        ...(use ? candidate.v : last === plan ? draft() : prof()),
-        first,
-        second,
-      },
-      c = use ? candidate.c : current();
+    const v = { ...(last === plan ? draft() : prof()), first, second },
+      c = current();
     return { v, c, check: inspect(v, c), restricted: !canConfirm(v, c) };
   }
   function review(x, y, fromSearch = false, preparation = null) {
+    // The start screen covers the workspace until it is closed.
+    if (!$("startHome").hidden) window.exitGuide();
     go(2);
-    candidate = null;
     if (preparation) {
       const saved = preparation.snapshot || {};
       for (const k of [...keys, "labYear", "labAdmit", "labRoute"]) {
@@ -979,6 +947,7 @@ function createTrackLab(R) {
           $(k).value = value;
       }
       $("trackExtra").open = true;
+      planFrom();
     }
     requested = fromSearch ? x : "";
     a.value = x;
@@ -994,7 +963,7 @@ function createTrackLab(R) {
     const semester = Number(c.standing) || (plan.explore?.term || 0) + 1;
     box.classList.toggle("simple", !v.first && semester === 1);
     if (!v.first && semester === 1) {
-      btn(box, "내 학부 트랙 보기 →", () =>
+      btn(box, "내 학부 트랙 보기", () =>
         $("barNav").querySelector('[data-screen-index="2"]').click(),
       );
       return;
@@ -1027,14 +996,14 @@ function createTrackLab(R) {
             : "졸업 전 실제 인정 학점을 확인하세요.",
     );
     if (semester === 2 && !v.second) {
-      const link = el(box, "a", "학교 공지에서 신청 대상과 기간 확인 ↗");
+      const link = el(box, "a", "학교 공지에서 신청 대상과 기간 확인");
       Object.assign(link, {
         href: refs[142][1],
         target: "_blank",
         rel: "noopener",
       });
     }
-    btn(box, v.first ? "두 트랙 다시 비교 →" : "내 학부에서 조합 찾기 →", () =>
+    btn(box, v.first ? "두 트랙 다시 비교" : "내 학부에서 조합 찾기", () =>
       $("barNav").querySelector('[data-screen-index="2"]').click(),
     );
   }
@@ -1045,8 +1014,23 @@ function createTrackLab(R) {
     forAdvisor,
     review,
     recommend,
-    clear: () => {
-      candidate = null;
+    // Entry from the first screen, with the admission unit already asked.
+    start: (unit) => {
+      if (!$("startHome").hidden) window.exitGuide();
+      go(2);
+      if ($("entryUnit").value !== unit) {
+        $("entryUnit").value = unit;
+        $("entryUnit").onchange();
+      }
+      if (unit) jumpTo("trackOffers");
+      else showExamples();
+    },
+    choose: () => {
+      manual = true;
+      paint();
+      if ($("trackPick").hidden) return $("entryUnit").focus();
+      $("first").focus({ preventScroll: true });
+      $("first").scrollIntoView({ block: "center" });
     },
     current,
     draft,

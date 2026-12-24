@@ -1,3 +1,4 @@
+const pick = require("./pick.cjs");
 const { chromium } = require("playwright-core"),
   assert = require("node:assert/strict"),
   { pathToFileURL } = require("node:url");
@@ -48,9 +49,8 @@ const { chromium } = require("playwright-core"),
     results = () =>
       p.$$eval("#matches .result b", (a) => a.map((e) => e.textContent)),
     pickTrack = async (name) => {
-      if (await p.isVisible("#openPlan")) await c("#openPlan");
-      await p.selectOption("#majorA", name);
-      await c("#generate");
+      await pick(p, name);
+      if (!(await p.locator("#preview .stage").count())) await c("#generate");
     };
   const ok = (n) => console.log(String(n).padStart(2, "0") + " OK");
 
@@ -59,10 +59,10 @@ const { chromium } = require("playwright-core"),
   await nav(5);
   await c("#openPlan");
   const empty = await p.evaluate(() => {
-    const A = document.getElementById("majorA");
+    const A = document.getElementById("first");
     return [...A.options]
       .map((o) => o.value)
-      .filter(Boolean)
+      .filter((n) => findTrack(n)?.[2])
       .filter((n) => {
         A.value = n;
         A.onchange();
@@ -135,7 +135,7 @@ const { chromium } = require("playwright-core"),
       .filter((r) => r.selectorText?.includes(".common progress::-webkit"))
       .map((r) => r.style.background || r.style.backgroundColor),
   );
-  assert.deepEqual(track, ["rgb(223, 231, 246)", "rgb(49, 91, 204)"]);
+  assert.deepEqual(track, ["var(--ice)", "var(--blue)"]);
   await nav(0);
   assert.equal(await p.$eval("#bar", (e) => e.value), 0);
   await shot("04");
@@ -194,11 +194,10 @@ const { chromium } = require("playwright-core"),
   await init();
   await nav(5);
   await c("#openPlan");
-  await c("#generate");
-  assert(await p.locator(".pickFirst").isVisible());
-  const box = await p.locator(".pickFirst").boundingBox();
+  assert(!(await p.isVisible("#generate")));
+  const box = await p.locator("#first").boundingBox();
   assert(box.y > 0 && box.y + box.height < 768);
-  assert.equal(await p.evaluate(() => document.activeElement.id), "majorA");
+  assert.equal(await p.evaluate(() => document.activeElement.id), "first");
   await shot("08");
   ok(8);
 
@@ -369,6 +368,7 @@ const { chromium } = require("playwright-core"),
   await init();
   await nav(5);
   await rank("기계");
+  await p.locator("#ranks .checkEligibility").first().click();
   await c("#generate");
   assert.equal(await p.locator("#preview button.primary").count(), 1);
   await has("#saveFirst", /^1학년 1학기에 \d+건 담기$/);
@@ -407,7 +407,7 @@ const { chromium } = require("playwright-core"),
   ok(19);
   await rank("웹 개발자");
   await not("#campus #advisor", /제[12]전공/);
-  await has("#ranks", /제1트랙 선택/);
+  await has("#ranks", /이 전공으로 트랙 짜기/);
   await shot("20");
   ok(20);
   assert.deepEqual(errors, []);

@@ -1,0 +1,870 @@
+/* Site frame: tokens, header, first screen, lists and footer. */
+:root {
+  --ink: #172a46;
+  --muted: #53637c;
+  --blue: #2f55c9;
+  --deep: #1f3f9f;
+  --green: var(--blue);
+  --line: #dde4ee;
+  --edge: #b7c4d6;
+  --ice: #eef3fb;
+  --paper: #f6f8fb;
+  --warn: #8a4310;
+  --warn-bg: #fff3e0;
+  --sun: #f08a3c;
+  --shadow: none;
+  --bar: 68px;
+  --gutter: clamp(16px, 4vw, 40px);
+}
+html {
+  scroll-padding-top: calc(var(--bar) + 16px);
+}
+body {
+  margin: 0;
+  background: white;
+  color: var(--ink);
+  font: 400 16px/1.6 Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+}
+:where(h1, h2) {
+  font-weight: 800;
+}
+:where(b, strong, h3, h4, th, legend, optgroup) {
+  font-weight: 600;
+}
+.bar,
+main {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+main {
+  padding-top: 40px;
+  padding-bottom: 88px;
+  min-height: 70vh;
+}
+
+/* Header */
+#sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+#sidebar .bar {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: var(--bar);
+}
+#sidebar .brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 22px;
+  white-space: nowrap;
+}
+#sidebar .brand b {
+  font-weight: 800;
+}
+#sidebar .brand svg {
+  width: 30px;
+  height: 30px;
+}
+.brand path:nth-child(1) {
+  fill: #7d9bee;
+}
+.brand path:nth-child(2) {
+  fill: var(--blue);
+}
+.brand path:nth-child(3) {
+  stroke: var(--sun);
+}
+#siteNav {
+  display: flex;
+  align-self: stretch;
+  flex: 1;
+  min-width: 0;
+}
+#barNav {
+  display: flex;
+}
+#siteNav a {
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+  border-top: 3px solid transparent;
+}
+#siteNav a svg {
+  display: none;
+}
+#siteNav a:hover {
+  color: var(--blue);
+}
+#siteNav a[aria-current="page"] {
+  color: var(--blue);
+  font-weight: 600;
+  border-bottom-color: var(--blue);
+}
+.mine {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.mine #status {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.35;
+  max-width: 220px;
+}
+#recordTools {
+  position: relative;
+}
+#recordTools summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 9px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#recordTools summary::-webkit-details-marker {
+  display: none;
+}
+#recordTools summary::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 2px 3px 9px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+#fileTools {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 190px;
+  padding: 8px;
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px #172a4626;
+}
+#fileTools button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  text-align: left;
+  background: white;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 16px;
+}
+#fileTools button:hover {
+  background: var(--ice);
+}
+#sidebar :focus-visible,
+#siteFoot :focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: -3px;
+}
+.skip:focus {
+  z-index: 30;
+}
+
+/* Page title */
+#pageTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin: 0 0 28px;
+}
+#screenTitle {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.3;
+  outline: 0;
+}
+#pageActions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+#pageActions small {
+  font-size: 14px;
+  color: var(--muted);
+}
+#pageActions button {
+  padding: 6px 0;
+  background: none;
+  border: 0;
+  color: var(--blue);
+  font-size: 16px;
+}
+#termPicker {
+  gap: 12px;
+}
+#season {
+  display: flex;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  overflow: hidden;
+}
+#season button {
+  min-height: 42px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 0;
+  background: white;
+  color: var(--muted);
+  font-size: 14px;
+}
+#season button[aria-pressed="true"] {
+  background: var(--ice);
+  color: var(--deep);
+}
+body.fresh[data-screen="today"] #pageTitle {
+  display: none;
+}
+
+/* First screen for a student with nothing saved */
+body.fresh[data-screen="today"] main {
+  padding-top: 0;
+}
+#startHome #welcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin: 0 0 48px;
+  padding: 0 0 44px;
+  background: var(--ice);
+  box-shadow: 0 0 0 100vmax var(--ice);
+  clip-path: inset(0 -100vmax);
+  border: 0;
+  border-radius: 0;
+}
+.welcomeText {
+  display: contents;
+}
+#startHome #welcome h1 {
+  align-self: end;
+  margin: 0;
+  padding-top: 56px;
+  font-size: clamp(32px, 4vw, 46px);
+  font-weight: 800;
+  line-height: 1.24;
+  letter-spacing: -0.035em;
+  outline: 0;
+}
+#startHome #welcome p {
+  max-width: 34ch;
+  margin: 16px 0 32px;
+  color: var(--ink);
+  font-size: 18px;
+}
+.welcomeArt {
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: end;
+  line-height: 0;
+}
+.welcomeArt .dayCampus {
+  display: block;
+  position: static;
+  width: 100%;
+  height: auto;
+}
+#startBar {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1.8fr 1fr auto;
+  align-items: end;
+  gap: 12px;
+  padding: 18px;
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+}
+#startBar label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+#startBar select {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+  font-size: 16px;
+}
+#startHome #startBar button {
+  height: 48px;
+  padding: 0 28px;
+  white-space: nowrap;
+}
+body.fresh .sceneCover .dayCampus,
+body.fresh .sceneCover #campusArt {
+  display: none;
+}
+
+/* Home below the first screen: the exercise, then short links beside it. */
+@media (min-width: 941px) {
+  #homeGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 56px;
+    align-items: start;
+  }
+}
+#homeGrid #experience,
+#homeGrid #nextWeek {
+  margin: 0 0 24px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+#homeRight > :is(button, div, details) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+#startHome #homeRight :is(#practiceHome, #homeLinks button, #journeyTracks button),
+#homeRight > details > summary {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 2px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+}
+
+#startHome #homeRight :is(#practiceHome, #homeLinks button, #journeyTracks button):hover,
+#homeRight > details > summary:hover {
+  color: var(--blue);
+}
+#homeRight #journeyTracks:not(.simple) {
+  padding: 14px 2px 4px;
+}
+#homeRight #journeyTracks > b {
+  font-size: 18px;
+}
+#homeRight #journeyTracks > small {
+  display: block;
+}
+#homeRight #journeyTracks:not(.simple) button {
+  color: var(--blue);
+}
+#homeRight #weekMore section {
+  padding: 0 2px 12px;
+}
+#homeRight #reachBottom {
+  padding: 0 2px 14px;
+}
+.lead {
+  padding: 14px 16px;
+  background: var(--ice);
+  border-radius: 8px;
+}
+.lead :is(h2, p, small) {
+  color: var(--ink);
+}
+#startHome .lead h2 {
+  margin: 4px 0 8px;
+  font-size: 18px;
+}
+.lead small,
+.lead p {
+  font-size: 14px;
+}
+#startHome #resumePlan {
+  display: block;
+  margin: 0 0 40px;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+}
+#startHome #resumePlan > button {
+  margin-top: 16px;
+}
+
+/* One surface per screen. Lists use dividers instead of nested boxes. */
+#campus,
+#campus [data-view],
+#campus section,
+#plannerBody section {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+#plannerBody #workspace section + section {
+  margin-top: 32px;
+}
+
+/* Course cards in the plan */
+#activities .activity {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: 10px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+#activities .activity:first-child {
+  border-top: 1px solid var(--line);
+}
+#activities .activity:focus {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+#activities .activity > * {
+  grid-column: 2;
+  margin: 0 0 12px;
+}
+#activities .activity > .markDone {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  margin: 6px 0 0 -8px;
+}
+#activities .activity > .activityMore {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.activityMore > summary {
+  display: flex;
+  align-items: center;
+  gap: 4px 14px;
+  min-height: 56px;
+  padding: 6px 0;
+  cursor: pointer;
+  list-style: none;
+  color: var(--ink);
+}
+.activityMore > summary::-webkit-details-marker {
+  display: none;
+}
+.activityMore > summary b {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+.activityMore > summary span {
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.activityMore > summary .state {
+  color: var(--deep);
+  font-weight: 600;
+}
+.activityMore > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: 0 5px 4px 0;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.activityMore[open] > summary::after {
+  margin-bottom: -4px;
+  transform: rotate(225deg);
+}
+.activityMore > :is(p, small) {
+  display: block;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.activityMore > .row {
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 6px 0 16px;
+}
+#activities .activity > :is(.ownMemo, small) {
+  font-size: 14px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+#activities .attention {
+  color: var(--warn);
+}
+#activities > p {
+  padding: 28px 0;
+  color: var(--muted);
+}
+/* A 44px target around a 28px mark. */
+:is(#plannerBody, #startHome) .todoTick.todoTick {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  margin-left: -8px;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.todoTick::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 2px solid var(--edge);
+  border-radius: 50%;
+  background: white;
+}
+.todoTick:hover::before {
+  border-color: var(--blue);
+}
+.todoTick[aria-pressed="true"]::before {
+  background: var(--blue);
+  border-color: var(--blue);
+}
+.todoTick[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  top: 13px;
+  width: 5px;
+  height: 11px;
+  border: solid white;
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+
+/* Plan summary, then the semesters */
+#overview > .row {
+  align-items: center;
+}
+#overview #pairTitle {
+  display: block;
+  font-size: 18px;
+}
+#overview #counts:empty {
+  display: none;
+}
+#plannerBody > .common {
+  margin: 28px 0 20px;
+}
+#terms button {
+  min-height: 0;
+}
+.receipt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: var(--ice);
+  border-radius: 8px;
+}
+.receipt b {
+  font-weight: 600;
+}
+
+/* Plan preview */
+.draftIntro b {
+  display: none;
+}
+.draftIntro p,
+.planCheck {
+  margin: 0 0 4px;
+  color: var(--muted);
+}
+#preview .stage > strong {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-size: 18px;
+}
+#preview .stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+}
+#preview .stage > :is(strong, small) {
+  grid-column: 1 / -1;
+}
+#campus #preview label.opt {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  color: var(--ink);
+  cursor: pointer;
+}
+#preview .opt i {
+  margin-left: 10px;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+}
+#preview .why {
+  display: contents;
+}
+#preview .why > summary {
+  grid-column: 2;
+  align-self: center;
+  font-size: 14px;
+  font-weight: 400;
+}
+#preview .why > :not(summary) {
+  font-size: 14px;
+}
+#trackDetail.previewing {
+  display: none;
+}
+.planStart {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin: 20px 0;
+}
+#campus .planStart label {
+  display: grid;
+  gap: 4px;
+}
+
+/* Footer */
+#siteFoot {
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+#siteFoot .bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.6fr;
+  gap: 32px 48px;
+  padding-top: 40px;
+  padding-bottom: 48px;
+}
+#siteFoot b {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-weight: 600;
+}
+#siteFoot p {
+  margin: 0 0 6px;
+}
+#siteFoot a {
+  color: var(--ink);
+}
+#siteFoot nav a {
+  display: block;
+  width: fit-content;
+  padding: 4px 0;
+  text-decoration: none;
+}
+#siteFoot a:hover {
+  color: var(--blue);
+  text-decoration: underline;
+}
+
+@media (max-width: 1100px) {
+  #siteNav a {
+    padding: 0 10px;
+  }
+  #sidebar .bar {
+    gap: 16px;
+  }
+  .mine #status {
+    max-width: 110px;
+  }
+}
+@media (max-width: 940px) {
+  :root {
+    --bar: 100px;
+  }
+  main {
+    padding-top: 24px;
+    padding-bottom: 56px;
+  }
+  #sidebar .bar {
+    flex-wrap: wrap;
+    gap: 0 12px;
+    justify-content: space-between;
+    align-content: stretch;
+  }
+  #sidebar .brand {
+    height: 54px;
+  }
+  #siteNav {
+    order: 3;
+    flex: 0 0 calc(100% + 2 * var(--gutter));
+    height: 45px;
+    margin: 0 calc(-1 * var(--gutter));
+    padding: 0 calc(var(--gutter) - 10px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #siteNav a {
+    flex: none;
+    padding: 0 10px;
+  }
+  .mine {
+    gap: 10px;
+  }
+  .mine #status {
+    max-width: 150px;
+    text-align: right;
+  }
+  #recordTools summary {
+    padding: 7px 12px;
+    font-size: 14px;
+  }
+  #screenTitle {
+    font-size: 22px;
+  }
+  #pageTitle {
+    margin-bottom: 18px;
+  }
+  #startHome #welcome {
+    display: block;
+    margin-bottom: 28px;
+    padding-bottom: 24px;
+  }
+  #startHome #welcome h1 {
+    padding-top: 28px;
+  }
+  #startHome #welcome p {
+    margin: 10px 0 18px;
+    font-size: 16px;
+  }
+  .welcomeArt {
+    display: none;
+  }
+  #startBar {
+    grid-template-columns: 1fr 1fr;
+    padding: 16px;
+  }
+  #startBar label:nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  #startBar button {
+    grid-column: 1 / -1;
+  }
+  body.fresh .sceneCover #campusArt {
+    display: block;
+  }
+  #siteFoot .bar {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  #siteFoot nav a {
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+  }
+}
+@media print {
+  #sidebar,
+  main,
+  #siteFoot {
+    display: none;
+  }
+}
+#homeLeft + #homeRight #practiceHome {
+  border-bottom: 1px solid var(--line) !important;
+}
+#homeRight > details > summary::after {
+  content: "";
+  float: right;
+  width: 7px;
+  height: 7px;
+  margin: 7px 6px 0 0;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+#homeRight > details[open] > summary::after {
+  margin-top: 11px;
+  transform: rotate(225deg);
+}
+/* Text links beside the search button share one baseline and target size. */
+#advisor :is(#fromGuide > .label, #openPlan) {
+  min-height: 44px;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  text-decoration: underline;
+}
+#siteFoot div > a {
+  display: inline-block;
+  padding: 4px 0;
+}
+/* Long notices, such as a failed save, never squeeze into the menu. */
+.mine #status.long {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-width: none;
+  padding: 10px 16px;
+  background: var(--ice);
+  color: var(--deep);
+  font-weight: 600;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+}
+#sidebar:has(#status.long) {
+  margin-bottom: 40px;
+}
+@media (max-width: 520px) {
+  #sidebar:has(#status.long) {
+    margin-bottom: 60px;
+  }
+}
+#activities .activity > .activityMore[open] {
+  padding-bottom: 14px;
+}
+/* The start bar holds the main button until something is saved. */
+body.fresh #homeGrid #experience button.primary {
+  background: white;
+  border-color: var(--blue);
+  color: var(--blue);
+}

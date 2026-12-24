@@ -1,3 +1,4 @@
+const pick = require("./pick.cjs");
 const { chromium } = require("playwright-core");
 const assert = require("node:assert/strict"),
   { pathToFileURL } = require("url");
@@ -11,13 +12,12 @@ const assert = require("node:assert/strict"),
     await p.goto(pathToFileURL(process.cwd() + "/Proposal/roadmap.html").href);
     await p.click("#planShortcut");
     const click = (id) => p.click("#" + id),
-      choose = (m) => p.selectOption("#majorA", m);
+      choose = (m) => pick(p, m);
     const rows = () => p.evaluate(() => plan.rows);
     const fresh = async () => {
       await p.evaluate(() => localStorage.removeItem("hsu-road-v1"));
       await p.reload();
       await click("advisorStart");
-      await click("openPlan");
     };
     await fresh();
     await choose("뷰티디자인학과");

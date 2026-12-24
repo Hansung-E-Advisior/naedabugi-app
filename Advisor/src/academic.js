@@ -164,7 +164,7 @@ function refresh() {
   $("pairTitle").textContent =
     [v.first, v.second].filter(Boolean).join(" + ") ||
     (plan.rows.length
-      ? "내가 담은 수업과 활동 · " + plan.rows.length + "건"
+      ? "담은 수업과 활동 " + plan.rows.length + "건"
       : "나의 계획");
   $("choose").textContent = v.first ? "탐색 조합 수정" : "두 트랙 설계";
   $("changeTrack").hidden = !v.first;
@@ -712,7 +712,6 @@ function appendResults() {
       saved = [prof().first, prof().second].filter(Boolean);
     let item = el($("matches"), "div", "", "result"),
       info = el(item, "div", "");
-    info.prepend(visuals.art(visuals.subject(c[0] + " " + c[1])));
     info.classList.add("courseIdentity");
     const tags = el(info, "div", "", "courseTags");
     const a = book.info(c);
@@ -792,7 +791,7 @@ function appendResults() {
     }
     if (c[5]) el(about, "p", c[5]);
     if (!c[5] || fromRow(c) === 8) {
-      const link = el(about, "a", "학교 시간표 조회 ↗");
+      const link = el(about, "a", "학교 시간표 조회");
       link.href = $("bookPanel").querySelector("a").href;
       link.target = "_blank";
       link.rel = "noopener";
@@ -1083,7 +1082,7 @@ for (const q of ["트랙 신청", "수강신청", "장학금", "졸업"])
   btn($("refTopics"), q, () => queryReference(q));
 btn($("refTopics"), "검색 초기화", () => queryReference(""));
 function schoolLink(parent, label, url = "https://www.hansung.ac.kr/") {
-  const link = el(parent, "a", label + " ↗", "label");
+  const link = el(parent, "a", label + "", "label");
   link.href = url;
   link.target = "_blank";
   link.rel = "noopener noreferrer";
@@ -1096,10 +1095,8 @@ const refQuestions = [
 ];
 function refHome(box) {
   const quick = el(box, "div", "", "refQuestions");
-  for (const [i, [title, q]] of refQuestions.entries()) {
-    const option = btn(quick, title, () => queryReference(q));
-    option.prepend(visuals.art(["course", "calendar", "flow", "grad"][i]));
-  }
+  for (const [title, q] of refQuestions)
+    btn(quick, title, () => queryReference(q));
   el(box, "h3", "주제별 자료").setAttribute("aria-level", 2);
   const groups = new Map();
   for (const [key, [title]] of Object.entries(refs)) {
@@ -1194,7 +1191,7 @@ function searchRefs() {
       "p",
       "학교 공지에서 ‘국가장학금’을 검색해 보세요. 여기서는 신청 가능 여부를 확정할 수 없어요.",
     );
-    const link = el(box, "a", "학교 공지 열기 ↗");
+    const link = el(box, "a", "학교 공지 열기");
     Object.assign(link, {
       href: refs[142][1],
       target: "_blank",
@@ -1547,17 +1544,6 @@ function graduate() {
       : 0;
     let x = el(box, "div", "", "meter");
     x.classList.toggle("targetOnly", !accepted.length && !!total);
-    const icon =
-      label === "총 취득"
-        ? "grad"
-        : label === "교양"
-          ? "course"
-          : label === "비교과"
-            ? "calendar"
-            : label === "전공 합계"
-              ? "flow"
-              : visuals.subject(label);
-    x.append(visuals.art(icon));
     el(x, "b", label);
     const waiting =
       unit === "점" ? sum(pending.filter((r) => r.kind === "비교과")) : 0;

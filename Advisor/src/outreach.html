@@ -1,23 +1,82 @@
 <style>
-#reach{max-width:990px;margin:18px auto 0;overflow-wrap:anywhere}
-#reach .lead{background:#113950;color:white;border-radius:16px;padding:19px 23px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:15px;align-items:center}
-#reach h2{font-size:21px;line-height:1.35;margin:5px 0}
-#reach .lead small{color:#94e6cf;font-weight:700}
-#reach .lead p{font-size:15px;color:#dceaf1;margin:0;max-width:70ch}
-#reach .lead button{background:#aaefdb;border:0;color:#103d44;padding:11px 16px}
-#reach .lead button:hover{background:#d0fff2}
-#reach .tools{display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px;margin-top:5px}
-#reach .tools button,#reach summary{font-size:14px;color:#34576c;font-weight:600;border:0;background:none;padding:6px 0;cursor:pointer}
-#reach .tools button:hover,#reach summary:hover{text-decoration:underline}
-#reach details{background:white;border-radius:10px;padding:9px 14px;margin-top:5px}
-#reach input{width:auto;max-width:100%}
-#reach .pref{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:10px 0}
-#reach .queue{margin-top:9px;padding:9px 0;border-top:1px solid #d0dee6;font-size:15px}
-#reach .queue button{font-size:14px}
-#reachToast{display:block;color:#076855}
-#reachToast:empty{display:none}
-#reach ~ #startHome{padding-top:15px}
-@media(max-width:650px){#reach .lead{grid-template-columns:1fr;padding:15px;gap:12px}#reach h2{font-size:19px}#reach .lead button{justify-self:start;font-size:15px}#reach .tools{gap:0 12px}#reach{margin-top:10px}}
+#reach {
+  max-width: 990px;
+  margin: 18px auto 0;
+  overflow-wrap: anywhere;
+}
+#reach h2 {
+  font-size: 22px;
+  line-height: 1.35;
+  margin: 5px 0;
+}
+#reach .tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 14px;
+  margin-top: 5px;
+}
+#reach .tools button,
+#reach summary {
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 600;
+  border: 0;
+  background: none;
+  padding: 6px 0;
+  cursor: pointer;
+}
+#reach .tools button:hover,
+#reach summary:hover {
+  text-decoration: underline;
+}
+#reach details {
+  background: white;
+  border-radius: 8px;
+  padding: 9px 14px;
+  margin-top: 5px;
+}
+#reach input {
+  width: auto;
+  max-width: 100%;
+}
+#reach .pref {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  margin: 10px 0;
+}
+#reach .queue {
+  margin-top: 9px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  font-size: 16px;
+}
+#reach .queue button {
+  font-size: 14px;
+}
+#reachToast {
+  display: block;
+  color: var(--blue);
+}
+#reachToast:empty {
+  display: none;
+}
+#reach ~ #startHome {
+  padding-top: 15px;
+}
+@media(max-width:650px) {
+  #reach h2 {
+    font-size: 18px;
+  }
+  #reach .tools {
+    gap: 0 12px;
+  }
+  #reach {
+    margin-top: 10px;
+  }
+}
 </style>
 <aside id=reach aria-label="개인 맞춤 안내">
 <div id=reachMain></div>

@@ -7,16 +7,16 @@
   height: auto;
 }
 .nbArt.sky {
-  --picture: #e5eeff;
+  --picture: var(--ice);
 }
 .nbArt.mint {
-  --picture: #ddf5ee;
+  --picture: var(--ice);
 }
 .nbArt.peach {
-  --picture: #fff0dc;
+  --picture: var(--warn-bg);
 }
 .nbArt.iris {
-  --picture: #eeeaff;
+  --picture: var(--ice);
 }
 .pictureChoice {
   display: grid;
@@ -46,9 +46,9 @@
   background: var(--picture);
 }
 #homeGrid #experience .pictureChoice .answer:hover {
-  border-color: #315bcc;
-  box-shadow: 0 4px 12px #1835880e;
-  color: #163b9d;
+  border-color: var(--blue);
+  box-shadow: none;
+  color: var(--deep);
 }
 @media (prefers-reduced-motion: no-preference) {
   .pictureChoice .answer use {
@@ -68,7 +68,7 @@
   width: 100%;
   height: 88px;
   background: var(--picture);
-  border-radius: 10px;
+  border-radius: 8px;
   margin-bottom: 8px;
 }
 #trackDiagram:not([hidden]),
@@ -86,19 +86,19 @@
   text-align: left;
   gap: 12px;
   padding: 10px;
-  background: #f4f7fc;
+  background: var(--ice);
   border-color: transparent;
 }
 #trackDiagram button:hover {
-  border-color: #4569ce;
+  border-color: var(--blue);
 }
 #trackDiagram small {
   display: block;
-  color: #486087;
+  color: var(--muted);
 }
 #trackDiagram b {
-  color: #1d3454;
-  font-size: 17px;
+  color: var(--ink);
+  font-size: 16px;
 }
 #trackDiagram .nbArt {
   width: 30%;
@@ -109,9 +109,8 @@
   width: 18px;
   height: 18px;
   justify-self: center;
-  background:
-    linear-gradient(#637da3 0 0) center/100% 2px no-repeat,
-    linear-gradient(#637da3 0 0) center/2px 100% no-repeat;
+  background: linear-gradient(var(--muted) 0 0) center/100% 2px no-repeat,
+    linear-gradient(var(--muted) 0 0) center/2px 100% no-repeat;
 }
 .nbPair .nbArt {
   justify-self: center;
@@ -137,18 +136,8 @@
   height: 99px;
   padding: 5px;
   background: var(--picture);
-  border-radius: 10px;
+  border-radius: 8px;
   margin-bottom: 12px;
-}
-.courseIdentity > .nbArt,
-.activity > .nbArt,
-.refQuestions .nbArt,
-#campus .meter > .nbArt {
-  display: none;
-}
-#activities > p .nbArt {
-  margin: 0 auto 10px;
-  width: 112px;
 }
 #plannerBody #terms.hasRecords button {
   display: flex;
@@ -162,21 +151,21 @@
   display: flex;
   align-items: end;
   justify-content: center;
-  border-bottom: 1px solid #cad6eb;
+  border-bottom: 1px solid var(--line);
 }
 .termChart i {
   display: block;
-  border-radius: 4px 4px 0 0;
+  border-radius: 8px 8px 0 0;
 }
 .termChart > i {
   display: flex;
   align-items: end;
-  background: #a6bfe9;
+  background: var(--edge);
   width: 28px;
 }
 .termChart i i {
   width: 100%;
-  background: #315bcc;
+  background: var(--blue);
 }
 @media (min-width: 941px) {
   #homeGrid #experience[data-phase="pick"] {
@@ -191,10 +180,10 @@
     margin: 10px 0 16px;
   }
   #homeGrid .sceneCover h2 {
-    font-size: 27px;
+    font-size: 32px;
     max-width: 55%;
     line-height: 1.35;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.02em;
   }
   #homeGrid .dayCampus {
     width: 45%;
@@ -208,45 +197,13 @@
     grid-column: 1/-1;
     justify-self: center;
   }
-  .courseIdentity {
-    position: relative;
-    padding-left: 86px;
-  }
-  .courseIdentity > .nbArt,
-  #campus .meter > .nbArt {
-    display: block;
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 78px;
-  }
-  #campus #progressList .meter {
-    position: relative;
-    padding-left: 70px;
-  }
-  #campus .meter > .nbArt {
-    width: 62px;
-  }
   #campus #progressList .meter.targetOnly:has(span:empty) progress {
     visibility: hidden;
   }
   #campus #progressList .meter.targetOnly:has(span:empty) small {
-    color: #244db5;
-    font-weight: 700;
+    color: var(--blue);
+    font-weight: 600;
     font-size: 16px;
-  }
-  .refQuestions .nbArt {
-    display: inline-block;
-    width: 62px;
-    vertical-align: middle;
-    margin-right: 8px;
-  }
-  .activity > .nbArt {
-    display: block;
-    width: 78px;
-    float: left;
-    margin-right: 12px;
   }
 }
 @media (max-width: 940px) {
@@ -269,7 +226,7 @@
   }
   #homeGrid #experience .pictureChoice .answer {
     flex-direction: row;
-    font-size: 15px;
+    font-size: 16px;
     padding: 0 8px 0 0;
     gap: 8px;
   }
@@ -282,7 +239,7 @@
 #termKey:not([hidden]) {
   display: block;
   margin: 0 0 8px;
-  color: #465d81;
+  color: var(--muted);
 }
 #campus .refQuestions button {
   display: flex;
@@ -299,7 +256,6 @@
 #experience .sample .nbArt {
   width: min(26%, 125px);
 }
-
 /* First views show one next step. Everything else stays one click away. */
 #plannerBody #terms:not(.allYears) .later,
 #advisor:not(.ranked) #scopeField,
@@ -331,7 +287,7 @@
   grid-template-columns: minmax(0, 1fr);
 }
 #campus .saveBox {
-  border-top: 1px solid #d8e2f0;
+  border-top: 1px solid var(--line);
   margin-top: 16px;
   padding-top: 12px;
 }
@@ -380,7 +336,7 @@
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  border-top: 1px solid #d3dff9;
+  border-top: 1px solid var(--line);
 }
 .todoList li small {
   margin-left: auto;
@@ -392,32 +348,12 @@
   padding: 8px 0;
   margin: 0;
 }
-#resumePlan .todoList .todoTick {
-  flex: none;
-  width: 26px;
-  height: 26px;
-  min-height: 26px;
-  margin: 0;
-  padding: 0;
-  border: 2px solid #5b78c4;
-  border-radius: 50%;
-  background: #fff;
-  color: #fff;
-  line-height: 1;
-  position: relative;
-}
 /* The circle stays small while the touch area covers the row height. */
-#resumePlan .todoList .todoTick::after {
-  content: "";
-  position: absolute;
-  inset: -10px;
-}
 main summary,
 main .label,
 main a[target="_blank"],
 main a[href*="HSP-Library"],
 main a[href*="hansung.ac.kr"],
-#recordTools > summary,
 #startHome summary {
   min-height: 28px;
   align-content: center;
@@ -434,26 +370,19 @@ main summary {
 #reader {
   overscroll-behavior: contain;
 }
-#resumePlan .todoList .todoTick[aria-pressed="true"] {
-  background: #315bcc;
-  border-color: #315bcc;
-}
-#resumePlan .todoList .todoTick[aria-pressed="true"]::before {
-  content: "✓";
-}
 #resumePlan .todoList .todoTick[aria-pressed="true"] + .label {
-  color: #566985;
+  color: var(--muted);
 }
 @media (min-width: 941px) {
   #campus #matches .result {
     padding: 12px;
   }
   #campus #matches .result b {
-    font-size: 17px;
+    font-size: 16px;
     margin: 1px 0;
   }
   #campus #matches .result strong {
-    font-size: 13px;
+    font-size: 14px;
   }
   #campus #matches .result small {
     font-size: 14px;
@@ -463,14 +392,6 @@ main summary {
     margin: 2px 0 0;
     padding: 0;
     border: 0;
-  }
-  #campus .courseIdentity {
-    padding-left: 68px;
-  }
-  #campus .courseIdentity > .nbArt {
-    width: 54px;
-    top: 4px;
-    transform: none;
   }
   #plannerBody #terms.hasRecords .termChart,
   #plannerBody #termKey {
@@ -493,56 +414,13 @@ main summary {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: #334b73;
-    font-size: 13px;
-    font-weight: 500;
-  }
-  #plannerBody #activities .activity {
-    padding: 12px 16px;
-  }
-  #plannerBody #activities .sourceMemo {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  #plannerBody #activities .activity > p {
+    color: var(--muted);
     font-size: 14px;
-    margin: 2px 0;
+    font-weight: 400;
   }
   #plannerBody #terms.hasRecords {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  #workspace #activities .activity .row {
-    position: absolute;
-    right: 16px;
-    bottom: 10px;
-    margin: 0;
-    gap: 4px;
-  }
-  #workspace #activities .activity .row button {
-    border: 0;
-    background: none;
-    padding: 6px 8px;
-    font-size: 14px;
-  }
-  #workspace #activities .activity .markDone {
-    top: 10px;
-    right: 16px;
-    padding: 6px 12px;
-  }
-  #workspace #activities .activity > b,
-  #workspace #activities .activity > p {
-    padding-right: 250px;
-  }
-  #workspace #activities .activity {
-    padding-left: 88px;
-  }
-  #workspace #activities .activity > .nbArt {
-    position: absolute;
-    left: 14px;
-    top: 14px;
-    width: 60px;
   }
   #campus #courseShelf {
     padding: 8px 14px;
@@ -593,8 +471,8 @@ main summary {
   #campus #progressList progress::-webkit-progress-bar {
     background: linear-gradient(
       90deg,
-      #a9c0f0 var(--planned, 0%),
-      #e6ecf7 var(--planned, 0%)
+      var(--edge) var(--planned, 0%),
+      var(--ice) var(--planned, 0%)
     );
   }
 }
@@ -603,16 +481,6 @@ main summary:hover {
   text-underline-offset: 4px;
 }
 /* 2.3: one question on the first visit, and course names on phones too. */
-#startHome #askYear:not([hidden]) {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  margin: 0 0 14px;
-}
-#startHome #askYear .actions {
-  margin: 0;
-}
 #plannerBody #termCredits {
   margin: 0 auto 0 10px;
 }
@@ -631,7 +499,7 @@ main summary:hover {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 13px;
+    font-size: 14px;
     color: inherit;
   }
 }

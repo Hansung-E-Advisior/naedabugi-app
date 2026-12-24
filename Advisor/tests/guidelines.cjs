@@ -129,8 +129,10 @@ const { chromium } = require("playwright-core"),
     await p.locator("#matches .addCourseRow").first().click();
   }
   await nav(0);
-  const remove = () =>
-    p.locator("#activities .row button", { hasText: "삭제" }).first().click();
+  const remove = async () => {
+    await p.locator("#activities .activity summary").first().click();
+    await p.locator("#activities .row button", { hasText: "삭제" }).first().click();
+  };
   await remove();
   assert.match(await active(), /activity/);
   await remove();
@@ -139,9 +141,9 @@ const { chromium } = require("playwright-core"),
 
   // 4. The browser colour follows each layout's top edge.
   const themes = await p.evaluate(() => [
-    document.querySelector('meta[name="theme-color"][media*="min-width"]').content,
-    getComputedStyle(document.body).backgroundColor,
-    document.querySelector('meta[name="theme-color"][media*="max-width"]').content,
+    document.querySelector('meta[name="theme-color"]').content,
+    getComputedStyle(document.querySelector("#sidebar")).backgroundColor,
+    document.querySelector('meta[name="theme-color"]').content,
   ]);
   const rgb = (h) =>
     "rgb(" + h.match(/\w\w/g).map((x) => parseInt(x, 16)).join(", ") + ")";
