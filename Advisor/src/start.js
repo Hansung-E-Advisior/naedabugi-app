@@ -693,9 +693,19 @@ function startGuide(scenes) {
     $("experience").scrollIntoView({ block: "center" });
   };
   // The same courses the planner suggests for a first semester, by unit.
+  const homeCopy = [
+    "#welcomeTitle",
+    ".welcomeText > p",
+    "#startBar button",
+    "#sampleTitle",
+    ".sampleText p",
+  ].map((selector) => {
+    const node = document.querySelector(selector);
+    return [node, node.innerHTML];
+  });
   function drawSample() {
     const picked = $("startUnit").value,
-      unit = picked && !TR.plus(picked) && !TR.global(picked) ? picked : "컴퓨터공학부",
+      unit = picked || "컴퓨터공학부",
       second = state.term === 1,
       seen = new Set(),
       // First-semester courses open in both semesters are not offered twice.
@@ -719,6 +729,26 @@ function startGuide(scenes) {
           ),
       card = $("sampleCard");
     card.replaceChildren();
+    const department = picked && (TR.plus(picked) || TR.global(picked));
+    const copy = [
+      "한성대 첫 학기 수업,<br>학과별로 살펴보세요",
+      "학과 자료와 문의처를 확인하고 들을 과목을 골라 보세요.",
+      "학과 계획 보기",
+      "우리 학과 수업",
+      "학과 자료에 실린 과목 예시예요.",
+    ];
+    homeCopy.forEach(
+      ([node, original], i) =>
+        (node.innerHTML = department ? copy[i] : original),
+    );
+    if (department) {
+      el(card, "b", picked + " · 학과 수업 예시");
+      const courses = departmentExamples(picked);
+      if (courses.length) el(card, "p", courses.join(" · "));
+      el(card, "small", "학기별 개설 과목과 필수 수업은 학과에 확인하세요.");
+      departmentLinks(card, picked, state.term);
+      return;
+    }
     const head = el(card, "div", "", "sampleHead");
     el(head, "b", second ? "1학년 2학기" : "1학년 1학기");
     el(
@@ -746,9 +776,17 @@ function startGuide(scenes) {
     e.preventDefault();
     lab.start($("startUnit").value);
   };
-  document.querySelector(".welcomeArt").append(
-    $("art").content.querySelector(".dayCampus").cloneNode(true),
-  );
+  const campusArt = $("art")
+    .content.querySelector(".dayCampus")
+    .cloneNode(true);
+  for (const node of campusArt.querySelectorAll("[id]")) {
+    for (const use of campusArt.querySelectorAll(
+      'use[href="#' + node.id + '"]',
+    ))
+      use.setAttribute("href", "#home-" + node.id);
+    node.id = "home-" + node.id;
+  }
+  document.querySelector(".welcomeArt").append(campusArt);
   document.querySelector(".brand").onclick = (e) => $("toStart").onclick(e);
   $("planShortcut").onclick = () => {
     if (!plan.rows.length && editing < 0) {

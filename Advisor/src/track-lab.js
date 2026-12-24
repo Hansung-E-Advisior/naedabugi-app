@@ -170,6 +170,7 @@ function createTrackLab(R) {
     showExamples();
   };
   $("backOffers").onclick = showExamples;
+  let interestFilter = "";
   function recommend(box, v, c, scores) {
     box.replaceChildren();
     const unknown = !scores && !c.entryUnit;
@@ -183,7 +184,7 @@ function createTrackLab(R) {
       btn(box, "조합 예시부터 보기", showExamples);
       return;
     }
-    const pool = offers(v, c, scores).filter(
+    let pool = offers(v, c, scores).filter(
       (t) => !scores || scores.get(t.x) || scores.get(t.y),
     );
     if (!pool.length) {
@@ -204,6 +205,31 @@ function createTrackLab(R) {
           ? "관심 활동을 반영한 예시"
           : "가이드북에 있는 예시예요. 순위가 아니에요.",
     );
+    if (!scores && c.entryUnit === "상상력인재학부" && pool.length > 3) {
+      const label = el(box, "label", "관심 분야로 좁히기", "pairFilter");
+      const select = el(label, "select", "");
+      select.id = "pairInterest";
+      select.add(new Option("전체 조합 (" + pool.length + ")", ""));
+      const fields = [...new Set(pool.flatMap((t) => [t.x, t.y]))].sort(
+        (a, b) => a.localeCompare(b, "ko"),
+      );
+      for (const name of fields) {
+        const count = pool.filter((t) => t.x === name || t.y === name).length;
+        select.add(new Option(name + " (" + count + ")", name));
+      }
+      if (!fields.includes(interestFilter)) interestFilter = "";
+      select.value = interestFilter;
+      if (interestFilter)
+        pool = pool.filter(
+          (t) => t.x === interestFilter || t.y === interestFilter,
+        );
+      select.onchange = () => {
+        interestFilter = select.value;
+        offerPage = 0;
+        paint();
+        $("pairInterest")?.focus({ preventScroll: true });
+      };
+    }
     const grid = el(box, "div", "", "pinGrid");
     const pages = Math.ceil(pool.length / 3);
     if (!scores && offerPage >= pages) offerPage = 0;
@@ -725,6 +751,7 @@ function createTrackLab(R) {
         "p",
         "미래플러스대학은 일반 트랙 선택 대상에서 제외돼요. 학과별 수업은 따로 계획할 수 있어요.",
       );
+      departmentLinks(box, c.entryUnit, currentTerm());
       btn(box, "내 학과 수업 계획 보기", () => {
         a.value = c.entryUnit;
         paint();
@@ -847,6 +874,7 @@ function createTrackLab(R) {
       if (pendingGrade) {
         $(k).value = "B0 미만";
       }
+      if (k === "entryUnit") interestFilter = "";
       if (!["first", "second"].includes(k)) offerPage = 0;
       if (k === "entryUnit" && $("trackMode").value === "choose") {
         if (!requested) a.value = b.value = "";

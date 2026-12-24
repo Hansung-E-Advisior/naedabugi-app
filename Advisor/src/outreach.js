@@ -441,7 +441,30 @@ function outreach(months, scenes) {
         btn(body, "상담 방법", () => readDoc(252, 24));
       }
       btn(resume, "계획에서 확인", () => window.seeActivity(row));
-      if (open(row) && row.term < currentTerm()) {
+      if (currentTerm() === 1) {
+        const left = plan.rows.filter(
+          (r) =>
+            r.term === 0 &&
+            units(r.kind) === "학점" &&
+            ["계획", "신청"].includes(r.state),
+        );
+        const bar = el(body, "div", "", "actions termActions");
+        if (left.length)
+          btn(bar, "1학기 과목 모두 완료 (" + left.length + ")", () => {
+            if (editing >= 0 || dirtyEntry) {
+              window.exitGuide();
+              go(0);
+              $("task").focus();
+              return;
+            }
+            finishCourses(left, "resumePlan");
+          });
+        btn(bar, "2학기 계획 세우기", () => {
+          window.exitGuide();
+          $("begin").selectedIndex = 1;
+          $("advisorStart").click();
+        }).className = "primary";
+      } else if (open(row) && row.term < currentTerm()) {
         el(
           body,
           "small",

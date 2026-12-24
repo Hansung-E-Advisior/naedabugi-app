@@ -129,6 +129,8 @@ const negative = /싫|원하지않|안하고싶|하고싶지않|별로|빼고|�
 const vague =
   /^(직업|직장|직종|일|일자리|돈|많이|버는|벌기|벌고|좋은|안정적인|유망한|잘|나가는|취업|취직|취업률|높은|연봉|진로|전공|트랙|학과|분야|관련|만들기|만드는|만들고|하기|되기|사람|것|거|곳|회사)$/;
 const synonyms = new Map([
+  ["선생님", ["한국어교육", "교사", "교육"]],
+  ["교사", ["한국어교육", "교육"]],
   ["코딩", ["프로그래밍", "소프트웨어", "웹개발"]],
   ["컴공", ["컴퓨터", "소프트웨어", "프로그래밍"]],
   ["컴퓨터", ["소프트웨어", "프로그래밍"]],
@@ -202,10 +204,6 @@ function keywords() {
     ["ai", "인공지능", "머신러닝"].forEach((s) => add(s));
   return words;
 }
-const same = (r, c) =>
-  units(r.kind) === "학점" &&
-  ([r.task, originalCourse(r)].some((n) => n && canon(n) === canon(c[0])) ||
-    !!(r.code && c[7] && canon(r.code) === canon(c[7])));
 // Plain nouns the student typed that no major's material mentions.
 function unmatched() {
   const parts = interestParts().join(" ").split(/[^가-힣a-zA-Z0-9]+/).filter(Boolean);
@@ -474,6 +472,21 @@ function suggest() {
       });
   }
   // Adult-learner departments are not track candidates, so they are only named.
+  function teaching() {
+    const name = "한국어교육트랙";
+    if (!/^(선생님|교사)$/.test(term)) return false;
+    el(
+      note,
+      "p",
+      "교육 관련 수업을 찾아봤어요. 교원 자격 취득 조건은 학과에 확인하세요.",
+    );
+    const track = rankings.find((t) => t.n === name);
+    if (track && !results.includes(track))
+      btn(note, name + " 자료 보기 · 현재 제1트랙 후보 밖", () =>
+        readDoc(252, track.p),
+      );
+    return true;
+  }
   function mentionPlus() {
     const found = rankings.find((t) => TR.plus(t.n) && t.hits.length);
     if (
@@ -499,11 +512,11 @@ function suggest() {
         : job.value.trim() || interests().length
           ? "‘" +
             job.value.trim().slice(0, 20) +
-            "’와 이어지는 전공을 자료에서 찾지 못했어요. 비슷한 일이나 관심사로 찾아보세요."
+            "’ 검색 결과에서 관련 전공을 찾지 못했어요. 비슷한 일이나 관심사로 찾아보세요."
           : "관심 기록이 없어요. 예시 하나를 고르거나 체험부터 해보세요.";
     if (!unsure && constrained) {
       alternatives(rankings);
-      mentionPlus();
+      if (!teaching()) mentionPlus();
     }
     const courseCount =
       raw &&
@@ -556,7 +569,7 @@ function suggest() {
     "개 전공 중 " +
     Math.min(3, results.length) +
     "개";
-  mentionPlus();
+  if (!teaching()) mentionPlus();
   if (term === "개발자") {
     el(
       note,
@@ -847,7 +860,7 @@ function draft(arr, from, goal, issues) {
   add(
     0,
     "비교과",
-    goal + " 관련 특강 찾기",
+    goal.replace(/\s*관련$/, "") + " 관련 특강 찾기",
     "비교과 모집 공고에서 특강을 골라 관심 직무와 필요 역량 세 가지 정리",
     60,
   );
@@ -901,7 +914,7 @@ function draft(arr, from, goal, issues) {
   add(
     7,
     "교외활동",
-    goal + " 지원 자료 완성",
+    goal.replace(/\s*(관련|분야)$/, "") + " 분야에 지원할 자기소개서 쓰기",
     topic + "에서 맡은 역할과 결과를 사례 중심으로 정리",
   );
   return out.sort((a, b) => a.term - b.term);
@@ -984,22 +997,29 @@ $("generate").onclick = () => {
     const important = gates.filter(
       (n) => scenario.check.errors.includes(n) || /B0|제한|자격|불가/.test(n),
     );
-    if (important.length || coursesOnly) el(
-      box,
-      "b",
-      coursesOnly
-        ? "학과별 계획 · 트랙 정보는 유지"
-        : scenario.check.errors.length
-          ? "선택 제한 · 학기별 탐색만 가능"
-          : "트랙 신청 전 확인",
-    );
+    if (important.length || coursesOnly)
+      el(
+        box,
+        "b",
+        coursesOnly
+          ? "학과 수업만 계획해요. 저장한 트랙은 그대로예요."
+          : scenario.check.errors.length
+            ? "선택 제한 · 학기별 탐색만 가능"
+            : "트랙 신청 전 확인",
+      );
     important.forEach((n) => el(box, "div", n));
     const rest = gates.filter((n) => !important.includes(n));
     if (rest.length) {
       const d = el(box, "details", "");
-      el(d, "summary", (important.length || coursesOnly ? "추가 확인 사항 " : "트랙 신청 전 확인할 것 ") +
+      el(
+        d,
+        "summary",
+        (important.length || coursesOnly
+          ? "추가 확인 사항 "
+          : "트랙 신청 전 확인할 것 ") +
           rest.length +
-          "개");
+          "개",
+      );
       rest.forEach((n) => el(d, "p", n));
     }
     btn(box, "조건과 학점 확인", () => {
@@ -1054,11 +1074,7 @@ $("generate").onclick = () => {
   for (let i = p.start; i < 8; i++) {
     const stage = el(i === p.start ? preview : later, "div", "", "stage"),
       old = plan.rows.filter((r) => r.term === i);
-    el(
-      stage,
-      "strong",
-      terms[i] + " (" + book.showTime(book.exact(i)) + ")",
-    );
+    el(stage, "strong", terms[i] + " (" + book.showTime(book.exact(i)) + ")");
     if (old.length)
       el(
         stage,
@@ -1122,6 +1138,22 @@ $("generate").onclick = () => {
   }
   if (stages.size > 1) preview.append(later);
   const saveBox = el(preview, "div", "", "saveBox");
+  // Keep the focused row above the live footer, even when it wraps.
+  preview.onfocusin = ({ target }) => {
+    if (saveBox.contains(target) || target === preview) return;
+    requestAnimationFrame(() => {
+      if (target !== document.activeElement || !saveBox.isConnected) return;
+      const footer = saveBox.getBoundingClientRect();
+      if (
+        getComputedStyle(saveBox).position !== "sticky" ||
+        footer.top >= innerHeight
+      )
+        return;
+      const row = target.closest(".opt") || target;
+      const delta = row.getBoundingClientRect().bottom - footer.top + 12;
+      if (delta > 0) window.scrollBy({ top: delta, behavior: "instant" });
+    });
+  };
   const link = window.sceneLink;
   if (link?.name === A.value && link.course) {
     const found = items.find((x) => canon(x.r.task) === canon(link.course)),
@@ -1311,7 +1343,8 @@ $("generate").onclick = () => {
       return;
     }
     if (refreshBeforeCommit() || snapshot() !== stamp) {
-      msg.textContent = "그사이 계획이 바뀌었어요. ‘계획 미리 보기’를 다시 눌러 주세요.";
+      msg.textContent =
+        "그사이 계획이 바뀌었어요. ‘계획 미리 보기’를 다시 눌러 주세요.";
       return;
     }
     const selected = items.filter((x) => x.box.checked).map((x) => x.r);
@@ -1356,11 +1389,7 @@ $("generate").onclick = () => {
             "에 " +
             selected.length +
             "건을 담았어요."
-          : "내 트랙 저장 · " +
-            focus +
-            "　계획 " +
-            selected.length +
-            "건 추가",
+          : "내 트랙 저장 · " + focus + "　계획 " + selected.length + "건 추가",
       only && major && !prof().first && !scenario.check.errors.length
         ? {
             ask: focus + "도 저장할까요?",
@@ -1386,11 +1415,7 @@ $("generate").onclick = () => {
     items.some((x) => x.r.term === p.start) &&
     !items.some((x) => x.r.term === p.start && units(x.r.kind) === "학점")
   ) {
-    el(
-      intro,
-      "b",
-      "이번 학기에 추천할 교과 자료가 없어요.",
-    );
+    el(intro, "b", "이번 학기에 추천할 교과 자료가 없어요.");
     btn(intro, "이 전공 수업 보기", () => {
       $("clearQuery").click();
       $("cmajor").value = A.value;
@@ -1433,8 +1458,20 @@ $("generate").onclick = () => {
       range = [...new Set(chosen.map((x) => terms[x.r.term]))],
       credits = chosen.filter((x) => units(x.r.kind) === "학점").length;
     breakdown.textContent = chosen.length
-      ? "교과 " + credits + "건, 비교과와 기타 " + (chosen.length - credits) + "건"
+      ? "교과 " +
+        credits +
+        "건, 비교과와 기타 " +
+        (chosen.length - credits) +
+        "건"
       : "";
+    const needsCourse =
+      p.start === 1 &&
+      !chosen.some(({ r }) => r.term === 1 && units(r.kind) === "학점") &&
+      items.some(({ r }) => r.term === 1 && r.kind === "교양") &&
+      !plan.rows.some((r) => r.term === 1 && units(r.kind) === "학점");
+    apply.classList.toggle("primary", !needsCourse);
+    if (needsCourse)
+      breakdown.textContent = "2학기 과목이 없어요. 들을 교양을 골라 주세요.";
     apply.disabled = !only && blocked;
     if (chosen.length)
       apply.textContent =
@@ -1442,7 +1479,8 @@ $("generate").onclick = () => {
         "에 " +
         (blocked ? "준비 활동 " : "") +
         chosen.length +
-        "건 담기";
+        "건 담기" +
+        (needsCourse && !credits ? " (활동만)" : "");
     else {
       const changed = A.value !== prof().first || B.value !== prof().second;
       apply.disabled =

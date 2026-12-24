@@ -696,6 +696,30 @@ function summary(r) {
 }
 // Cards the student has opened stay open when the list is redrawn.
 const openRows = new Set();
+function finishCourses(left, target) {
+  if (editing >= 0 || dirtyEntry) return $("task").focus();
+  for (const r of left) {
+    r.previousState = r.state;
+    r.state = "완료";
+  }
+  save();
+  render();
+  const note = document.createElement("div");
+  note.className = "removed";
+  note.setAttribute("role", "status");
+  $(target).prepend(note);
+  el(note, "span", left.length + "과목을 완료로 바꿨어요.");
+  btn(note, "되돌리기", () => {
+    for (const r of left)
+      if (plan.rows.includes(r) && r.state === "완료" && r.previousState) {
+        r.state = r.previousState;
+        delete r.previousState;
+      }
+    save();
+    render();
+    $(target).querySelector("button")?.focus();
+  }).focus();
+}
 function render() {
   if (academicReady) refresh();
   const rows = plan.rows,
@@ -799,28 +823,7 @@ function render() {
   const left = courses.filter((r) => ["계획", "신청"].includes(r.state));
   if (plan.term < currentTerm() && left.length > 1 && !$("filter").selectedIndex)
     btn(box, terms[plan.term] + " 과목 모두 완료", () => {
-      if (editing >= 0 || dirtyEntry) return $("task").focus();
-      for (const r of left) {
-        r.previousState = r.state;
-        r.state = "완료";
-      }
-      save();
-      render();
-      const note = document.createElement("div");
-      note.className = "removed";
-      note.setAttribute("role", "status");
-      $("activities").prepend(note);
-      el(note, "span", left.length + "과목을 완료로 바꿨어요.");
-      btn(note, "되돌리기", () => {
-        for (const r of left)
-          if (plan.rows.includes(r) && r.state === "완료" && r.previousState) {
-            r.state = r.previousState;
-            delete r.previousState;
-          }
-        save();
-        render();
-        $("semester").focus();
-      }).focus();
+      finishCourses(left, "activities");
     }).className = "finishTerm";
   rows.forEach((r, i) => {
     if (

@@ -1147,3 +1147,34 @@ body.settled #homeGrid {
     white-space: nowrap;
   }
 }
+
+/* Semester handoff, transcript entry and course source labels. */
+#campus #matches .courseTags > * + *::before {
+  content: " · ";
+  white-space: pre;
+  color: var(--muted);
+}
+#campus #matches .courseTags > * { margin-right: 0 }
+#campus #matches .courseIdentity > small.levelHint {
+  display:block; color:var(--warn); margin:6px 0;
+}
+#startHome .termActions, #campus .pairFilter {
+  display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:16px 0;
+}
+#campus .pairFilter select {width:min(100%,280px)}
+#campus .creditBatch {color:var(--deep); margin:8px 0}
+#campus .creditSheet:not([hidden]) {
+  display:grid; max-width:640px; padding:14px 0; gap:8px;
+}
+#campus .creditSheet label {
+  display:grid; align-items:center; grid-template-columns:auto 1fr 88px;
+  gap:12px; border-bottom:1px solid var(--line); padding:4px 0 10px;
+}
+.creditSheet input { text-align:right; font-variant-numeric:tabular-nums; min-width:0; }
+#campus .creditSheet .actions {justify-content:flex-end}
+#campus .saveBox:has(#saveFirst:not(.primary)) > p {color:var(--warn)}
+#preview .stage :is(button, a, input, summary) { scroll-margin-block: 100px 160px }
+@media(max-width:520px){
+  #campus .creditSheet label {grid-template-columns:1fr 80px}
+  #campus .creditSheet label small {grid-column:1/-1}
+}

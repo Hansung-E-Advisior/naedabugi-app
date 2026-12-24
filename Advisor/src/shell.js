@@ -453,7 +453,7 @@
   $("addCourse").onclick = () => {
     navigate(1);
     chooseCourseTerm(plan.term);
-    $("clearQuery").click();
+    resetCourses(false);
     $("cq").focus({ preventScroll: true });
   };
 
