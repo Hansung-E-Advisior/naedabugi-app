@@ -233,7 +233,8 @@ const { chromium } = require("playwright-core"),
           r.top < innerHeight &&
           r.bottom > 0 &&
           e.checkVisibility() &&
-          !e.closest("#sidebar,#barNav")
+          // Every search row repeats the same two controls; count the first row.
+          !e.closest("#sidebar,#barNav,#matches .result:not(:first-child)")
         );
       };
       const all = [
@@ -327,6 +328,7 @@ const { chromium } = require("playwright-core"),
     1,
   );
   await has("#matches .result", /외 \d+개 전공/);
+  await c("#matches .courseAbout summary");
   await p.locator("#matches select").first().selectOption("빅데이터트랙");
   await c("#matches .addCourseRow");
   assert.equal(

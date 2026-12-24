@@ -220,10 +220,10 @@ function createBook(rules, header) {
       : a.times.includes(time)
         ? "편성표 일치"
         : a.slots.length
-          ? "교육과정 기준 · 개설 미확인"
+          ? "교육과정 기준 · 열리는지 확인 필요"
           : a.times.length
             ? "타 연도 편성 참고"
-            : "개설 미확인";
+            : "열리는지 확인 필요";
     return [
       yearTerm,
       basis,
@@ -234,7 +234,7 @@ function createBook(rules, header) {
         ? "필수 선수 " + a.needs.join(" + ")
         : a.recommended
           ? "권장 선행 " + a.recommended
-          : "선수 조건 미확인",
+          : "먼저 들을 과목 확인 필요",
     ]
       .filter(Boolean)
       .join(" · ");

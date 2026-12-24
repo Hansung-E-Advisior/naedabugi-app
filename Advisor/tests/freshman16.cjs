@@ -228,11 +228,11 @@ const { chromium } = require("playwright-core"),
     await sel("state", "인정");
     await fill("amount", "0");
     await c("commit");
-    await has("summaryLine", /합산 보류/);
+    await has("summaryLine", /합계에서 제외/);
     await c("toStart");
-    await has("resumePlan", /합산 보류/);
+    await has("resumePlan", /합계에서 제외/);
     await nav(3);
-    await has("progressList", /합산 보류/);
+    await has("progressList", /합계에서 제외/);
     await hit("학점 입력");
     assert(
       await p.locator("#amount").evaluate((e) => e === document.activeElement),
@@ -245,7 +245,7 @@ const { chromium } = require("playwright-core"),
     await fill("amount", "3");
     await c("commit");
     await c("toStart");
-    assert.doesNotMatch(await p.innerText("#resumePlan"), /합산 보류/);
+    assert.doesNotMatch(await p.innerText("#resumePlan"), /합계에서 제외/);
     console.log("09,16 OK");
     await init();
     await course("데이터마이닝");

@@ -200,7 +200,7 @@ const { chromium } = require("playwright-core"),
     await p.check("#saveMajor");
     await c("saveFirst");
     await c("toStart");
-    await has("resumePlan b", /건 저장.*이번 학기 할 일.*1학년 1학기/);
+    await has("resumePlan b", /이번 학기 할 일.*1학년 1학기.*\d+\/\d+ 완료/);
     console.log("07, 09–12, 28 OK");
     await init();
     await nav(1);

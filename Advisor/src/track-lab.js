@@ -450,7 +450,7 @@ function createTrackLab(R) {
     if (after.unassigned)
       txt(
         box,
-        "귀속 미지정 " +
+        "인정받을 전공 미정 " +
           after.unassigned +
           "학점은 전공별 합계에서 제외했어요.",
       );

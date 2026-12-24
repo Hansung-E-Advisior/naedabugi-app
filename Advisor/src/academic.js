@@ -61,7 +61,7 @@ for (let id of ["first", "second", "assignment", "cmajor"]) {
     id === "cmajor"
       ? "모든 전공"
       : id === "assignment"
-        ? "귀속 미지정"
+        ? "인정받을 전공 미정"
         : "선택 전",
     "",
   );
@@ -710,22 +710,23 @@ function appendResults() {
       info = el(item, "div", "");
     info.prepend(visuals.art(visuals.subject(c[0] + " " + c[1])));
     info.classList.add("courseIdentity");
+    const tags = el(info, "div", "", "courseTags");
     const a = book.info(c);
     const searched = canon($("cq").value);
     if (Object.keys(TR.P.foundation).some((k) => canon(k) === searched))
       el(
-        info,
+        tags,
         "small",
         canon(c[7]).includes(searched)
           ? "과목 코드 일치"
           : "과목명 일치 · 코드 확인 필요",
       );
     if (/캡스톤|종합설계|졸업작품|포트폴리오/.test(c[0]))
-      el(info, "small", "프로젝트 · 대상 학년 확인");
+      el(tags, "small", "프로젝트 · 대상 학년 확인");
     const required = requiredCourses().includes(c);
     if (fromRow(c) === 5)
       el(
-        info,
+        tags,
         "strong",
         required
           ? "2026 가이드북 교양필수"
@@ -736,7 +737,7 @@ function appendResults() {
       );
     if (!required)
       el(
-        info,
+        tags,
         "strong",
         fromRow(c) === 2
           ? "교수진 예시 · 개설 근거 아님"
@@ -744,7 +745,7 @@ function appendResults() {
             ? "편성 확인"
             : c[2],
       );
-    el(info, "b", c[0]);
+    tags.before(el(info, "b", c[0]));
     let owner = null;
     el(
       info,
@@ -754,32 +755,33 @@ function appendResults() {
         (c[6] ? " · " + c[6] + "학점" : "") +
         (required ? " (이전 학번 표)" : ""),
     );
+    const about = el(info, "details", "", "courseAbout");
+    el(about, "summary", "자세히");
     if (owners.length > 1 && !owners.some((n) => saved.includes(n))) {
-      const label = el(info, "label", "인정받을 전공", "courseOwner");
+      const label = el(about, "label", "인정받을 전공", "courseOwner");
       owner = el(label, "select", "");
       owner.add(new Option("나중에 정하기", ""));
       owners.forEach((n) => owner.add(new Option(n, n)));
     }
     el(
-      info,
+      about,
       "small",
       book.label(c, term) + (c[6] || a.local?.amount ? "" : " · 학점 미확인"),
     );
     if (a.slots.length && !a.slots.includes(term)) {
       const slot = a.slots.find((i) => i >= term) ?? a.slots[0];
-      el(
+      const change = btn(
         info,
-        "strong",
-        "다른 학기 계획 후보 · 현재 담을 학기와 권장 시기가 달라요",
+        terms[slot] + " 권장 · 담을 학기 바꾸기",
+        () => {
+          chooseCourseTerm(slot);
+          search();
+          $("cterm").focus();
+        },
       );
-      btn(info, terms[slot] + "로 담을 학기 변경", () => {
-        chooseCourseTerm(slot);
-        search();
-        $("cterm").focus();
-      });
+      change.className = "label slotHint";
+      about.before(change);
     }
-    const about = el(info, "details", "", "courseAbout");
-    el(about, "summary", c[5] ? "교과목 소개" : "강의계획서 확인");
     if (c[5]) el(about, "p", c[5]);
     if (!c[5] || fromRow(c) === 8) {
       const link = el(about, "a", "학교 시간표 조회 ↗");
@@ -790,15 +792,15 @@ function appendResults() {
     el(about, "small", courseLabel(c) + (c[6] ? " · " + c[6] + "학점" : ""));
     const summary = book.listing(c);
     if (summary) {
-      if (a.slots.length || a.times.length || a.needs.length)
-        about.before(el(document.createDocumentFragment(), "small", summary));
-      else el(about, "small", summary);
+      const line = el(about, "small", summary);
+      // When to take it and what comes first stay in view.
+      if (a.slots.includes(term) || a.needs.length) about.before(line);
     }
     if (book.info(c).ref === 252) refBtn(about, 252, 147, "가이드북 선수 근거");
     refBtn(about, c[3], c[4] || 1, c[4] ? "원문 " + c[4] + "쪽" : "원문");
     const moreSources = courseGroups.get(courseKey(c))?.slice(1);
     if (moreSources?.length) {
-      const details = el(info, "details", "");
+      const details = el(about, "details", "");
       el(
         details,
         "summary",
@@ -899,7 +901,7 @@ function updateAdded() {
           (row.major || row.kind) +
           " · 다른 자료일 수 있어요.",
       );
-      btn(group, "기존 기록에서 귀속 확인", () => window.seeActivity(row));
+      btn(group, "담아 둔 기록 확인", () => window.seeActivity(row));
     }
     b.textContent = exact
       ? "✓ 담음"
@@ -1071,7 +1073,7 @@ function refHome(box) {
     const option = btn(quick, title, () => queryReference(q));
     option.prepend(visuals.art(["course", "calendar", "flow", "grad"][i]));
   }
-  el(box, "h3", "주제별 자료");
+  el(box, "h3", "주제별 자료").setAttribute("aria-level", 2);
   const groups = new Map();
   for (const [key, [title]] of Object.entries(refs)) {
     const topic = /트랙|전공|전부|소속|학과/.test(title)
@@ -1477,7 +1479,24 @@ function graduate() {
   function text(t) {
     el(box, "p", t);
   }
+  const planned = (label, unit) =>
+    sum(
+      plan.rows.filter(
+        (r) =>
+          ["계획", "신청", "완료"].includes(r.state) &&
+          +r.amount > 0 &&
+          (label === "총 취득"
+            ? units(r.kind) === "학점"
+            : label === "전공 합계"
+              ? r.kind === "전공"
+              : r.kind === label) &&
+          units(r.kind) === unit,
+      ),
+    );
   function meter(label, value, total, unit = "학점") {
+    const ahead = ["총 취득", "교양", "비교과", "전공 합계"].includes(label)
+      ? planned(label, unit)
+      : 0;
     let x = el(box, "div", "", "meter");
     x.classList.toggle("targetOnly", !accepted.length && !!total);
     const icon =
@@ -1508,15 +1527,20 @@ function graduate() {
     el(
       x,
       "span",
-      !accepted.length && total
+      (!accepted.length && total
         ? ""
-        : value + (total ? " / " + total : "") + unit,
+        : value + (total ? " / " + total : "") + unit + (ahead ? " · " : "")) +
+        (ahead ? "계획 " + ahead + unit : ""),
     );
     if (total) {
       let p = el(x, "progress", "");
       p.max = total;
       p.value = value;
       p.setAttribute("aria-label", label);
+      p.style.setProperty(
+        "--planned",
+        Math.min(100, (100 * (value + ahead)) / total) + "%",
+      );
       p.title = !accepted.length
         ? "이수 기록을 입력하면 계산돼요"
         : Math.max(0, total - value) + unit + " 남음";
@@ -1654,7 +1678,7 @@ function graduate() {
         terms[r.term] +
           " · " +
           r.task +
-          " · 교수진 예시 · 실제 이수 확인 전 합산 보류",
+          " · 교수진 예시 · 실제 이수 확인 전 합계에서 제외",
       );
       decision(
         r,
@@ -1692,7 +1716,7 @@ function graduate() {
         terms[r.term] +
           " · " +
           r.task +
-          " · 학점 미입력 또는 0학점 · 확인 대기 · 합산 보류",
+          " · 학점 미입력 또는 0학점 · 확인 대기 · 합계에서 제외",
       );
       btn(box, "학점 입력", () => window.editCredit(r));
       decision(
@@ -1742,7 +1766,7 @@ function graduate() {
       );
     if (estimate.unassigned)
       text(
-        "귀속 미지정 " +
+        "인정받을 전공 미정 " +
           estimate.unassigned +
           "학점은 전공을 지정하면 반영돼요.",
       );
@@ -1791,7 +1815,7 @@ function graduate() {
       tr = findTrack(name);
     if (!tr) {
       if (split[i])
-        text("제" + (i + 1) + "전공을 선택하면 귀속 학점을 점검합니다.");
+        text("제" + (i + 1) + "트랙을 고르면 전공 학점을 확인할 수 있어요.");
       continue;
     }
     let items = sub.filter((r) => r.kind === "전공" && r.major === name),
@@ -1827,7 +1851,7 @@ function graduate() {
     )
   )
     text(
-      "전공 귀속이나 이수 구분을 확인할 과목이 있습니다. 활동 수정에서 성적표 기준으로 분류하세요.",
+      "어느 전공으로 인정받을지 정할 과목이 있어요. 활동 수정에서 성적표대로 고르세요.",
     );
   const extra = el(box, "details", "", "graduationGuide");
   el(extra, "summary", "교양·추가 졸업 요건 확인");

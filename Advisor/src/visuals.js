@@ -111,6 +111,10 @@ const visuals = (() => {
       el(bar, "i", "").style.height =
         (100 * rows.filter(done).length) / rows.length + "%";
     button.prepend(chart);
+    const names = el(button, "div", "", "termNames");
+    for (const r of rows.slice(0, 3))
+      el(names, "small", (done(r) ? "✓ " : "") + r.task);
+    if (rows.length > 3) el(names, "small", "외 " + (rows.length - 3) + "건");
   }
   return { art, subject, pair, term, scenes };
 })();

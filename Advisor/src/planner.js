@@ -629,8 +629,15 @@ window.addEventListener("beforeunload", (e) => {
 });
 function personalMemo(row) {
   if (row.separateMemo) return row.memo;
-  const auto = row.courseMemo || (row.sourceKey && window.generatedMemo?.(row));
+  let auto = row.courseMemo || (row.sourceKey && window.generatedMemo?.(row));
   if (!auto) return row.memo;
+  // Records saved before 2.1 use the earlier wording of the same generated note.
+  if (!row.memo.includes(auto)) {
+    const earlier = auto
+      .replaceAll("열리는지 확인 필요", "개설 미확인")
+      .replaceAll("먼저 들을 과목 확인 필요", "선수 조건 미확인");
+    if (/개설 미확인|선수 조건 미확인/.test(row.memo)) auto = earlier;
+  }
   if (row.memo.includes(auto)) return row.memo.replace(auto, "").trim();
   // Remove only an ordered, complete set of generated lines from older mixed notes.
   const lines = row.memo.split("\n"),
@@ -701,7 +708,7 @@ function render() {
     amt("점") +
     "점" +
     (pending.length
-      ? " · 합산 보류 · 확인 대기 " +
+      ? " · 합계에서 제외 · 확인 대기 " +
         ["학점", "점"]
           .map((u) => {
             const list = pending.filter((r) => units(r.kind) === u);
@@ -787,7 +794,20 @@ function render() {
       el(source, "p", r.memo);
     } else {
       if (r.separateMemo) el(block, "small", r.courseMemo);
-      if (r.memo) el(block, "p", r.memo);
+      if (r.memo) {
+        const memo = el(block, "p", r.memo);
+        // Copied source notes take one line. The student's own notes and
+        // prerequisites are always shown in full.
+        if (
+          r.ref &&
+          !r.separateMemo &&
+          !personalMemo(r) &&
+          !/필수 선수|권장 선행/.test(r.memo)
+        ) {
+          memo.className = "sourceMemo";
+          memo.title = r.memo;
+        }
+      }
     }
     if (r.state === "계획" || r.state === "신청") {
       const mark = btn(block, "완료로 표시", () => {

@@ -361,3 +361,240 @@
     margin-top: 14px;
   }
 }
+/* Reference pass: scan rows, a board with names, and a task list. */
+.termNames {
+  display: none;
+}
+.courseTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+.todoList {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.todoList li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border-top: 1px solid #d3dff9;
+}
+.todoList li small {
+  margin-left: auto;
+}
+#resumePlan .todoList .label {
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 8px 0;
+  margin: 0;
+}
+#resumePlan .todoList .todoTick {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  min-height: 26px;
+  margin: 0;
+  padding: 0;
+  border: 2px solid #5b78c4;
+  border-radius: 50%;
+  background: #fff;
+  color: #fff;
+  line-height: 1;
+  position: relative;
+}
+/* The circle stays small while the touch area covers the row height. */
+#resumePlan .todoList .todoTick::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+}
+main summary,
+main .label,
+main a[target="_blank"],
+main a[href*="HSP-Library"],
+main a[href*="hansung.ac.kr"],
+#recordTools > summary,
+#startHome summary {
+  min-height: 28px;
+  align-content: center;
+}
+main a[href*="HSP-Library"],
+main a[href*="hansung.ac.kr"] {
+  display: inline-block;
+}
+main button,
+main summary {
+  touch-action: manipulation;
+}
+#practiceDialog,
+#reader {
+  overscroll-behavior: contain;
+}
+#resumePlan .todoList .todoTick[aria-pressed="true"] {
+  background: #315bcc;
+  border-color: #315bcc;
+}
+#resumePlan .todoList .todoTick[aria-pressed="true"]::before {
+  content: "✓";
+}
+#resumePlan .todoList .todoTick[aria-pressed="true"] + .label {
+  color: #566985;
+}
+@media (min-width: 941px) {
+  #campus #matches .result {
+    padding: 12px;
+  }
+  #campus #matches .result b {
+    font-size: 17px;
+    margin: 1px 0;
+  }
+  #campus #matches .result strong {
+    font-size: 13px;
+  }
+  #campus #matches .result small {
+    font-size: 14px;
+    margin: 0;
+  }
+  #campus #matches .result .courseAbout {
+    margin: 2px 0 0;
+    padding: 0;
+    border: 0;
+  }
+  #campus .courseIdentity {
+    padding-left: 68px;
+  }
+  #campus .courseIdentity > .nbArt {
+    width: 54px;
+    top: 4px;
+    transform: none;
+  }
+  #plannerBody #terms.hasRecords .termChart,
+  #plannerBody #termKey {
+    display: none;
+  }
+  #plannerBody #terms.hasRecords button {
+    align-items: flex-start;
+    justify-content: flex-start;
+    text-align: left;
+    min-height: 132px;
+    padding: 13px 14px;
+  }
+  #plannerBody #terms.hasRecords .termNames {
+    display: grid;
+    gap: 3px;
+    width: 100%;
+    order: 3;
+  }
+  #plannerBody #terms.hasRecords .termNames small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #334b73;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  #plannerBody #activities .activity {
+    padding: 12px 16px;
+  }
+  #plannerBody #activities .sourceMemo {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #plannerBody #activities .activity > p {
+    font-size: 14px;
+    margin: 2px 0;
+  }
+  #plannerBody #terms.hasRecords {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #workspace #activities .activity .row {
+    position: absolute;
+    right: 16px;
+    bottom: 10px;
+    margin: 0;
+    gap: 4px;
+  }
+  #workspace #activities .activity .row button {
+    border: 0;
+    background: none;
+    padding: 6px 8px;
+    font-size: 14px;
+  }
+  #workspace #activities .activity .markDone {
+    top: 10px;
+    right: 16px;
+    padding: 6px 12px;
+  }
+  #workspace #activities .activity > b,
+  #workspace #activities .activity > p {
+    padding-right: 250px;
+  }
+  #workspace #activities .activity {
+    padding-left: 88px;
+  }
+  #workspace #activities .activity > .nbArt {
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    width: 60px;
+  }
+  #campus #courseShelf {
+    padding: 8px 14px;
+    margin: 8px 0;
+  }
+  #campus #matches .courseIdentity > b,
+  #campus #matches .courseIdentity > .courseTags {
+    display: inline-block;
+    margin-right: 10px;
+  }
+  #campus #matches .courseTags > * {
+    display: inline-block;
+    margin-right: 8px;
+  }
+  #campus #matches .courseIdentity > small {
+    display: inline;
+    margin-right: 10px;
+  }
+  #campus #matches .courseTags + small::before {
+    content: "\A";
+    white-space: pre;
+  }
+  #campus #matches .result .courseIdentity > .courseAbout:not([open]) {
+    display: inline-block;
+    margin-left: 0;
+  }
+  #campus #matches .courseAbout:not([open]) summary {
+    min-height: 28px;
+    padding: 2px 0;
+  }
+  #campus #courseFilters:not([open]) {
+    float: left;
+    margin: 8px 18px 0 0;
+    padding: 0;
+    border: 0;
+  }
+  #campus #courseIdeas {
+    min-height: 40px;
+    margin: 12px 0 0;
+    align-items: center;
+  }
+  #campus #courseShelf {
+    clear: both;
+  }
+  #campus #progressList .meter.targetOnly progress {
+    visibility: visible !important;
+  }
+  #campus #progressList progress::-webkit-progress-bar {
+    background: linear-gradient(
+      90deg,
+      #a9c0f0 var(--planned, 0%),
+      #e6ecf7 var(--planned, 0%)
+    );
+  }
+}

@@ -314,24 +314,71 @@ function outreach(months, scenes) {
         plan.rows.filter(open).sort((a, b) => b.term - a.term)[0] ||
         latest;
       const body = el(resume, "div", "");
+      const checklist = plan.rows.filter((r) => r.term === currentTerm());
+      const headline =
+        (pending.includes(row)
+          ? "확인 대기 · 합계에서 제외"
+          : open(row)
+            ? now(row)
+              ? "이번 학기 할 일"
+              : row.term < currentTerm()
+                ? "지난 학기 미완료"
+                : "다음 계획"
+            : "완료") +
+        " · " +
+        terms[row.term] +
+        " · " +
+        row.task;
       el(
         body,
         "b",
-        (batch.length > 1 ? batch.length + "건 저장 · " : "") +
-          (pending.includes(row)
-            ? "확인 대기 · 합산 보류"
-            : open(row)
-              ? now(row)
-                ? "이번 학기 할 일"
-                : row.term < currentTerm()
-                  ? "지난 학기 미완료"
-                  : "다음 계획"
-              : "완료") +
-          " · " +
-          terms[row.term] +
-          " · " +
-          row.task,
+        checklist.length > 1
+          ? "이번 학기 할 일 · " +
+              terms[currentTerm()] +
+              " · " +
+              checklist.filter((r) => !open(r)).length +
+              "/" +
+              checklist.length +
+              " 완료"
+          : headline,
       );
+      // The list covers this semester only; name what comes from another one.
+      if (checklist.length > 1 && row.term !== currentTerm())
+        el(body, "small", headline);
+      if (checklist.length > 1) {
+        const list = el(body, "ul", "", "todoList");
+        const first = checklist.filter(open).concat(
+          checklist.filter((r) => !open(r)),
+        );
+        for (const r of first.slice(0, 5)) {
+          const item = el(list, "li", "");
+          const tick = btn(item, "", () => {
+            if (editing >= 0) return window.seeActivity(plan.rows[editing]);
+            if (r.state === "완료") {
+              r.state = r.previousState || "계획";
+              delete r.previousState;
+            } else {
+              r.previousState = r.state;
+              r.state = "완료";
+            }
+            save();
+            render();
+            paint();
+            [...resume.querySelectorAll(".todoTick")]
+              .find((b) => b.dataset.row === String(plan.rows.indexOf(r)))
+              ?.focus();
+          });
+          tick.className = "todoTick";
+          tick.dataset.row = plan.rows.indexOf(r);
+          tick.disabled = r.state === "인정";
+          tick.setAttribute("aria-pressed", String(!open(r)));
+          tick.setAttribute("aria-label", r.task + " 완료");
+          btn(item, r.task, () => window.seeActivity(r)).className = "label";
+          el(item, "small", r.kind);
+        }
+        if (first.length > 5)
+          el(body, "small", "외 " + (first.length - 5) + "건");
+      }
       if (row !== latest && batch.length === 1)
         el(
           body,
@@ -348,7 +395,7 @@ function outreach(months, scenes) {
         el(
           body,
           "small",
-          "확인 대기 " + pending.length + "건 · 확인 전까지 합산 보류",
+          "확인 대기 " + pending.length + "건 · 확인 전까지 합계에서 제외",
         );
         const zero =
           pending.includes(row) &&
@@ -401,7 +448,7 @@ function outreach(months, scenes) {
           "계획에서 ‘수정 · 이동’으로 학기를 옮기거나 완료로 표시하세요.",
         );
       }
-      if (batch.length > 1) {
+      if (batch.length > 1 && batch.some((r) => r.term !== currentTerm())) {
         const list = el(resume, "details", "");
         el(list, "summary", "함께 담은 활동 " + batch.length + "건");
         for (const r of batch)

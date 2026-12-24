@@ -613,7 +613,6 @@ function suggest() {
     card.dataset.name = t.n;
     card.append(visuals.art(visuals.subject(t.n)));
     card.tabIndex = -1;
-    el(card, "strong", "일치 점수 " + t.score + "점");
     el(card, "b", t.n);
     if (ai)
       el(
@@ -635,8 +634,19 @@ function suggest() {
       lead.length > 44 ? lead.slice(0, 44) + "…" : lead,
       "rankLead",
     );
+    const lessons = [
+      ...new Set(
+        t.courses
+          .filter((c) => !/캡스톤|종합설계|졸업작품|포트폴리오/.test(c[0]))
+          .map((c) => [c[0], book.info(c).slots[0] ?? 9])
+          .sort((x, y) => x[1] - y[1])
+          .map(([n]) => n),
+      ),
+    ].slice(0, 3);
+    if (lessons.length)
+      el(card, "p", "배우는 수업 · " + lessons.join(", "), "rankCourses");
     const why = el(card, "details", "", "rankReasons");
-    el(why, "summary", "추천 근거와 신청 조건");
+    el(why, "summary", "추천 근거 · 일치 점수 " + t.score + "점");
     for (const r of t.reasons.slice(0, 3)) el(why, "small", r);
     if (t.hits.length) el(why, "small", "일치한 표현 · " + t.hits.join(", "));
     const limits = TR.inspect(
@@ -818,7 +828,7 @@ function draft(arr, from, goal, issues) {
       book.label(c, k) +
         " · 융합교과 · " +
         c[2] +
-        " · 관심사 연계 후보, 학점 귀속 확인",
+        " · 관심사 연계 후보, 어느 학점으로 인정되는지 확인",
       174,
       c[4] || 1,
       c,
@@ -1017,7 +1027,7 @@ $("generate").onclick = () => {
   const quickMsg = el(preview, "p", "");
   quickMsg.setAttribute("role", "status");
   const glossary = el(preview, "details", "");
-  el(glossary, "summary", "개설·선수 미확인이란?");
+  el(glossary, "summary", "‘확인 필요’는 무슨 뜻인가요?");
   el(
     glossary,
     "p",
@@ -1297,7 +1307,7 @@ $("generate").onclick = () => {
       return;
     }
     if (refreshBeforeCommit() || snapshot() !== stamp) {
-      msg.textContent = "계획이 바뀌었습니다. 로드맵을 다시 생성하세요.";
+      msg.textContent = "그사이 계획이 바뀌었어요. ‘학기별 계획 미리 보기’를 다시 눌러 주세요.";
       return;
     }
     const selected = items.filter((x) => x.box.checked).map((x) => x.r);
@@ -1351,7 +1361,7 @@ $("generate").onclick = () => {
     preview.replaceChildren();
     $("counts").textContent = !selected.length
       ? "활동 추가 없이 저장했어요."
-      : "로드맵 " +
+      : "계획 " +
         selected.length +
         "건 추가 · 기존 " +
         (next.rows.length - selected.length) +
