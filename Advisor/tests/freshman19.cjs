@@ -117,6 +117,14 @@ const { chromium } = require("playwright-core"),
   await not("#matches", /동일 과목 확인 필요/);
   await has("#matches .result", /담음/);
   await shot("03");
+  // The default save leaves the major alone but still remembers the preview.
+  await init();
+  await nav(5);
+  await pickTrack("기계시스템디자인트랙");
+  await c("#saveFirst");
+  assert.equal(await p.evaluate(() => prof().first), "");
+  await nav(1);
+  await not("#matches", /웹공학트랙/);
   ok(3);
 
   // 4. The bar fills only with completed work.
@@ -325,7 +333,15 @@ const { chromium } = require("playwright-core"),
     await p.evaluate(() => plan.rows.at(-1).major),
     "빅데이터트랙",
   );
+  assert.equal(await p.evaluate(() => plan.rows.at(-1).ref), 9001);
   await not("#matches", /동일 과목 확인 필요/);
+  assert(
+    await p.evaluate(() =>
+      [...courseGroups.values()].every(
+        (g) => g.length < 2 || new Set(g.map((x) => unitOf(x[1]))).size === 1,
+      ),
+    ),
+  );
   await shot("15");
   ok(15);
   await p.fill("#cq", "코딩");
@@ -359,6 +375,22 @@ const { chromium } = require("playwright-core"),
   await shot("18");
   await c("#saveFirst");
   assert.equal(await p.evaluate(() => plan.profile?.first || ""), "");
+  // Replacing a saved major always needs its own consent.
+  await init();
+  await nav(5);
+  await pickTrack("기계시스템디자인트랙");
+  await p.check("#saveMajor");
+  await c("#saveFirst");
+  const kept = () => p.evaluate(() => prof().first + "/" + plan.rows.length);
+  const first = await kept();
+  await nav(5);
+  await pickTrack("웹공학트랙");
+  await p.check("#saveMajor");
+  await c("#saveFirst");
+  assert.equal(await kept(), first);
+  await p.getByText(/대신 .* 전공으로 변경합니다/).click();
+  await c("#saveFirst");
+  assert.match(await kept(), /^웹공학트랙/);
   ok(18);
 
   // 19–20. One way into the practice and one name for a track.

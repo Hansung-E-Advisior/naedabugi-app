@@ -388,9 +388,8 @@ const autoEnrolled = (c) => !c[0].includes("이마기난스");
 const requiredMemo = (c) =>
   "2026 가이드북 교양필수 · " +
   (autoEnrolled(c)
-    ? "대부분 자동으로 신청돼요. 신청 내역을 확인하세요"
-    : "듣는 학기를 학교에서 확인하세요") +
-  " · 학점은 성적표로 확인";
+    ? "자동 신청 대상 · 학기와 학점은 신청 내역에서 확인"
+    : "듣는 학기와 학점은 학교에서 확인");
 const unitOf = (n) => (findTrack(n)?.[2] ? TR.unit(n) : "");
 let showAllCourses = false,
   courseGroups = new Map();
@@ -487,9 +486,14 @@ function search() {
     const sample = [],
       seen = new Set(),
       home = new Set(
-        [plan.trackContext?.entryUnit, ...preferred.map(unitOf)].filter(
-          Boolean,
-        ),
+        [
+          plan.trackContext?.entryUnit,
+          // A previewed track counts until the student saves one.
+          ...(preferred.length
+            ? preferred
+            : [plan.recentSearch?.first, plan.recentSearch?.second]
+          ).map((n) => n && unitOf(n)),
+        ].filter(Boolean),
       ),
       mine = (c) => !home.size || home.has(unitOf(c[1]));
     for (const c of results) {
@@ -673,14 +677,17 @@ function paintFilters() {
     : "필터";
 }
 function courseKey(c) {
-  // One subject listed for several tracks is one card. Projects, coded sections,
+  // One subject listed for several tracks of a department is one card. Projects, coded sections,
   // and yearly general-education tables stay separate.
   if (
     [1, 2, 8].includes(fromRow(c)) &&
     findTrack(c[1])?.[2] &&
     !/캡스톤|종합설계|졸업작품|포트폴리오/.test(c[0])
   )
-    return "name:" + canon(c[0]) + "|" + c[7].split(" ")[0];
+    return (
+      "name:" +
+      [canon(c[0]), unitOf(c[1]), c[7].split(" ")[0]].join("|")
+    );
   // Only collapse identical coded sections. Section suffixes and different sources remain accessible.
   return c[7]
     ? JSON.stringify([
