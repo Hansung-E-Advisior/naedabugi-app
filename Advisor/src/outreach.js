@@ -302,6 +302,7 @@ function outreach(months, scenes) {
       const batch = latest.batch
         ? plan.rows.filter((r) => r.batch === latest.batch)
         : [latest];
+      const { pending } = creditReview(plan.rows);
       const open = (r) => !["완료", "인정"].includes(r.state);
       const now = (r) => r.term === currentTerm() && open(r);
       const row =
@@ -317,13 +318,15 @@ function outreach(months, scenes) {
         body,
         "b",
         (batch.length > 1 ? batch.length + "건 저장 · " : "") +
-          (open(row)
-            ? now(row)
-              ? "이번 학기 할 일"
-              : row.term < currentTerm()
-                ? "지난 학기 미완료"
-                : "다음 계획"
-            : "완료") +
+          (pending.includes(row)
+            ? "확인 대기 · 합산 보류"
+            : open(row)
+              ? now(row)
+                ? "이번 학기 할 일"
+                : row.term < currentTerm()
+                  ? "지난 학기 미완료"
+                  : "다음 계획"
+              : "완료") +
           " · " +
           terms[row.term] +
           " · " +
@@ -333,8 +336,26 @@ function outreach(months, scenes) {
         el(
           body,
           "small",
-          "최근 저장 · " + latest.task + (open(latest) ? "" : " · 완료"),
+          "최근 저장 · " +
+            latest.task +
+            (pending.includes(latest)
+              ? " · 확인 대기"
+              : open(latest)
+                ? ""
+                : " · 완료"),
         );
+      if (pending.length) {
+        el(
+          body,
+          "small",
+          "확인 대기 " + pending.length + "건 · 확인 전까지 합산 보류",
+        );
+        const zero = pending.find(
+          (r) => units(r.kind) === "학점" && !r.amount && !r.zeroChecked,
+        );
+        if (zero)
+          btn(body, zero.task + " 학점 입력", () => window.editCredit(zero));
+      }
       if (row.preparation) {
         const { first, second, reason } = row.preparation;
         const changed = Object.keys(TR.P.foundation).filter(

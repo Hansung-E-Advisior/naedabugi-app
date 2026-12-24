@@ -314,6 +314,48 @@ function identify(p, legacy = false) {
   });
   return p;
 }
+function mergeTrackContext(base = {}, local = {}, remote = {}) {
+  const labels = {
+    entryUnit: "입학 학부",
+    shift: "주야간",
+    standing: "현재 학기",
+    trackMode: "트랙 선택 방식",
+    globalEligible: "소속 확인",
+    fallbackTrack: "예비 트랙",
+  };
+  const merged = { ...local };
+  for (const field of new Set([...Object.keys(base), ...Object.keys(remote)])) {
+    if (sameValue(remote[field], base[field])) continue;
+    const value = mergeField(
+      base[field],
+      local[field],
+      remote[field],
+      labels[field] || field,
+    );
+    if (value === undefined) delete merged[field];
+    else merged[field] = value;
+  }
+  return merged;
+}
+// A preview may still be open when a different tab saves new eligibility data.
+function refreshBeforeCommit() {
+  let remote;
+  try {
+    remote = JSON.parse(localStorage.getItem(key));
+  } catch {
+    return false;
+  }
+  if (!savedBase || !remote || !valid(remote) || !validExtra(remote))
+    return false;
+  if (
+    ["trackContext", "profile", "rows"].every((k) =>
+      sameValue(remote[k], savedBase[k]),
+    )
+  )
+    return false;
+  save();
+  return true;
+}
 function reconcile(remote) {
   const base = savedBase,
     eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -380,7 +422,8 @@ function reconcile(remote) {
       for (const k of fields) merged[k] = other[k];
     }
     plan.profile = merged;
-    window.trackResetAfterUpdate?.();
+    if (attrs.some((k) => mine[k] !== merged[k]))
+      window.trackResetAfterUpdate?.();
   }
   if (!eq(base.explore, remote.explore)) {
     plan.explore = eq(plan.explore, base.explore)
@@ -395,11 +438,19 @@ function reconcile(remote) {
     );
     window.syncPins?.();
   }
+  if (!eq(base.trackContext, remote.trackContext)) {
+    plan.trackContext = mergeTrackContext(
+      ...[base, plan, remote].map((p) => ({
+        ...p.trackContext,
+        standing: String(currentTerm(p) + 1),
+      })),
+    );
+    window.syncTrackFields?.(base.trackContext || {}, plan.trackContext);
+  }
   for (const k of [
     "advisor",
-    "trackContext",
+    "recentSearch",
     "vision",
-
     "formerTracks",
     "outreach",
   ]) {
@@ -585,7 +636,7 @@ function render() {
     [plan.profile?.first, plan.profile?.second].filter(Boolean).join(" + ") ||
     "전체 학기 진행 상황";
   $("summaryLine").textContent =
-    "완료·인정 " +
+    (pending.length ? "활동 완료 " : "완료·인정 ") +
     rows.filter(done).length +
     "/" +
     rows.length +
@@ -595,7 +646,7 @@ function render() {
     amt("점") +
     "점" +
     (pending.length
-      ? " · 확인 대기 " +
+      ? " · 합산 보류 · 확인 대기 " +
         ["학점", "점"]
           .map((u) => {
             const list = pending.filter((r) => units(r.kind) === u);
@@ -702,6 +753,7 @@ function render() {
       $("commit").textContent = "수정 저장";
       $("task").focus();
     });
+    modify.classList.add("editActivity");
     if (r.state === "완료" && units(r.kind) === "학점") {
       el(
         block,
@@ -880,7 +932,14 @@ $("entry").onsubmit = (e) => {
       )
     )
       return;
-    if (!changeType && (prev.task === r.task || prev.sourceKey)) {
+    if (changeType && (prev.sourceKey || prev.courseMemo)) {
+      const generated = window.generatedMemo(prev);
+      if (generated) r.memo = r.memo.replace(generated, "").trim();
+    }
+    if (
+      !changeType &&
+      (prev.task === r.task || prev.sourceKey || prev.courseName)
+    ) {
       if (
         prev.independent &&
         prev.task === r.task &&
@@ -899,6 +958,7 @@ $("entry").onsubmit = (e) => {
         "cohort",
         "referenceOnly",
         "sourceKey",
+        "courseMemo",
         "sourceTime",
         "batch",
         "preparation",

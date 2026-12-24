@@ -146,6 +146,32 @@
     render();
     navigate(0);
   };
+  window.editCredit = (row) => {
+    if (!plan.rows.includes(row)) return;
+    window.exitGuide();
+    if (!$("edit").hidden && editing !== plan.rows.indexOf(row)) {
+      if (dirtyEntry || editing >= 0) {
+        navigate(0);
+        $("draftStatus").textContent =
+          "작성 중인 내용을 유지했어요. 먼저 저장하거나 취소한 뒤 학점을 입력해 주세요.";
+        $("task").focus();
+        return;
+      }
+      clearEdit();
+    }
+    if (editing !== plan.rows.indexOf(row)) {
+      window.seeActivity(row);
+      const index = plan.rows.indexOf(row);
+      if (index < 0) return;
+      $("activities")
+        .querySelector('[data-row-index="' + index + '"] .editActivity')
+        ?.click();
+    } else navigate(0);
+    if (editing >= 0) {
+      $("amount").focus();
+      $("amount").select();
+    }
+  };
   window.seeActivity = (row) => {
     if (!plan.rows.includes(row)) return;
     window.seeTerm(row.term);

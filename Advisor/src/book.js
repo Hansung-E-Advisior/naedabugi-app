@@ -239,13 +239,15 @@ function createBook(rules, header) {
       .filter(Boolean)
       .join(" · ");
   }
-  const course = (r) => [r.task, r.major];
+  const course = (r) => [originalCourse(r) || r.task, r.major];
   const passed = (rows, n, i) =>
     rows.some(
       (r) =>
         r.term < i &&
         ["전공", "교양", "자유선택"].includes(r.kind) &&
-        canon(r.task) === canon(n),
+        [r.task, originalCourse(r)].some(
+          (name) => name && canon(name) === canon(n),
+        ),
     );
   const missing = (c, i, rows) =>
     info(c).needs.filter((n) => !passed(rows, n, i));
@@ -296,8 +298,11 @@ function createBook(rules, header) {
     const existing = (c) =>
       plan.rows.some(
         (r) =>
-          canon(alias(t.n, r.task)) === canon(alias(t.n, c[0])) ||
-          (c[7] && r.code === c[7].split(" ")[0]),
+          units(r.kind) === "학점" &&
+          ([r.task, originalCourse(r)].some(
+            (n) => n && canon(alias(t.n, n)) === canon(alias(t.n, c[0])),
+          ) ||
+            (c[7] && r.code === c[7].split(" ")[0])),
       );
     const order = (c) => info(c).slots[0] ?? (tier(c) === 3 ? 6 : 2);
     list.sort(

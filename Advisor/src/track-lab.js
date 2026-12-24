@@ -21,6 +21,7 @@ function createTrackLab(R) {
   window.trackResetAfterUpdate = () => {
     last = null;
     candidate = null;
+    if (!panels[2].hidden) reset(true);
   };
   const txt = (parent, text) => el(parent, "p", text);
   const fill = (id, list) => list.forEach((item) => opt(id, item));
@@ -743,7 +744,30 @@ function createTrackLab(R) {
       });
     pinned();
   }
+  window.syncTrackFields = (before, latest) => {
+    candidate = null;
+    if (last !== plan) return;
+    for (const k of keys) {
+      if (before[k] === latest[k]) continue;
+      const control = $(k);
+      if (P.foundation[k]) {
+        if (latest[k] === "B0 미만") failedGrades.add(k);
+        else failedGrades.delete(k);
+      }
+      if ([...control.options].some((o) => o.value === latest[k]))
+        control.value = latest[k];
+      else control.selectedIndex = 0;
+    }
+    if (before.globalEligible !== latest.globalEligible)
+      $("globalEligible").checked = latest.globalEligible === true;
+    paint();
+  };
   function apply() {
+    if (refreshBeforeCommit()) {
+      $("trackStatus").textContent =
+        "다른 탭의 변경을 불러왔어요. 학부와 성적을 확인하고 다시 저장하세요.";
+      return;
+    }
     const v = draft(),
       c = ctx();
     if (inspect(v, c).errors.length || !canConfirm(v, c)) return;
@@ -932,6 +956,19 @@ function createTrackLab(R) {
             ? "3~7학기 · 트랙 변경 전 학점 차이를 확인하세요."
             : "졸업 전 실제 인정 학점을 확인하세요.",
     );
+    if (semester === 2 && !v.second) {
+      el(
+        box,
+        "p",
+        "이번 학기 트랙 선택 대상인지 확인하세요. 신청 기간과 마감은 해당 학기 공지를 기준으로 해요.",
+      );
+      const link = el(box, "a", "학교 공지에서 신청 대상과 기간 확인 ↗");
+      Object.assign(link, {
+        href: refs[142][1],
+        target: "_blank",
+        rel: "noopener",
+      });
+    }
     btn(box, v.first ? "두 트랙 다시 비교 →" : "내 학부에서 조합 찾기 →", () =>
       $("barNav").querySelector('[data-screen-index="2"]').click(),
     );

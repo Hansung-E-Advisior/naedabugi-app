@@ -140,6 +140,7 @@ function refresh() {
 function syncAcademic() {
   book.sync();
   for (let k of [...attrs, "gpa"]) $(k).value = prof()[k];
+  explainGpa();
   refresh();
   compareMajors();
   if (!panels[1].hidden) search();
@@ -150,7 +151,7 @@ function update() {
     year: $("year").value,
     admit: $("admit").value,
     route: $("route").value,
-    gpa: $("gpa").validity.valid ? $("gpa").value : "",
+    gpa: $("gpa").validity.valid ? $("gpa").value : prof().gpa,
   };
   if (profile.first && profile.route !== prof().route) {
     const verdict = TR.inspect(profile, plan.trackContext);
@@ -162,15 +163,33 @@ function update() {
   }
   if (profile.year !== prof().year && plan.advisor)
     plan.advisor.base = +profile.year;
+  const changed = attrs.some((k) => profile[k] !== prof()[k]);
   plan.profile = profile;
-  window.trackResetAfterUpdate?.();
+  if (changed) window.trackResetAfterUpdate?.();
   book.sync();
   save();
   render();
   compareMajors();
 }
 for (let k of attrs) $(k).onchange = update;
-$("gpa").oninput = update;
+const gpaStatus = el($("gpa").parentElement, "small", "");
+gpaStatus.id = "gpaStatus";
+gpaStatus.setAttribute("role", "status");
+$("gpa").setAttribute("aria-describedby", "gpaStatus");
+function explainGpa() {
+  const invalid = !$("gpa").validity.valid;
+  $("gpa").setAttribute("aria-invalid", String(invalid));
+  gpaStatus.textContent = invalid
+    ? "저장 전 · 0~4.5 사이 소수 두 자리까지 입력하세요. " +
+      (prof().gpa ? "저장된 평점 " + prof().gpa + " 유지" : "저장된 평점 없음")
+    : "";
+}
+$("gpa").oninput = explainGpa;
+$("gpa").onchange = () => {
+  explainGpa();
+  if ($("gpa").validity.valid) update();
+  else graduate();
+};
 function readDoc(id, num = 1) {
   const [title, url, sections] = refs[id];
   let x = sections[num - 1];
@@ -280,6 +299,27 @@ function fromRow(c) {
                 ? 2
                 : 1;
 }
+function courseMemo(c, term) {
+  return (
+    book.label(c, term) +
+    "\n" +
+    ((semesters(c).length && !semesters(c).includes((term % 2) + 1)
+      ? "학기 불일치 · 확인 필요\n"
+      : "") +
+      courseLabel(c) +
+      "\n" +
+      refs[c[3]][0] +
+      (c[4] ? " " + c[4] + "쪽" : "") +
+      (c[6] ? "" : " · 학점은 성적표로 확인"))
+  ).slice(0, 600);
+}
+window.generatedMemo = (row) => {
+  if (typeof row.courseMemo === "string") return row.courseMemo;
+  const c = catalog.find(
+    (c) => JSON.stringify(c.slice(0, 5)) === row.sourceKey,
+  );
+  return c ? courseMemo(c, row.term) : "";
+};
 function courseLabel(c) {
   return [c[1], c[2], c[7], c[8]].filter(Boolean).join(" · ");
 }
@@ -846,15 +886,7 @@ function enroll(c) {
           : "전공",
     task: c[0],
     state: "계획",
-    memo:
-      (semesters(c).length && !semesters(c).includes((term % 2) + 1)
-        ? "학기 불일치 · 확인 필요\n"
-        : "") +
-      courseLabel(c) +
-      "\n" +
-      refs[c[3]][0] +
-      (c[4] ? " " + c[4] + "쪽" : "") +
-      (c[6] ? "" : " · 학점은 성적표로 확인"),
+    memo: courseMemo(c, term),
     amount: c[6],
     major: track,
     area:
@@ -874,7 +906,7 @@ function enroll(c) {
     ref: c[3],
     page: c[4] || 1,
   };
-  r.memo = (book.label(c, term) + "\n" + r.memo).slice(0, 600);
+  r.courseMemo = r.memo;
   plan.rows.push(r);
   if (!keepDraft) {
     plan.term = term;
@@ -941,7 +973,17 @@ function refHome(box) {
   }
 }
 function searchRefs() {
-  const input = canon($("rq").value).replace(/[?？!]+$/, "");
+  const raw = canon($("rq").value).replace(/[?？!.]+$/, "");
+  const seasonal = raw.startsWith("계절학기");
+  const input =
+    new Map([
+      ["전공바꾸기", "전공변경"],
+      ["트랙바꾸기", "트랙변경"],
+      ["이번학기수강신청", "수강신청"],
+      ["수강정정", "수강신청정정"],
+      ["트랙변경하고싶어요", "트랙변경"],
+    ]).get(raw) ||
+    raw.replace(/^(계절학기|정규학기)(?=재수강|수강신청정정)/, "");
   const shortcut = refQuestions.find(
     ([label]) => canon(label).replace(/[?？!]+$/, "") === input,
   );
@@ -958,6 +1000,21 @@ function searchRefs() {
   let box = $("refsList");
   box.replaceChildren();
   if (!id && !q) return refHome(box);
+  if (!id && ["수강철회", "수강신청취소", "수강신청변경"].includes(input)) {
+    const intro = el(box, "div", "", "strip");
+    el(intro, "b", "지금은 어느 기간인가요?");
+    el(
+      intro,
+      "p",
+      "신청한 수업을 바꾸거나 취소하려면 정정 기간을 확인하세요. 정정이 끝났다면 수강포기 가능 기간과 조건을 확인하세요.",
+    );
+    btn(intro, "정정 기간 · 수강신청 정정", () =>
+      queryReference("수강신청 정정"),
+    );
+    btn(intro, "정정 이후 · 수강포기", () => queryReference("수강포기"));
+    refBtn(intro, 201, 1, "학부 학사일정 확인");
+    return;
+  }
   if (!id && q === "전공변경") {
     const intro = el(box, "div", "", "strip");
     el(intro, "b", "무엇을 바꾸고 싶나요?");
@@ -1043,7 +1100,20 @@ function searchRefs() {
     el(box, "p", "특정 대상 · 자기설계전공을 준비하는 경우");
     refBtn(box, 252, 138, "2026 자기설계전공 절차");
   }
+  const preferred =
+    q === "학사일정"
+      ? 201
+      : /^(재수강|수강신청정정)$/.test(q)
+        ? seasonal
+          ? 141
+          : q === "재수강"
+            ? 159
+            : 161
+        : q === "수강포기"
+          ? 164
+          : null;
   const weight = ([i, [title]]) =>
+    (preferred === +i ? 200 : 0) +
     (/^수강신청(방법|일정|기간)?$/.test(q) && +i === 161 ? 100 : 0) +
     Number(canon(title).includes(q)) * 10 -
     Number(/FAQ|자주 묻/.test(title)) * 5;
@@ -1074,7 +1144,23 @@ function searchRefs() {
       );
     if (!found.length) continue;
     let d = el(box, "details", "");
-    el(d, "summary", title + " (" + found.length + ")");
+    const years =
+      +i === 201
+        ? [...new Set(ss.flatMap(([, s]) => s.match(/20\d{2}학년도/g) || []))]
+        : [];
+    el(
+      d,
+      "summary",
+      title +
+        " (" +
+        found.length +
+        ")" +
+        (years.length
+          ? " · 학부 · " + years.join(", ")
+          : preferred === +i && !seasonal && [159, 161].includes(+i)
+            ? " · 정규학기 안내"
+            : ""),
+    );
     d.open = !!id || (!!q && found.length < 5 && q !== "트랙");
     if (i === "142" && /^(장학|장학금)$/.test(q)) {
       const raw = found[0][1];
@@ -1367,8 +1453,13 @@ function graduate() {
       continue;
     }
     if (!r.amount && !r.zeroChecked) {
-      text(terms[r.term] + " · " + r.task + " · 학점 미입력 또는 0학점");
-      btn(box, "학점 입력", () => window.seeActivity(r));
+      text(
+        terms[r.term] +
+          " · " +
+          r.task +
+          " · 학점 미입력 또는 0학점 · 확인 대기 · 합산 보류",
+      );
+      btn(box, "학점 입력", () => window.editCredit(r));
       decision(
         r,
         "zeroChecked",
