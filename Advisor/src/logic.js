@@ -506,7 +506,7 @@ function suggest() {
   if (!results.length || unsure) {
     const constrained = rankings.some((t) => t.score);
     note.textContent = unsure
-      ? "아직 결정하지 않아도 돼요. 어떤 일을 해보고 싶은지 예시로 비교해 보세요."
+      ? "아직 결정하지 않아도 돼요."
       : constrained
         ? "현재 범위와 소속 조건에서 제1트랙 후보가 없어요."
         : job.value.trim() || interests().length
@@ -655,7 +655,6 @@ function suggest() {
             ? "전공명 일치"
             : "관련 수업·진로 기준"),
       );
-    el(card, "small", t.col);
     const lessons = [
       ...new Set(
         t.courses
@@ -666,11 +665,23 @@ function suggest() {
       ),
     ].slice(0, 3);
     const job = t.reasons.find((r) => r.startsWith("진로 · "));
-    if (job) el(card, "p", "진로: " + job.slice(5, 45), "rankLead");
+    if (job) {
+      const examples = job.slice(5).split(/[,，·ㆍ;]| 및 /).map((s) => s.trim()).filter(Boolean);
+      const example = examples.find((s) => t.hits.some((hit) => wordHit(s, hit)));
+      // Keep a whole phrase. Long paragraphs remain in the evidence.
+      if (example && example.length <= 24)
+        el(card, "p", "진로 · " + example, "rankLead");
+      else if (t.hits.length)
+        el(card, "p", "관련 키워드 · " + t.hits[0], "rankLead");
+    }
     if (lessons.length)
-      el(card, "p", "배우는 수업: " + lessons.join(", "), "rankCourses");
+      el(card, "p", "수업 · " + lessons[0], "rankCourses");
     const why = el(card, "details", "", "rankReasons");
-    el(why, "summary", "추천 근거 (일치 점수 " + t.score + "점)");
+    el(why, "summary", "더 보기 (일치 점수 " + t.score + "점)");
+    el(why, "small", t.col);
+    if (lessons.length > 1)
+      el(why, "small", "다른 수업 · " + lessons.slice(1).join(", "));
+    if (job && !t.reasons.slice(0, 3).includes(job)) el(why, "small", job);
     for (const r of t.reasons.slice(0, 3)) el(why, "small", r);
     if (t.hits.length) el(why, "small", "일치한 표현 · " + t.hits.join(", "));
     const limits = TR.inspect(
@@ -970,7 +981,7 @@ $("generate").onclick = () => {
   });
   const intro = el(preview, "div", "", "draftIntro");
   el(intro, "b", terms[p.start] + "부터 살펴보세요");
-  el(intro, "p", "담을 활동을 선택하세요. 실제 수강신청은 학교에서 따로 해요.");
+
 
   if (!coursesOnly && affected.moved.length)
     el(
@@ -1007,7 +1018,10 @@ $("generate").onclick = () => {
             ? "선택 제한 · 학기별 탐색만 가능"
             : "트랙 신청 전 확인",
       );
-    important.forEach((n) => el(box, "div", n));
+    const headsUp = ". 성적 확정 전에는 예비 지망도 준비하세요.";
+    important.forEach((n) => el(box, "div", n.replace(headsUp, "")));
+    if (important.some((n) => n.includes(headsUp)))
+      el(box, "small", "성적 확정 전에는 예비 지망도 준비하세요.");
     const rest = gates.filter((n) => !important.includes(n));
     if (rest.length) {
       const d = el(box, "details", "");
@@ -1035,7 +1049,7 @@ $("generate").onclick = () => {
   el(
     preview,
     "p",
-    "수업이 열리는지, 먼저 들을 과목과 학점은 학교 시간표에서 확인하세요.",
+    "개설·선수과목·학점 확인과 수강신청은 학교에서 하세요.",
     "planCheck",
   );
   if (issues.length) {
@@ -1386,14 +1400,14 @@ $("generate").onclick = () => {
           ? (new Set(selected.map((r) => r.term)).size > 1
               ? "여러 학기"
               : terms[selected[0].term]) +
-            "에 " +
+            " 계획 " +
             selected.length +
-            "건을 담았어요."
+            "건 저장."
           : "내 트랙 저장 · " + focus + "　계획 " + selected.length + "건 추가",
       only && major && !prof().first && !scenario.check.errors.length
         ? {
-            ask: focus + "도 저장할까요?",
-            label: "내 트랙으로 저장",
+            ask: "트랙은 아직 미정이에요.",
+            label: focus + " 저장",
             run: () => {
               const kept = {
                 ...plan,
@@ -1429,7 +1443,7 @@ $("generate").onclick = () => {
       intro,
       "p",
       prof().year === "2026"
-        ? "교양필수는 대부분 자동으로 신청되니 내역을 확인하세요."
+        ? "교양필수는 대부분 자동으로 신청돼요. 내역을 확인하세요."
         : "교양필수는 2026학번 기준이에요. " +
             prof().year +
             "학번 과목은 학교에서 확인하세요.",

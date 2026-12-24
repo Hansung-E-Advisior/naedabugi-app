@@ -356,6 +356,8 @@ function startGuide(scenes) {
       "eyebrow",
     );
     el(top, "small", n ? n + "개 체험 기록" : "");
+    if (revising || (state.done[i] && choice !== null))
+      el(stage, "small", "두 번째 답을 고르면 이전 답이 바뀌어요.", "answerChange");
     if (choice !== null) {
       const picked = s.choices[choice];
       el(stage, "h2", picked[2]);
@@ -432,6 +434,7 @@ function startGuide(scenes) {
           choice = null;
           persist();
           draw();
+          stage.focus();
         });
       else
         action(row, "둘 다 모르겠어요 · 다른 상황 보기", () => {
@@ -567,11 +570,11 @@ function startGuide(scenes) {
         action(talk, "1:1 상담 방법 보기", () => readDoc(252, 24));
       }
       if (d.like === 1 && exampleCourse) {
-        el(stage, "p", "다른 상황을 해보거나 관련 수업부터 봐도 돼요.");
+        el(stage, "p", "다음 상황으로 넘어가도 이 답은 남아요.");
       }
       const other = document.createElement("details");
       other.className = "talkHelp";
-      el(other, "summary", "다른 방법");
+      el(other, "summary", "상담 방법 보기");
       if (left) {
         const upcoming = Array.from(
           { length: count },
@@ -579,10 +582,6 @@ function startGuide(scenes) {
         ).find((k) => !state.done[k]);
         if (d.like !== 1)
           el(stage, "p", "다음 상황 · " + scenes[upcoming].title);
-        action(other, "같은 상황에서 다른 방법 보기", () => {
-          choice = 1 - d.pick;
-          draw();
-        });
       } else {
         const likes = Object.entries(state.done).filter(
           ([, v]) => v.like === 0,
@@ -631,7 +630,7 @@ function startGuide(scenes) {
     const nav = el(stage, "div", "", "row");
     action(
       nav,
-      n < count ? "다른 체험 해보기" : "체험 다시 둘러보기",
+      n < count ? "다음 상황" : "체험 다시 둘러보기",
       next,
       d.like ? "primary" : "link",
     );
@@ -639,7 +638,7 @@ function startGuide(scenes) {
       action(nav, "「" + exampleCourse[0] + "」 수업 살펴보기", () =>
         window.seeCourse(name, exampleCourse[0], state.term),
       );
-    action(nav, "내 답 바꾸기", () => {
+    action(nav, "같은 상황 다시 풀기", () => {
       revising = true;
       draw();
       stage.focus();
@@ -687,6 +686,11 @@ function startGuide(scenes) {
     exploring = true;
     document.body.classList.remove("settled");
   };
+  $("tryFirst").onclick = () => {
+    const experience = $("experience");
+    experience.focus({ preventScroll: true });
+    experience.scrollIntoView({ block: "center" });
+  };
   $("tryAgain").onclick = () => {
     explore();
     $("experience").focus({ preventScroll: true });
@@ -705,13 +709,13 @@ function startGuide(scenes) {
   });
   function drawSample() {
     const picked = $("startUnit").value,
-      unit = picked || "컴퓨터공학부",
+      unit = picked,
       second = state.term === 1,
       seen = new Set(),
       // First-semester courses open in both semesters are not offered twice.
       majors = catalog.filter(
         (c) =>
-          !second &&
+          unit && !second &&
           fromRow(c) === 8 &&
           unitOf(c[1]) === unit &&
           !seen.has(c[0]) &&
@@ -731,21 +735,28 @@ function startGuide(scenes) {
     card.replaceChildren();
     const department = picked && (TR.plus(picked) || TR.global(picked));
     const copy = [
-      "한성대 첫 학기 수업,<br>학과별로 살펴보세요",
-      "학과 자료와 문의처를 확인하고 들을 과목을 골라 보세요.",
+      "이번 학기엔<br>뭘 배울까요?",
+      "우리 학과 수업과 문의처를 확인하세요.",
       "학과 계획 보기",
       "우리 학과 수업",
-      "학과 자료에 실린 과목 예시예요.",
+      "",
     ];
     homeCopy.forEach(
       ([node, original], i) =>
         (node.innerHTML = department ? copy[i] : original),
     );
+    if (!picked) {
+      $("startBar").querySelector("button").textContent = "전공 둘러보기";
+    } else if (!department) {
+      document.querySelector(".welcomeText > p").textContent =
+        "내 학부에서 고를 수 있는 트랙을 비교해 보세요.";
+    }
+    $("tryFirst").hidden = !!department;
     if (department) {
       el(card, "b", picked + " · 학과 수업 예시");
       const courses = departmentExamples(picked);
       if (courses.length) el(card, "p", courses.join(" · "));
-      el(card, "small", "학기별 개설 과목과 필수 수업은 학과에 확인하세요.");
+      el(card, "small", "개설·필수 여부는 학과에 확인하세요.");
       departmentLinks(card, picked, state.term);
       return;
     }
@@ -754,7 +765,7 @@ function startGuide(scenes) {
     el(
       head,
       "span",
-      second ? "골라 들을 수 있는 교양 (2026년)" : unit + " 예시 (2026학번)",
+      second ? "골라 들을 수 있는 교양 (2026년)" : unit ? unit + " 예시 (2026학번)" : "공통 교양 예시 (2026학번)",
     );
     const list = el(card, "ul", "");
     for (const c of [...majors, ...shared]) {
@@ -764,7 +775,7 @@ function startGuide(scenes) {
       el(row, "span", majors.includes(c) ? "전공" : "교양");
       el(row, "span", c[6] ? c[6] + "학점" : "학점 미확인");
     }
-    if (!majors.length)
+    if (unit && !majors.length)
       el(
         card,
         "p",
@@ -774,7 +785,12 @@ function startGuide(scenes) {
   }
   $("startBar").onsubmit = (e) => {
     e.preventDefault();
-    lab.start($("startUnit").value);
+    const unit = $("startUnit").value;
+    if (unit) return lab.start(unit);
+    // An undecided student can browse without supplying admission data.
+    window.exitGuide();
+    go(5);
+    $("job").focus({ preventScroll: true });
   };
   const campusArt = $("art")
     .content.querySelector(".dayCampus")

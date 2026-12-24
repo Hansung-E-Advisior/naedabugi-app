@@ -307,7 +307,7 @@ const { chromium } = require("playwright-core"),
     await init();
     await c("experience .answer");
     await c("experience .answer");
-    await hit("다른 체험 해보기");
+    await hit("다음 상황");
     for (let i = 0; i < 4; i++) await skip();
     await has("experience", /답한 체험 1개/);
     await c("experience .primary");
