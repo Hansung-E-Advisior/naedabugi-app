@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>내다부기 | 8학기 진로로드맵</title>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>내다부기 | 한성대 신입생 학기 계획</title><meta name="theme-color" content="#f7f9fe">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f5f7;color:#122e45;font:16px/1.55 "Apple SD Gothic Neo",system-ui;word-break:keep-all}main,header>div{width:min(94%,1090px);margin:auto}header{background:#112f48;color:white}header>div,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header>div{padding:14px 0}header b{font-size:22px}header span{color:#a5e6d9}h1{font-size:30px;margin:22px 0 0;letter-spacing:-1px}h2{margin:4px 0 10px;font-size:21px}p{margin:4px 0 12px}small{font-size:14px;color:#48637b}section,article{border:1px solid #d0dee6;background:white;border-radius:15px;padding:18px;margin:12px 0}article{margin:0}button,select,input{font:inherit;color:inherit;border:1px solid #bacdd8;background:white;border-radius:9px;padding:8px 13px}input{width:86px}button{cursor:pointer;font-weight:600}button:hover{border-color:#138474;background:#e3f5f0}button:focus-visible{outline:3px solid #f4a12a}button[aria-pressed=true],.primary{background:#0a675e;color:white;border-color:#0a675e}button.primary:hover{background:#124e4b}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.chosen{border:2px solid #148074;padding:17px}.common{background:#dff2ee;border:none;color:#0a514e}.warning{background:#fff0d9;border-color:#edc385;color:#7c4305}.pill{font-size:14px;padding:4px 10px;border-radius:8px;background:#e9eff5}.course{font-size:18px;font-weight:600;margin:12px 0 3px}.msg{font-weight:bold;margin-bottom:6px}a{color:#075487}footer{font-size:14px;color:#53697e;margin:18px 0}label{display:flex;align-items:center;gap:8px}#report{display:none} @media(max-width:700px){.grid{grid-template-columns:1fr}h1{font-size:24px}.row{gap:8px}}@media print{header,main{display:none}#report{display:block;padding:1cm;white-space:pre-wrap}}
 </style>
@@ -428,7 +428,7 @@ button,a,summary{touch-action:manipulation}#road [id]{scroll-margin-top:16px}
 <div role=status id=bookStatus class=strip></div>
 </details>
 
-<div class=row><h3>전공별 학기 계획 미리 보기</h3><button id=pairRules class=label>전공 선택 기준 보기 ↗</button></div>
+<div class=row><h3 aria-level=2>전공별 학기 계획 미리 보기</h3><button id=pairRules class=label>전공 선택 기준 보기 ↗</button></div>
 
 <div class=advgrid><label>제1트랙 후보<select id=majorA></select></label><label>제2트랙 후보<select id=majorB></select></label><label>계획 시작<select id=begin></select></label></div>
 <div id=pairHint></div>
@@ -3602,6 +3602,243 @@ main #startHome {
     margin-top: 14px;
   }
 }
+/* Reference pass: scan rows, a board with names, and a task list. */
+.termNames {
+  display: none;
+}
+.courseTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+.todoList {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.todoList li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border-top: 1px solid #d3dff9;
+}
+.todoList li small {
+  margin-left: auto;
+}
+#resumePlan .todoList .label {
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 8px 0;
+  margin: 0;
+}
+#resumePlan .todoList .todoTick {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  min-height: 26px;
+  margin: 0;
+  padding: 0;
+  border: 2px solid #5b78c4;
+  border-radius: 50%;
+  background: #fff;
+  color: #fff;
+  line-height: 1;
+  position: relative;
+}
+/* The circle stays small while the touch area covers the row height. */
+#resumePlan .todoList .todoTick::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+}
+main summary,
+main .label,
+main a[target="_blank"],
+main a[href*="HSP-Library"],
+main a[href*="hansung.ac.kr"],
+#recordTools > summary,
+#startHome summary {
+  min-height: 28px;
+  align-content: center;
+}
+main a[href*="HSP-Library"],
+main a[href*="hansung.ac.kr"] {
+  display: inline-block;
+}
+main button,
+main summary {
+  touch-action: manipulation;
+}
+#practiceDialog,
+#reader {
+  overscroll-behavior: contain;
+}
+#resumePlan .todoList .todoTick[aria-pressed="true"] {
+  background: #315bcc;
+  border-color: #315bcc;
+}
+#resumePlan .todoList .todoTick[aria-pressed="true"]::before {
+  content: "✓";
+}
+#resumePlan .todoList .todoTick[aria-pressed="true"] + .label {
+  color: #566985;
+}
+@media (min-width: 941px) {
+  #campus #matches .result {
+    padding: 12px;
+  }
+  #campus #matches .result b {
+    font-size: 17px;
+    margin: 1px 0;
+  }
+  #campus #matches .result strong {
+    font-size: 13px;
+  }
+  #campus #matches .result small {
+    font-size: 14px;
+    margin: 0;
+  }
+  #campus #matches .result .courseAbout {
+    margin: 2px 0 0;
+    padding: 0;
+    border: 0;
+  }
+  #campus .courseIdentity {
+    padding-left: 68px;
+  }
+  #campus .courseIdentity > .nbArt {
+    width: 54px;
+    top: 4px;
+    transform: none;
+  }
+  #plannerBody #terms.hasRecords .termChart,
+  #plannerBody #termKey {
+    display: none;
+  }
+  #plannerBody #terms.hasRecords button {
+    align-items: flex-start;
+    justify-content: flex-start;
+    text-align: left;
+    min-height: 132px;
+    padding: 13px 14px;
+  }
+  #plannerBody #terms.hasRecords .termNames {
+    display: grid;
+    gap: 3px;
+    width: 100%;
+    order: 3;
+  }
+  #plannerBody #terms.hasRecords .termNames small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #334b73;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  #plannerBody #activities .activity {
+    padding: 12px 16px;
+  }
+  #plannerBody #activities .sourceMemo {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #plannerBody #activities .activity > p {
+    font-size: 14px;
+    margin: 2px 0;
+  }
+  #plannerBody #terms.hasRecords {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #workspace #activities .activity .row {
+    position: absolute;
+    right: 16px;
+    bottom: 10px;
+    margin: 0;
+    gap: 4px;
+  }
+  #workspace #activities .activity .row button {
+    border: 0;
+    background: none;
+    padding: 6px 8px;
+    font-size: 14px;
+  }
+  #workspace #activities .activity .markDone {
+    top: 10px;
+    right: 16px;
+    padding: 6px 12px;
+  }
+  #workspace #activities .activity > b,
+  #workspace #activities .activity > p {
+    padding-right: 250px;
+  }
+  #workspace #activities .activity {
+    padding-left: 88px;
+  }
+  #workspace #activities .activity > .nbArt {
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    width: 60px;
+  }
+  #campus #courseShelf {
+    padding: 8px 14px;
+    margin: 8px 0;
+  }
+  #campus #matches .courseIdentity > b,
+  #campus #matches .courseIdentity > .courseTags {
+    display: inline-block;
+    margin-right: 10px;
+  }
+  #campus #matches .courseTags > * {
+    display: inline-block;
+    margin-right: 8px;
+  }
+  #campus #matches .courseIdentity > small {
+    display: inline;
+    margin-right: 10px;
+  }
+  #campus #matches .courseTags + small::before {
+    content: "\A";
+    white-space: pre;
+  }
+  #campus #matches .result .courseIdentity > .courseAbout:not([open]) {
+    display: inline-block;
+    margin-left: 0;
+  }
+  #campus #matches .courseAbout:not([open]) summary {
+    min-height: 28px;
+    padding: 2px 0;
+  }
+  #campus #courseFilters:not([open]) {
+    float: left;
+    margin: 8px 18px 0 0;
+    padding: 0;
+    border: 0;
+  }
+  #campus #courseIdeas {
+    min-height: 40px;
+    margin: 12px 0 0;
+    align-items: center;
+  }
+  #campus #courseShelf {
+    clear: both;
+  }
+  #campus #progressList .meter.targetOnly progress {
+    visibility: visible !important;
+  }
+  #campus #progressList progress::-webkit-progress-bar {
+    background: linear-gradient(
+      90deg,
+      #a9c0f0 var(--planned, 0%),
+      #e6ecf7 var(--planned, 0%)
+    );
+  }
+}
 </style><div id=report></div>
 <dialog id=practiceDialog aria-labelledby=practiceTitle><div class=row><strong>1분 체험 · 일상에서 시작하기</strong><button id=practiceClose>오늘은 여기까지</button></div><h2 id=practiceTitle tabindex=-1></h2><div id=practiceBody></div></dialog>
 <script>
@@ -3734,6 +3971,10 @@ const visuals = (() => {
       el(bar, "i", "").style.height =
         (100 * rows.filter(done).length) / rows.length + "%";
     button.prepend(chart);
+    const names = el(button, "div", "", "termNames");
+    for (const r of rows.slice(0, 3))
+      el(names, "small", (done(r) ? "✓ " : "") + r.task);
+    if (rows.length > 3) el(names, "small", "외 " + (rows.length - 3) + "건");
   }
   return { art, subject, pair, term, scenes };
 })();
@@ -4369,8 +4610,15 @@ window.addEventListener("beforeunload", (e) => {
 });
 function personalMemo(row) {
   if (row.separateMemo) return row.memo;
-  const auto = row.courseMemo || (row.sourceKey && window.generatedMemo?.(row));
+  let auto = row.courseMemo || (row.sourceKey && window.generatedMemo?.(row));
   if (!auto) return row.memo;
+  // Records saved before 2.1 use the earlier wording of the same generated note.
+  if (!row.memo.includes(auto)) {
+    const earlier = auto
+      .replaceAll("열리는지 확인 필요", "개설 미확인")
+      .replaceAll("먼저 들을 과목 확인 필요", "선수 조건 미확인");
+    if (/개설 미확인|선수 조건 미확인/.test(row.memo)) auto = earlier;
+  }
   if (row.memo.includes(auto)) return row.memo.replace(auto, "").trim();
   // Remove only an ordered, complete set of generated lines from older mixed notes.
   const lines = row.memo.split("\n"),
@@ -4441,7 +4689,7 @@ function render() {
     amt("점") +
     "점" +
     (pending.length
-      ? " · 합산 보류 · 확인 대기 " +
+      ? " · 합계에서 제외 · 확인 대기 " +
         ["학점", "점"]
           .map((u) => {
             const list = pending.filter((r) => units(r.kind) === u);
@@ -4527,7 +4775,20 @@ function render() {
       el(source, "p", r.memo);
     } else {
       if (r.separateMemo) el(block, "small", r.courseMemo);
-      if (r.memo) el(block, "p", r.memo);
+      if (r.memo) {
+        const memo = el(block, "p", r.memo);
+        // Copied source notes take one line. The student's own notes and
+        // prerequisites are always shown in full.
+        if (
+          r.ref &&
+          !r.separateMemo &&
+          !personalMemo(r) &&
+          !/필수 선수|권장 선행/.test(r.memo)
+        ) {
+          memo.className = "sourceMemo";
+          memo.title = r.memo;
+        }
+      }
     }
     if (r.state === "계획" || r.state === "신청") {
       const mark = btn(block, "완료로 표시", () => {
@@ -5058,7 +5319,7 @@ for (let id of ["first", "second", "assignment", "cmajor"]) {
     id === "cmajor"
       ? "모든 전공"
       : id === "assignment"
-        ? "귀속 미지정"
+        ? "인정받을 전공 미정"
         : "선택 전",
     "",
   );
@@ -5707,22 +5968,23 @@ function appendResults() {
       info = el(item, "div", "");
     info.prepend(visuals.art(visuals.subject(c[0] + " " + c[1])));
     info.classList.add("courseIdentity");
+    const tags = el(info, "div", "", "courseTags");
     const a = book.info(c);
     const searched = canon($("cq").value);
     if (Object.keys(TR.P.foundation).some((k) => canon(k) === searched))
       el(
-        info,
+        tags,
         "small",
         canon(c[7]).includes(searched)
           ? "과목 코드 일치"
           : "과목명 일치 · 코드 확인 필요",
       );
     if (/캡스톤|종합설계|졸업작품|포트폴리오/.test(c[0]))
-      el(info, "small", "프로젝트 · 대상 학년 확인");
+      el(tags, "small", "프로젝트 · 대상 학년 확인");
     const required = requiredCourses().includes(c);
     if (fromRow(c) === 5)
       el(
-        info,
+        tags,
         "strong",
         required
           ? "2026 가이드북 교양필수"
@@ -5733,7 +5995,7 @@ function appendResults() {
       );
     if (!required)
       el(
-        info,
+        tags,
         "strong",
         fromRow(c) === 2
           ? "교수진 예시 · 개설 근거 아님"
@@ -5741,7 +6003,7 @@ function appendResults() {
             ? "편성 확인"
             : c[2],
       );
-    el(info, "b", c[0]);
+    tags.before(el(info, "b", c[0]));
     let owner = null;
     el(
       info,
@@ -5751,32 +6013,33 @@ function appendResults() {
         (c[6] ? " · " + c[6] + "학점" : "") +
         (required ? " (이전 학번 표)" : ""),
     );
+    const about = el(info, "details", "", "courseAbout");
+    el(about, "summary", "자세히");
     if (owners.length > 1 && !owners.some((n) => saved.includes(n))) {
-      const label = el(info, "label", "인정받을 전공", "courseOwner");
+      const label = el(about, "label", "인정받을 전공", "courseOwner");
       owner = el(label, "select", "");
       owner.add(new Option("나중에 정하기", ""));
       owners.forEach((n) => owner.add(new Option(n, n)));
     }
     el(
-      info,
+      about,
       "small",
       book.label(c, term) + (c[6] || a.local?.amount ? "" : " · 학점 미확인"),
     );
     if (a.slots.length && !a.slots.includes(term)) {
       const slot = a.slots.find((i) => i >= term) ?? a.slots[0];
-      el(
+      const change = btn(
         info,
-        "strong",
-        "다른 학기 계획 후보 · 현재 담을 학기와 권장 시기가 달라요",
+        terms[slot] + " 권장 · 담을 학기 바꾸기",
+        () => {
+          chooseCourseTerm(slot);
+          search();
+          $("cterm").focus();
+        },
       );
-      btn(info, terms[slot] + "로 담을 학기 변경", () => {
-        chooseCourseTerm(slot);
-        search();
-        $("cterm").focus();
-      });
+      change.className = "label slotHint";
+      about.before(change);
     }
-    const about = el(info, "details", "", "courseAbout");
-    el(about, "summary", c[5] ? "교과목 소개" : "강의계획서 확인");
     if (c[5]) el(about, "p", c[5]);
     if (!c[5] || fromRow(c) === 8) {
       const link = el(about, "a", "학교 시간표 조회 ↗");
@@ -5787,15 +6050,15 @@ function appendResults() {
     el(about, "small", courseLabel(c) + (c[6] ? " · " + c[6] + "학점" : ""));
     const summary = book.listing(c);
     if (summary) {
-      if (a.slots.length || a.times.length || a.needs.length)
-        about.before(el(document.createDocumentFragment(), "small", summary));
-      else el(about, "small", summary);
+      const line = el(about, "small", summary);
+      // When to take it and what comes first stay in view.
+      if (a.slots.includes(term) || a.needs.length) about.before(line);
     }
     if (book.info(c).ref === 252) refBtn(about, 252, 147, "가이드북 선수 근거");
     refBtn(about, c[3], c[4] || 1, c[4] ? "원문 " + c[4] + "쪽" : "원문");
     const moreSources = courseGroups.get(courseKey(c))?.slice(1);
     if (moreSources?.length) {
-      const details = el(info, "details", "");
+      const details = el(about, "details", "");
       el(
         details,
         "summary",
@@ -5896,7 +6159,7 @@ function updateAdded() {
           (row.major || row.kind) +
           " · 다른 자료일 수 있어요.",
       );
-      btn(group, "기존 기록에서 귀속 확인", () => window.seeActivity(row));
+      btn(group, "담아 둔 기록 확인", () => window.seeActivity(row));
     }
     b.textContent = exact
       ? "✓ 담음"
@@ -6068,7 +6331,7 @@ function refHome(box) {
     const option = btn(quick, title, () => queryReference(q));
     option.prepend(visuals.art(["course", "calendar", "flow", "grad"][i]));
   }
-  el(box, "h3", "주제별 자료");
+  el(box, "h3", "주제별 자료").setAttribute("aria-level", 2);
   const groups = new Map();
   for (const [key, [title]] of Object.entries(refs)) {
     const topic = /트랙|전공|전부|소속|학과/.test(title)
@@ -6474,7 +6737,24 @@ function graduate() {
   function text(t) {
     el(box, "p", t);
   }
+  const planned = (label, unit) =>
+    sum(
+      plan.rows.filter(
+        (r) =>
+          ["계획", "신청", "완료"].includes(r.state) &&
+          +r.amount > 0 &&
+          (label === "총 취득"
+            ? units(r.kind) === "학점"
+            : label === "전공 합계"
+              ? r.kind === "전공"
+              : r.kind === label) &&
+          units(r.kind) === unit,
+      ),
+    );
   function meter(label, value, total, unit = "학점") {
+    const ahead = ["총 취득", "교양", "비교과", "전공 합계"].includes(label)
+      ? planned(label, unit)
+      : 0;
     let x = el(box, "div", "", "meter");
     x.classList.toggle("targetOnly", !accepted.length && !!total);
     const icon =
@@ -6505,15 +6785,20 @@ function graduate() {
     el(
       x,
       "span",
-      !accepted.length && total
+      (!accepted.length && total
         ? ""
-        : value + (total ? " / " + total : "") + unit,
+        : value + (total ? " / " + total : "") + unit + (ahead ? " · " : "")) +
+        (ahead ? "계획 " + ahead + unit : ""),
     );
     if (total) {
       let p = el(x, "progress", "");
       p.max = total;
       p.value = value;
       p.setAttribute("aria-label", label);
+      p.style.setProperty(
+        "--planned",
+        Math.min(100, (100 * (value + ahead)) / total) + "%",
+      );
       p.title = !accepted.length
         ? "이수 기록을 입력하면 계산돼요"
         : Math.max(0, total - value) + unit + " 남음";
@@ -6651,7 +6936,7 @@ function graduate() {
         terms[r.term] +
           " · " +
           r.task +
-          " · 교수진 예시 · 실제 이수 확인 전 합산 보류",
+          " · 교수진 예시 · 실제 이수 확인 전 합계에서 제외",
       );
       decision(
         r,
@@ -6689,7 +6974,7 @@ function graduate() {
         terms[r.term] +
           " · " +
           r.task +
-          " · 학점 미입력 또는 0학점 · 확인 대기 · 합산 보류",
+          " · 학점 미입력 또는 0학점 · 확인 대기 · 합계에서 제외",
       );
       btn(box, "학점 입력", () => window.editCredit(r));
       decision(
@@ -6739,7 +7024,7 @@ function graduate() {
       );
     if (estimate.unassigned)
       text(
-        "귀속 미지정 " +
+        "인정받을 전공 미정 " +
           estimate.unassigned +
           "학점은 전공을 지정하면 반영돼요.",
       );
@@ -6788,7 +7073,7 @@ function graduate() {
       tr = findTrack(name);
     if (!tr) {
       if (split[i])
-        text("제" + (i + 1) + "전공을 선택하면 귀속 학점을 점검합니다.");
+        text("제" + (i + 1) + "트랙을 고르면 전공 학점을 확인할 수 있어요.");
       continue;
     }
     let items = sub.filter((r) => r.kind === "전공" && r.major === name),
@@ -6824,7 +7109,7 @@ function graduate() {
     )
   )
     text(
-      "전공 귀속이나 이수 구분을 확인할 과목이 있습니다. 활동 수정에서 성적표 기준으로 분류하세요.",
+      "어느 전공으로 인정받을지 정할 과목이 있어요. 활동 수정에서 성적표대로 고르세요.",
     );
   const extra = el(box, "details", "", "graduationGuide");
   el(extra, "summary", "교양·추가 졸업 요건 확인");
@@ -7608,7 +7893,7 @@ function createTrackLab(R) {
     if (after.unassigned)
       txt(
         box,
-        "귀속 미지정 " +
+        "인정받을 전공 미정 " +
           after.unassigned +
           "학점은 전공별 합계에서 제외했어요.",
       );
@@ -8414,10 +8699,10 @@ function createBook(rules, header) {
       : a.times.includes(time)
         ? "편성표 일치"
         : a.slots.length
-          ? "교육과정 기준 · 개설 미확인"
+          ? "교육과정 기준 · 열리는지 확인 필요"
           : a.times.length
             ? "타 연도 편성 참고"
-            : "개설 미확인";
+            : "열리는지 확인 필요";
     return [
       yearTerm,
       basis,
@@ -8428,7 +8713,7 @@ function createBook(rules, header) {
         ? "필수 선수 " + a.needs.join(" + ")
         : a.recommended
           ? "권장 선행 " + a.recommended
-          : "선수 조건 미확인",
+          : "먼저 들을 과목 확인 필요",
     ]
       .filter(Boolean)
       .join(" · ");
@@ -9198,7 +9483,6 @@ function suggest() {
     card.dataset.name = t.n;
     card.append(visuals.art(visuals.subject(t.n)));
     card.tabIndex = -1;
-    el(card, "strong", "일치 점수 " + t.score + "점");
     el(card, "b", t.n);
     if (ai)
       el(
@@ -9220,8 +9504,19 @@ function suggest() {
       lead.length > 44 ? lead.slice(0, 44) + "…" : lead,
       "rankLead",
     );
+    const lessons = [
+      ...new Set(
+        t.courses
+          .filter((c) => !/캡스톤|종합설계|졸업작품|포트폴리오/.test(c[0]))
+          .map((c) => [c[0], book.info(c).slots[0] ?? 9])
+          .sort((x, y) => x[1] - y[1])
+          .map(([n]) => n),
+      ),
+    ].slice(0, 3);
+    if (lessons.length)
+      el(card, "p", "배우는 수업 · " + lessons.join(", "), "rankCourses");
     const why = el(card, "details", "", "rankReasons");
-    el(why, "summary", "추천 근거와 신청 조건");
+    el(why, "summary", "추천 근거 · 일치 점수 " + t.score + "점");
     for (const r of t.reasons.slice(0, 3)) el(why, "small", r);
     if (t.hits.length) el(why, "small", "일치한 표현 · " + t.hits.join(", "));
     const limits = TR.inspect(
@@ -9403,7 +9698,7 @@ function draft(arr, from, goal, issues) {
       book.label(c, k) +
         " · 융합교과 · " +
         c[2] +
-        " · 관심사 연계 후보, 학점 귀속 확인",
+        " · 관심사 연계 후보, 어느 학점으로 인정되는지 확인",
       174,
       c[4] || 1,
       c,
@@ -9602,7 +9897,7 @@ $("generate").onclick = () => {
   const quickMsg = el(preview, "p", "");
   quickMsg.setAttribute("role", "status");
   const glossary = el(preview, "details", "");
-  el(glossary, "summary", "개설·선수 미확인이란?");
+  el(glossary, "summary", "‘확인 필요’는 무슨 뜻인가요?");
   el(
     glossary,
     "p",
@@ -9882,7 +10177,7 @@ $("generate").onclick = () => {
       return;
     }
     if (refreshBeforeCommit() || snapshot() !== stamp) {
-      msg.textContent = "계획이 바뀌었습니다. 로드맵을 다시 생성하세요.";
+      msg.textContent = "그사이 계획이 바뀌었어요. ‘학기별 계획 미리 보기’를 다시 눌러 주세요.";
       return;
     }
     const selected = items.filter((x) => x.box.checked).map((x) => x.r);
@@ -9936,7 +10231,7 @@ $("generate").onclick = () => {
     preview.replaceChildren();
     $("counts").textContent = !selected.length
       ? "활동 추가 없이 저장했어요."
-      : "로드맵 " +
+      : "계획 " +
         selected.length +
         "건 추가 · 기존 " +
         (next.rows.length - selected.length) +
@@ -11118,24 +11413,71 @@ function outreach(months, scenes) {
         plan.rows.filter(open).sort((a, b) => b.term - a.term)[0] ||
         latest;
       const body = el(resume, "div", "");
+      const checklist = plan.rows.filter((r) => r.term === currentTerm());
+      const headline =
+        (pending.includes(row)
+          ? "확인 대기 · 합계에서 제외"
+          : open(row)
+            ? now(row)
+              ? "이번 학기 할 일"
+              : row.term < currentTerm()
+                ? "지난 학기 미완료"
+                : "다음 계획"
+            : "완료") +
+        " · " +
+        terms[row.term] +
+        " · " +
+        row.task;
       el(
         body,
         "b",
-        (batch.length > 1 ? batch.length + "건 저장 · " : "") +
-          (pending.includes(row)
-            ? "확인 대기 · 합산 보류"
-            : open(row)
-              ? now(row)
-                ? "이번 학기 할 일"
-                : row.term < currentTerm()
-                  ? "지난 학기 미완료"
-                  : "다음 계획"
-              : "완료") +
-          " · " +
-          terms[row.term] +
-          " · " +
-          row.task,
+        checklist.length > 1
+          ? "이번 학기 할 일 · " +
+              terms[currentTerm()] +
+              " · " +
+              checklist.filter((r) => !open(r)).length +
+              "/" +
+              checklist.length +
+              " 완료"
+          : headline,
       );
+      // The list covers this semester only; name what comes from another one.
+      if (checklist.length > 1 && row.term !== currentTerm())
+        el(body, "small", headline);
+      if (checklist.length > 1) {
+        const list = el(body, "ul", "", "todoList");
+        const first = checklist.filter(open).concat(
+          checklist.filter((r) => !open(r)),
+        );
+        for (const r of first.slice(0, 5)) {
+          const item = el(list, "li", "");
+          const tick = btn(item, "", () => {
+            if (editing >= 0) return window.seeActivity(plan.rows[editing]);
+            if (r.state === "완료") {
+              r.state = r.previousState || "계획";
+              delete r.previousState;
+            } else {
+              r.previousState = r.state;
+              r.state = "완료";
+            }
+            save();
+            render();
+            paint();
+            [...resume.querySelectorAll(".todoTick")]
+              .find((b) => b.dataset.row === String(plan.rows.indexOf(r)))
+              ?.focus();
+          });
+          tick.className = "todoTick";
+          tick.dataset.row = plan.rows.indexOf(r);
+          tick.disabled = r.state === "인정";
+          tick.setAttribute("aria-pressed", String(!open(r)));
+          tick.setAttribute("aria-label", r.task + " 완료");
+          btn(item, r.task, () => window.seeActivity(r)).className = "label";
+          el(item, "small", r.kind);
+        }
+        if (first.length > 5)
+          el(body, "small", "외 " + (first.length - 5) + "건");
+      }
       if (row !== latest && batch.length === 1)
         el(
           body,
@@ -11152,7 +11494,7 @@ function outreach(months, scenes) {
         el(
           body,
           "small",
-          "확인 대기 " + pending.length + "건 · 확인 전까지 합산 보류",
+          "확인 대기 " + pending.length + "건 · 확인 전까지 합계에서 제외",
         );
         const zero =
           pending.includes(row) &&
@@ -11205,7 +11547,7 @@ function outreach(months, scenes) {
           "계획에서 ‘수정 · 이동’으로 학기를 옮기거나 완료로 표시하세요.",
         );
       }
-      if (batch.length > 1) {
+      if (batch.length > 1 && batch.some((r) => r.term !== currentTerm())) {
         const list = el(resume, "details", "");
         el(list, "summary", "함께 담은 활동 " + batch.length + "건");
         for (const r of batch)
