@@ -161,6 +161,9 @@
         task(i * 2 + (valid(i * 2) && !valid(i * 2 + 1) ? 1 : 0)),
       ),
     );
+    [...grid.children].forEach((button, i) =>
+      button.prepend(visuals.art(["data", "web", "flow", "art"][i])),
+    );
     if (ids.some(valid))
       action(body, "내 답과 다음 활동 보기", () => summary());
   }
@@ -219,6 +222,7 @@
       );
     if (!c) return;
     const card = el(body, "section", "", "practiceResult");
+    card.append(visuals.art(visuals.subject(a.track)));
     el(card, "small", reason);
     el(card, "h3", a.track);
     el(card, "p", a.name + " · 수업 예시 " + a.course);

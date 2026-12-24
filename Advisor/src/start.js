@@ -325,6 +325,7 @@ function startGuide(scenes) {
         : d
           ? "체험 결과"
           : "1단계 · 질문에 답하기";
+    stage.dataset.phase = choice !== null ? "reflect" : d ? "result" : "pick";
     stage.setAttribute("aria-label", s.title + " · " + step);
     const rail = el(stage, "div", "", "rail");
     rail.setAttribute("aria-hidden", "true");
@@ -345,8 +346,9 @@ function startGuide(scenes) {
     if (choice !== null) {
       const picked = s.choices[choice];
       el(stage, "h2", picked[2]);
-      el(stage, "p", "내 선택 · " + picked[0]);
-      el(stage, "div", picked[3], "sample");
+      el(stage, "div", picked[3], "sample").append(
+        visuals.art(visuals.scenes[i][choice][0]),
+      );
       el(stage, "b", "직접 해보고 싶은가요?", "choiceTitle");
       feelings.forEach((label, k) =>
         action(
@@ -380,11 +382,21 @@ function startGuide(scenes) {
       const clue = el(stage, "details", "", "sceneHint");
       el(clue, "summary", "상황 자세히 보기");
       el(clue, "p", s.scene);
-      el(stage, "b", s.ask, "choiceTitle");
+      el(
+        stage,
+        "b",
+        i === 0
+          ? "어떻게 알려줄까요?"
+          : i === 2
+            ? "가게를 어떻게 소개할까요?"
+            : s.ask,
+        "choiceTitle",
+      );
+      const pair = el(stage, "div", "", "pictureChoice");
       s.choices.forEach(([answer], j) => {
         const b = action(
-          stage,
-          answer,
+          pair,
+          visuals.scenes[i][j][1],
           () => {
             home.dataset.busy = "yes";
             choice = j;
@@ -395,7 +407,9 @@ function startGuide(scenes) {
           },
           "answer",
         );
-        b.prepend(el(document.createDocumentFragment(), "span", j ? "B" : "A"));
+        b.prepend(visuals.art(visuals.scenes[i][j][0]));
+        b.setAttribute("title", answer);
+        el(clue, "p", visuals.scenes[i][j][1] + " · " + answer);
       });
       const row = el(stage, "div", "", "row");
       row.prepend(clue);
@@ -489,12 +503,10 @@ function startGuide(scenes) {
     );
     if (d.like === 0) {
       el(stage, "h2", topic);
-      el(
-        stage,
-        "p",
-        "이번 주 체험 · 학교 신청과 별개예요.",
+      el(stage, "p", "이번 주 체험 · 학교 신청과 별개예요.");
+      el(stage, "div", task, "sample").append(
+        visuals.art(visuals.scenes[i][d.pick][0]),
       );
-      el(stage, "div", task, "sample");
       addTask(stage, "진로 체험 · " + topic, task, track[2] + 1);
       const course = exampleCourse;
       el(stage, "b", "내 선택과 연결된 수업", "choiceTitle");

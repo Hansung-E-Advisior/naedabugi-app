@@ -719,6 +719,12 @@ function render() {
       : "");
   $("bar").value = rows.filter(done).length / (rows.length || 1);
   $("terms").replaceChildren();
+  const maxActivities = Math.max(
+    1,
+    ...terms.map((_, i) => rows.filter((r) => r.term === i).length),
+  );
+  $("terms").classList.toggle("hasRecords", rows.length > 0);
+  $("termKey").hidden = !rows.length;
   terms.forEach((t, i) => {
     let arr = rows.filter((r) => r.term === i),
       b = btn($("terms"), t, () => {
@@ -735,12 +741,11 @@ function render() {
         $("terms").children[i].focus();
       });
     b.setAttribute("aria-pressed", plan.term === i);
+    if (rows.length) visuals.term(b, arr, maxActivities, done);
     el(
       b,
       "span",
-      arr.length
-        ? arr.filter(done).length + " / " + arr.length + " 완료"
-        : "",
+      arr.length ? arr.filter(done).length + " / " + arr.length + " 완료" : "",
     );
   });
   $("semester").textContent = terms[plan.term];
@@ -754,6 +759,7 @@ function render() {
       return;
     let block = el(box, "div", "", "activity");
     block.dataset.rowIndex = i;
+    block.append(visuals.art(visuals.subject(r.task + " " + r.kind)));
     block.tabIndex = -1;
     block.setAttribute("aria-label", r.task + " · " + summary(r));
     el(block, "small", summary(r));
@@ -879,7 +885,7 @@ function render() {
       $("filter").selectedIndex
         ? "해당 유형의 활동이 없습니다."
         : "이 학기에 담은 활동이 없어요.",
-    );
+    ).prepend(visuals.art("calendar"));
   $("useDemo").hidden = false;
   $("hint").textContent = "가상 활동 3건이 2학년 1학기 계획에 추가됩니다.";
 }

@@ -188,6 +188,7 @@ function createTrackLab(R) {
     const offset = scores ? 0 : offerPage * 3;
     for (const t of pool.slice(offset, offset + 3)) {
       const card = el(grid, "div", "");
+      visuals.pair(card, t.x, t.y);
       const topic = activity.get(t.x) || activity.get(t.y);
       el(
         card,
@@ -625,6 +626,28 @@ function createTrackLab(R) {
     const v = draft(),
       c = ctx(),
       check = inspect(v, c);
+    const diagram = $("trackDiagram");
+    diagram.replaceChildren();
+    for (const [id, name, title, placeholder] of [
+      ["first", v.first, "제1트랙", "입학 학부에서"],
+      ["second", v.second, "제2트랙", "교내에서"],
+    ]) {
+      if (id === "second")
+        el(diagram, "i", "").setAttribute("aria-hidden", "true");
+      const item = btn(diagram, "", () => {
+        $(id).focus();
+        $(id).scrollIntoView({ block: "center" });
+      });
+      item.append(
+        visuals.art(
+          name ? visuals.subject(name) : id === "first" ? "course" : "map",
+        ),
+      );
+      const words = el(item, "span", "");
+      el(words, "small", title);
+      el(words, "b", name || placeholder);
+    }
+    diagram.hidden = R.plus(c.entryUnit);
     $("trackStatus").textContent = "";
     $("trackSaved").hidden = !prof().first;
     $("trackReset").hidden = !prof().first;

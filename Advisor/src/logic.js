@@ -61,6 +61,7 @@ const choices = [...new Set([...featured, ...Object.keys(groups)])].map(
       b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
       forgetSuggestion();
     });
+    b.prepend(visuals.art(visuals.subject(label)));
     b.setAttribute("aria-pressed", "false");
     return b;
   },
@@ -563,6 +564,7 @@ $("rankNow").onclick = () => {
   function drawCard(t) {
     const card = el(cards, "div", "");
     card.dataset.name = t.n;
+    card.append(visuals.art(visuals.subject(t.n)));
     card.tabIndex = -1;
     el(card, "strong", "일치 점수 " + t.score + "점");
     el(card, "b", t.n);

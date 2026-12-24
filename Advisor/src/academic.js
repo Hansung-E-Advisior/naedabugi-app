@@ -618,6 +618,8 @@ function appendResults() {
   for (let c of results.slice(offset, offset + 15)) {
     let item = el($("matches"), "div", "", "result"),
       info = el(item, "div", "");
+    info.prepend(visuals.art(visuals.subject(c[0] + " " + c[1])));
+    info.classList.add("courseIdentity");
     const a = book.info(c);
     const searched = canon($("cq").value);
     if (Object.keys(TR.P.foundation).some((k) => canon(k) === searched))
@@ -944,8 +946,10 @@ const refQuestions = [
 ];
 function refHome(box) {
   const quick = el(box, "div", "", "refQuestions");
-  for (const [title, q] of refQuestions)
-    btn(quick, title, () => queryReference(q));
+  for (const [i, [title, q]] of refQuestions.entries()) {
+    const option = btn(quick, title, () => queryReference(q));
+    option.prepend(visuals.art(["course", "calendar", "flow", "grad"][i]));
+  }
   el(box, "h3", "주제별 자료");
   const groups = new Map();
   for (const [key, [title]] of Object.entries(refs)) {
@@ -1317,6 +1321,18 @@ function graduate() {
   }
   function meter(label, value, total, unit = "학점") {
     let x = el(box, "div", "", "meter");
+    x.classList.toggle("targetOnly", !accepted.length && !!total);
+    const icon =
+      label === "총 취득"
+        ? "grad"
+        : label === "교양"
+          ? "course"
+          : label === "비교과"
+            ? "calendar"
+            : label === "전공 합계"
+              ? "flow"
+              : visuals.subject(label);
+    x.append(visuals.art(icon));
     el(x, "b", label);
     const waiting =
       unit === "점" ? sum(pending.filter((r) => r.kind === "비교과")) : 0;
