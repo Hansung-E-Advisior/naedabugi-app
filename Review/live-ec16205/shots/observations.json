@@ -1,0 +1,338 @@
+{
+  "notes": {
+    "liked": {
+      "route": "#today",
+      "focus": "experience",
+      "scroll": 928,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "전체 학기"
+    },
+    "lesson": {
+      "route": "#courses?q=%ED%81%AC%EB%A6%AC%EC%97%90%EC%9D%B4%ED%8B%B0%EB%B8%8C%EC%9B%8C%ED%81%AC%EC%88%8D&major=%EC%8B%9C%EA%B0%81%EB%94%94%EC%9E%90%EC%9D%B8%ED%8A%B8%EB%9E%99",
+      "focus": "courseShelf",
+      "scroll": 0,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "전체 학기"
+    },
+    "return": {
+      "route": "#today",
+      "focus": "welcomeTitle",
+      "scroll": 0,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "전체 학기"
+    },
+    "trial-plan": {
+      "route": "#majors",
+      "focus": "first",
+      "scroll": 118,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "전체 학기"
+    },
+    "pick": {
+      "route": "#majors",
+      "focus": "entryUnit",
+      "scroll": 155,
+      "overflow": 0,
+      "results": 3,
+      "selected": 1,
+      "filter": "전체 학기"
+    },
+    "candidates": {
+      "route": "#explore",
+      "focus": "screenTitle",
+      "scroll": 499,
+      "overflow": 0,
+      "results": 3,
+      "selected": 1,
+      "filter": "전체 학기"
+    },
+    "replace": {
+      "route": "#explore",
+      "focus": "BUTTON",
+      "scroll": 0,
+      "overflow": 0,
+      "results": 3,
+      "selected": 1,
+      "filter": "전체 학기"
+    },
+    "mixed": {
+      "route": "#explore",
+      "focus": "rankNote",
+      "scroll": 499,
+      "overflow": 0,
+      "results": 3,
+      "selected": 1,
+      "filter": "전체 학기"
+    },
+    "empty-job": {
+      "route": "#explore",
+      "focus": "job",
+      "scroll": 137,
+      "overflow": 0,
+      "results": 0,
+      "selected": 1,
+      "filter": "전체 학기"
+    },
+    "filtered": {
+      "route": "#courses?q=%EB%8D%B0%EC%9D%B4%ED%84%B0&when=%EB%8B%B4%EC%9D%84+%ED%95%99%EA%B8%B0+%ED%8E%B8%EC%84%B1+%ED%99%95%EC%9D%B8",
+      "focus": "confirmedOnly",
+      "scroll": 0,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "담을 학기 편성 확인"
+    },
+    "term2": {
+      "route": "#courses?q=%EB%8D%B0%EC%9D%B4%ED%84%B0&when=%EB%8B%B4%EC%9D%84+%ED%95%99%EA%B8%B0+%ED%8E%B8%EC%84%B1+%ED%99%95%EC%9D%B8&term=2",
+      "focus": "confirmedOnly",
+      "scroll": 0,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "담을 학기 편성 확인"
+    },
+    "term-reload": {
+      "route": "#courses?q=%EB%8D%B0%EC%9D%B4%ED%84%B0&when=%EB%8B%B4%EC%9D%84+%ED%95%99%EA%B8%B0+%ED%8E%B8%EC%84%B1+%ED%99%95%EC%9D%B8&term=2",
+      "focus": "BODY",
+      "scroll": 0,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "담을 학기 편성 확인"
+    },
+    "library-back": {
+      "route": "#library",
+      "focus": "BUTTON",
+      "scroll": 0,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "담을 학기 편성 확인"
+    },
+    "library-back-twice": {
+      "route": "#courses?q=%EB%8D%B0%EC%9D%B4%ED%84%B0&when=%EB%8B%B4%EC%9D%84+%ED%95%99%EA%B8%B0+%ED%8E%B8%EC%84%B1+%ED%99%95%EC%9D%B8&term=2",
+      "focus": "screenTitle",
+      "scroll": 0,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "담을 학기 편성 확인"
+    },
+    "small": {
+      "route": "#today",
+      "focus": "BODY",
+      "scroll": 0,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "전체 학기"
+    },
+    "options": {
+      "route": "#majors",
+      "focus": "screenTitle",
+      "scroll": 0,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "전체 학기"
+    },
+    "preview": {
+      "route": "#majors",
+      "focus": "preview",
+      "scroll": 820,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "전체 학기"
+    },
+    "with-major": {
+      "route": "#majors",
+      "focus": "saveMajor",
+      "scroll": 820,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "전체 학기"
+    },
+    "saved": {
+      "route": "#plan",
+      "focus": "screenTitle",
+      "scroll": 0,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "전체 학기"
+    },
+    "saved-reload": {
+      "route": "#plan",
+      "focus": "BODY",
+      "scroll": 0,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "전체 학기"
+    },
+    "two": {
+      "route": "#graduation",
+      "focus": "screenTitle",
+      "scroll": 0,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "전체 학기"
+    },
+    "batch": {
+      "route": "#graduation",
+      "focus": "INPUT",
+      "scroll": 0,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "전체 학기"
+    },
+    "partial": {
+      "route": "#graduation",
+      "focus": "BUTTON",
+      "scroll": 30,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "전체 학기"
+    },
+    "empty-term": {
+      "route": "#courses",
+      "focus": "screenTitle",
+      "scroll": 0,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "전체 학기"
+    },
+    "empty-term-reload": {
+      "route": "#courses",
+      "focus": "BODY",
+      "scroll": 0,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "전체 학기"
+    },
+    "edit-search": {
+      "route": "#courses?q=%EB%8D%B0%EC%9D%B4%ED%84%B0",
+      "focus": "cq",
+      "scroll": 0,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "전체 학기"
+    },
+    "undo": {
+      "route": "#courses?q=%EB%8D%B0%EC%9D%B4%ED%84%B0",
+      "focus": "cq",
+      "scroll": 0,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "전체 학기"
+    },
+    "plan": {
+      "route": "#plan",
+      "focus": "screenTitle",
+      "scroll": 0,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "전체 학기"
+    },
+    "eng": {
+      "route": "#explore",
+      "focus": "practiceTitle",
+      "scroll": 262,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "전체 학기"
+    },
+    "eng-refresh": {
+      "route": "#explore",
+      "focus": "rankNote",
+      "scroll": 262,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "전체 학기"
+    },
+    "exact-only": {
+      "route": "#courses?when=%EB%8B%B4%EC%9D%84+%ED%95%99%EA%B8%B0+%ED%8E%B8%EC%84%B1+%ED%99%95%EC%9D%B8",
+      "focus": "confirmedOnly",
+      "scroll": 0,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "담을 학기 편성 확인"
+    },
+    "second-added": {
+      "route": "#courses?q=%EB%8D%B0%EC%9D%B4%ED%84%B0&when=%EB%8B%B4%EC%9D%84+%ED%95%99%EA%B8%B0+%ED%8E%B8%EC%84%B1+%ED%99%95%EC%9D%B8&term=2",
+      "focus": "DIV",
+      "scroll": 0,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "담을 학기 편성 확인"
+    },
+    "second-destination": {
+      "route": "#plan",
+      "focus": "screenTitle",
+      "scroll": 0,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "담을 학기 편성 확인"
+    },
+    "pending": {
+      "route": "#graduation",
+      "focus": "INPUT",
+      "scroll": 0,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "전체 학기"
+    },
+    "pending-return": {
+      "route": "#graduation",
+      "focus": "INPUT",
+      "scroll": 0,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "전체 학기"
+    },
+    "draft-reload": {
+      "route": "#majors",
+      "focus": "BODY",
+      "scroll": 270,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "전체 학기"
+    },
+    "draft-back": {
+      "route": "#explore",
+      "focus": "screenTitle",
+      "scroll": 100,
+      "overflow": 0,
+      "results": 0,
+      "selected": 0,
+      "filter": "전체 학기"
+    }
+  },
+  "errors": []
+}
